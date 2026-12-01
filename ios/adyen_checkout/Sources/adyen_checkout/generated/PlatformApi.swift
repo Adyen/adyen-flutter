@@ -435,23 +435,19 @@ struct CardConfigurationDTO: Hashable {
 /// Generated class from Pigeon that represents data sent in messages.
 struct MerchantInfoDTO: Hashable {
   var merchantName: String? = nil
-  var merchantId: String? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   static func fromList(_ pigeonVar_list: [Any?]) -> MerchantInfoDTO? {
     let merchantName: String? = nilOrValue(pigeonVar_list[0])
-    let merchantId: String? = nilOrValue(pigeonVar_list[1])
 
     return MerchantInfoDTO(
-      merchantName: merchantName,
-      merchantId: merchantId
+      merchantName: merchantName
     )
   }
   func toList() -> [Any?] {
     return [
-      merchantName,
-      merchantId,
+      merchantName
     ]
   }
   static func == (lhs: MerchantInfoDTO, rhs: MerchantInfoDTO) -> Bool {

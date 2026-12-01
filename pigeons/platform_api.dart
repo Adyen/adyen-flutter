@@ -187,11 +187,9 @@ class CardConfigurationDTO {
 
 class MerchantInfoDTO {
   final String? merchantName;
-  final String? merchantId;
 
   MerchantInfoDTO({
     this.merchantName,
-    this.merchantId,
   });
 }
 

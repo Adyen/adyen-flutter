@@ -3,8 +3,8 @@
 # Adyen Flutter Checkout 2.0
 
 [![Pub Package](https://img.shields.io/pub/v/adyen_checkout.svg)](https://pub.dev/packages/adyen_checkout)
-[![Adyen iOS](https://img.shields.io/badge/ios-develop%20%40%20e309205-brightgreen.svg)](https://github.com/Adyen/adyen-ios/commit/e3092053f15139146b248d1a90ecef0cf0adbf70)
-[![Adyen Android](https://img.shields.io/badge/android-snapshot%202026.11.08-brightgreen.svg)](https://central.sonatype.com/repository/maven-snapshots/com/adyen/checkout/core/)
+[![Adyen iOS](https://img.shields.io/badge/ios-develop%20%40%20396ccaa-brightgreen.svg)](https://github.com/Adyen/adyen-ios/commit/396ccaa3b38363c5a30b466267117e37e56df7d0)
+[![Adyen Android](https://img.shields.io/badge/android-snapshot%202026.11.29-brightgreen.svg)](https://central.sonatype.com/repository/maven-snapshots/com/adyen/checkout/core/)
 
 This prerelease provides a Flutter wrapper around the public Adyen Checkout v6 APIs. It supports
 Sessions, generic native payment components, and one-shot action handling.

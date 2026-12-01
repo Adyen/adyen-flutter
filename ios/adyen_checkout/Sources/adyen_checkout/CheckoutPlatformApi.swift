@@ -182,7 +182,7 @@ final class CheckoutPlatformApi: CheckoutHostApi {
     }
 
     func enableConsoleLogging(enabled: Bool) throws {
-        AdyenLogging.isEnabled = enabled
+        Checkout.setLogLevel(enabled ? .verbose : .off)
     }
 
     func encryptCard(
@@ -191,7 +191,7 @@ final class CheckoutPlatformApi: CheckoutHostApi {
         completion: @escaping (Result<EncryptedCardDTO, Error>) -> Void
     ) {
         do {
-            let encrypted = try CardEncryptor.encrypt(card: card.toCard(), with: publicKey)
+            let encrypted = try CheckoutEncryptor.encrypt(card: card.toCard(), publicKey: publicKey)
             completion(.success(encrypted.toDTO()))
         } catch {
             completion(.failure(asPigeonError(error)))
@@ -203,11 +203,11 @@ final class CheckoutPlatformApi: CheckoutHostApi {
         publicKey: String,
         completion: @escaping (Result<String, Error>) -> Void
     ) {
-        do {
-            try completion(.success(CardEncryptor.encrypt(bin: bin, with: publicKey)))
-        } catch {
-            completion(.failure(asPigeonError(error)))
-        }
+        completion(.failure(AdyenPigeonError(
+            code: ErrorCodes.unsupported,
+            message: "BIN encryption is not supported on iOS because the native SDK does not expose it publicly.",
+            details: nil
+        )))
     }
 
     func validateCardNumber(cardNumber: String, enableLuhnCheck: Bool) throws -> Bool {

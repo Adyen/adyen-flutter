@@ -10,7 +10,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.lifecycle.SavedStateHandle
 import com.adyen.checkout.core.action.data.ActionData
 import com.adyen.checkout.core.common.CheckoutContext
 import com.adyen.checkout.core.components.CheckoutAction
@@ -95,7 +94,6 @@ internal class DynamicComponentView
                                             context = checkoutContext,
                                             callbacks = callbacks,
                                             coroutineScope = coroutineScope,
-                                            savedStateHandle = SavedStateHandle(),
                                         )
 
                                     else -> throw IllegalArgumentException(

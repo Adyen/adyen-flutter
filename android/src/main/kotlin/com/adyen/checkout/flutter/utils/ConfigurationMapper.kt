@@ -24,7 +24,6 @@ import com.adyen.checkout.flutter.generated.MerchantInfoDTO
 import com.adyen.checkout.flutter.generated.ShippingAddressParametersDTO
 import com.adyen.checkout.flutter.generated.TotalPriceStatusDTO
 import com.adyen.checkout.flutter.generated.UnencryptedCardDTO
-import com.adyen.checkout.cse.UnencryptedCard
 import com.adyen.checkout.googlepay.MerchantInfo
 import com.adyen.checkout.googlepay.ShippingAddressParameters
 import com.adyen.checkout.googlepay.googlePay
@@ -157,7 +156,6 @@ object ConfigurationMapper {
     private fun MerchantInfoDTO.toNativeMerchantInfo(): MerchantInfo =
         MerchantInfo(
             merchantName = merchantName,
-            merchantId = merchantId,
             softwareInfo = null,
         )
 
@@ -166,14 +164,4 @@ object ConfigurationMapper {
             allowedCountryCodes = allowedCountryCodes,
             isPhoneNumberRequired = isPhoneNumberRequired,
         )
-
-    fun UnencryptedCardDTO.toNativeUnencryptedCard(): UnencryptedCard {
-        val builder = UnencryptedCard.Builder()
-        cardNumber?.let(builder::setNumber)
-        if (expiryMonth != null && expiryYear != null) {
-            builder.setExpiryDate(expiryMonth!!, expiryYear!!)
-        }
-        cvc?.let(builder::setCvc)
-        return builder.build()
-    }
 }

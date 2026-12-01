@@ -5,22 +5,19 @@ import android.widget.FrameLayout
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.FragmentActivity
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.lifecycleScope
 import com.adyen.checkout.core.action.data.Action
 import com.adyen.checkout.core.action.data.ActionComponentData
-import com.adyen.checkout.core.common.AdyenLogLevel
-import com.adyen.checkout.core.common.AdyenLogger
 import com.adyen.checkout.core.common.CheckoutContext
 import com.adyen.checkout.core.components.ActionOnlyCheckoutCallbacks
 import com.adyen.checkout.core.components.AdditionalDetailsResult
 import com.adyen.checkout.core.components.AdvancedCheckoutResult
 import com.adyen.checkout.core.components.Checkout
 import com.adyen.checkout.core.components.CheckoutController
+import com.adyen.checkout.core.components.CheckoutLogLevel
 import com.adyen.checkout.core.common.CheckoutResultCode
 import com.adyen.checkout.core.components.CheckoutAction
 import com.adyen.checkout.core.error.CheckoutError
-import com.adyen.checkout.cse.CardEncrypter
 import com.adyen.checkout.dropin.DropIn
 import com.adyen.checkout.dropin.DropInLauncher
 import com.adyen.checkout.dropin.DropInResult
@@ -252,7 +249,6 @@ internal class CheckoutPlatformApi(
                         context = context,
                         callbacks = callbacks,
                         coroutineScope = activity.lifecycleScope,
-                        savedStateHandle = SavedStateHandle(),
                     )
                 actionController = controller
                 showAction(controller)
@@ -269,7 +265,7 @@ internal class CheckoutPlatformApi(
     }
 
     override fun enableConsoleLogging(enabled: Boolean) {
-        AdyenLogger.setLogLevel(if (enabled) AdyenLogLevel.VERBOSE else AdyenLogLevel.NONE)
+        Checkout.setLogLevel(if (enabled) CheckoutLogLevel.VERBOSE else CheckoutLogLevel.OFF)
     }
 
     override fun encryptCard(

@@ -98,15 +98,14 @@ final class CheckoutPaymentView: NSObject, FlutterPlatformView {
             }
             return try checkout.createPaymentComponent(for: identifier)
         }
-        guard let type = paymentMethodObject?["type"] as? String,
-              let paymentMethodType = PaymentMethodType(rawValue: type) else {
+        guard let type = paymentMethodObject?["type"] as? String else {
             throw AdyenPigeonError(
                 code: ErrorCodes.invalidPaymentMethod,
-                message: "Payment method type is missing or unsupported.",
+                message: "Payment method type is missing.",
                 details: nil
             )
         }
-        return try checkout.createPaymentComponent(for: paymentMethodType)
+        return try checkout.createPaymentComponent(for: PaymentMethodType(rawValue: type))
     }
 
     private func sendReady(requiresUserInteraction: Bool) {

@@ -185,7 +185,6 @@ extension GooglePayConfigurationMapper on GooglePayConfiguration {
 extension MerchantInfoMapper on MerchantInfo {
   MerchantInfoDTO toDTO() => MerchantInfoDTO(
         merchantName: merchantName,
-        merchantId: merchantId,
       );
 }
 

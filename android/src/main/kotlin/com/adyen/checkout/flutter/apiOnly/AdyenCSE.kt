@@ -1,16 +1,23 @@
 package com.adyen.checkout.flutter.apiOnly
 
-import com.adyen.checkout.cse.CardEncrypter
+import com.adyen.checkout.cse.Card
+import com.adyen.checkout.cse.Encryptor
 import com.adyen.checkout.flutter.generated.EncryptedCardDTO
 import com.adyen.checkout.flutter.generated.UnencryptedCardDTO
-import com.adyen.checkout.flutter.utils.ConfigurationMapper.toNativeUnencryptedCard
 
 internal object AdyenCSE {
     fun encryptCard(
         card: UnencryptedCardDTO,
         publicKey: String,
     ): EncryptedCardDTO {
-        val encryptedCard = CardEncrypter.encryptFields(card.toNativeUnencryptedCard(), publicKey)
+        val nativeCard =
+            Card(
+                number = card.cardNumber,
+                expiryMonth = card.expiryMonth,
+                expiryYear = card.expiryYear,
+                securityCode = card.cvc,
+            )
+        val encryptedCard = Encryptor.encrypt(nativeCard, publicKey).getOrThrow()
         return EncryptedCardDTO(
             encryptedCardNumber = encryptedCard.encryptedCardNumber,
             encryptedExpiryMonth = encryptedCard.encryptedExpiryMonth,
@@ -21,6 +28,6 @@ internal object AdyenCSE {
 
     fun encryptBin(
         bin: String,
-        publicKey: String
-    ): String = CardEncrypter.encryptBin(bin, publicKey)
+        publicKey: String,
+    ): String = Encryptor.encrypt(Encryptor.Field.Bin, bin, publicKey).getOrThrow()
 }

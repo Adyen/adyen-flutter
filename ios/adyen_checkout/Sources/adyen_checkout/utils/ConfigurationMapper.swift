@@ -171,8 +171,8 @@ extension InstallmentOptionsDTO {
 }
 
 extension UnencryptedCardDTO {
-    func toCard() -> Card {
-        Card(
+    func toCard() -> CheckoutCard {
+        CheckoutCard(
             number: cardNumber,
             securityCode: cvc,
             expiryMonth: expiryMonth,
@@ -181,7 +181,7 @@ extension UnencryptedCardDTO {
     }
 }
 
-extension EncryptedCard {
+extension CheckoutEncryptedCard {
     func toDTO() -> EncryptedCardDTO {
         EncryptedCardDTO(
             encryptedCardNumber: number,

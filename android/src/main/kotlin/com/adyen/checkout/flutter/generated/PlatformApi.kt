@@ -459,21 +459,18 @@ data class CardConfigurationDTO (
 
 /** Generated class from Pigeon that represents data sent in messages. */
 data class MerchantInfoDTO (
-  val merchantName: String? = null,
-  val merchantId: String? = null
+  val merchantName: String? = null
 )
  {
   companion object {
     fun fromList(pigeonVar_list: List<Any?>): MerchantInfoDTO {
       val merchantName = pigeonVar_list[0] as String?
-      val merchantId = pigeonVar_list[1] as String?
-      return MerchantInfoDTO(merchantName, merchantId)
+      return MerchantInfoDTO(merchantName)
     }
   }
   fun toList(): List<Any?> {
     return listOf(
       merchantName,
-      merchantId,
     )
   }
   override fun equals(other: Any?): Boolean {

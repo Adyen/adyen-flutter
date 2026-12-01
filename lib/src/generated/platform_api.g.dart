@@ -15,8 +15,7 @@ PlatformException _createConnectionError(String channelName) {
   );
 }
 
-List<Object?> wrapResponse(
-    {Object? result, PlatformException? error, bool empty = false}) {
+List<Object?> wrapResponse({Object? result, PlatformException? error, bool empty = false}) {
   if (empty) {
     return <Object?>[];
   }
@@ -25,21 +24,20 @@ List<Object?> wrapResponse(
   }
   return <Object?>[error.code, error.message, error.details];
 }
-
 bool _deepEquals(Object? a, Object? b) {
   if (a is List && b is List) {
     return a.length == b.length &&
         a.indexed
-            .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
+        .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
   }
   if (a is Map && b is Map) {
-    return a.length == b.length &&
-        a.entries.every((MapEntry<Object?, Object?> entry) =>
-            (b as Map<Object?, Object?>).containsKey(entry.key) &&
-            _deepEquals(entry.value, b[entry.key]));
+    return a.length == b.length && a.entries.every((MapEntry<Object?, Object?> entry) =>
+        (b as Map<Object?, Object?>).containsKey(entry.key) &&
+        _deepEquals(entry.value, b[entry.key]));
   }
   return a == b;
 }
+
 
 enum EnvironmentDTO {
   test,
@@ -153,8 +151,7 @@ class SessionResponseDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static SessionResponseDTO decode(Object result) {
     result as List<Object?>;
@@ -178,7 +175,8 @@ class SessionResponseDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class AmountDTO {
@@ -199,8 +197,7 @@ class AmountDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static AmountDTO decode(Object result) {
     result as List<Object?>;
@@ -224,7 +221,8 @@ class AmountDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class AnalyticsConfigurationDTO {
@@ -241,8 +239,7 @@ class AnalyticsConfigurationDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static AnalyticsConfigurationDTO decode(Object result) {
     result as List<Object?>;
@@ -254,8 +251,7 @@ class AnalyticsConfigurationDTO {
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! AnalyticsConfigurationDTO ||
-        other.runtimeType != runtimeType) {
+    if (other is! AnalyticsConfigurationDTO || other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
@@ -266,7 +262,8 @@ class AnalyticsConfigurationDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class InstallmentOptionsDTO {
@@ -291,8 +288,7 @@ class InstallmentOptionsDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static InstallmentOptionsDTO decode(Object result) {
     result as List<Object?>;
@@ -317,7 +313,8 @@ class InstallmentOptionsDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class InstallmentConfigurationDTO {
@@ -338,8 +335,7 @@ class InstallmentConfigurationDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static InstallmentConfigurationDTO decode(Object result) {
     result as List<Object?>;
@@ -352,8 +348,7 @@ class InstallmentConfigurationDTO {
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! InstallmentConfigurationDTO ||
-        other.runtimeType != runtimeType) {
+    if (other is! InstallmentConfigurationDTO || other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
@@ -364,7 +359,8 @@ class InstallmentConfigurationDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class CardConfigurationDTO {
@@ -417,8 +413,7 @@ class CardConfigurationDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static CardConfigurationDTO decode(Object result) {
     result as List<Object?>;
@@ -450,35 +445,30 @@ class CardConfigurationDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class MerchantInfoDTO {
   MerchantInfoDTO({
     this.merchantName,
-    this.merchantId,
   });
 
   String? merchantName;
 
-  String? merchantId;
-
   List<Object?> _toList() {
     return <Object?>[
       merchantName,
-      merchantId,
     ];
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static MerchantInfoDTO decode(Object result) {
     result as List<Object?>;
     return MerchantInfoDTO(
       merchantName: result[0] as String?,
-      merchantId: result[1] as String?,
     );
   }
 
@@ -496,7 +486,8 @@ class MerchantInfoDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class ShippingAddressParametersDTO {
@@ -517,8 +508,7 @@ class ShippingAddressParametersDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static ShippingAddressParametersDTO decode(Object result) {
     result as List<Object?>;
@@ -531,8 +521,7 @@ class ShippingAddressParametersDTO {
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! ShippingAddressParametersDTO ||
-        other.runtimeType != runtimeType) {
+    if (other is! ShippingAddressParametersDTO || other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
@@ -543,7 +532,8 @@ class ShippingAddressParametersDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class GooglePayConfigurationDTO {
@@ -592,8 +582,7 @@ class GooglePayConfigurationDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static GooglePayConfigurationDTO decode(Object result) {
     result as List<Object?>;
@@ -613,8 +602,7 @@ class GooglePayConfigurationDTO {
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! GooglePayConfigurationDTO ||
-        other.runtimeType != runtimeType) {
+    if (other is! GooglePayConfigurationDTO || other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
@@ -625,7 +613,8 @@ class GooglePayConfigurationDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class ApplePayContactDTO {
@@ -694,8 +683,7 @@ class ApplePayContactDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static ApplePayContactDTO decode(Object result) {
     result as List<Object?>;
@@ -731,7 +719,8 @@ class ApplePayContactDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class ApplePaySummaryItemDTO {
@@ -756,8 +745,7 @@ class ApplePaySummaryItemDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static ApplePaySummaryItemDTO decode(Object result) {
     result as List<Object?>;
@@ -782,7 +770,8 @@ class ApplePaySummaryItemDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class ApplePayShippingMethodDTO {
@@ -819,8 +808,7 @@ class ApplePayShippingMethodDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static ApplePayShippingMethodDTO decode(Object result) {
     result as List<Object?>;
@@ -837,8 +825,7 @@ class ApplePayShippingMethodDTO {
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! ApplePayShippingMethodDTO ||
-        other.runtimeType != runtimeType) {
+    if (other is! ApplePayShippingMethodDTO || other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
@@ -849,7 +836,8 @@ class ApplePayShippingMethodDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class ApplePayPaymentErrorDTO {
@@ -874,8 +862,7 @@ class ApplePayPaymentErrorDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static ApplePayPaymentErrorDTO decode(Object result) {
     result as List<Object?>;
@@ -900,7 +887,8 @@ class ApplePayPaymentErrorDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class ApplePayAuthorizedPaymentDTO {
@@ -933,8 +921,7 @@ class ApplePayAuthorizedPaymentDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static ApplePayAuthorizedPaymentDTO decode(Object result) {
     result as List<Object?>;
@@ -950,8 +937,7 @@ class ApplePayAuthorizedPaymentDTO {
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! ApplePayAuthorizedPaymentDTO ||
-        other.runtimeType != runtimeType) {
+    if (other is! ApplePayAuthorizedPaymentDTO || other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
@@ -962,7 +948,8 @@ class ApplePayAuthorizedPaymentDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class ApplePayAuthorizationResultDTO {
@@ -983,8 +970,7 @@ class ApplePayAuthorizationResultDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static ApplePayAuthorizationResultDTO decode(Object result) {
     result as List<Object?>;
@@ -997,8 +983,7 @@ class ApplePayAuthorizationResultDTO {
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! ApplePayAuthorizationResultDTO ||
-        other.runtimeType != runtimeType) {
+    if (other is! ApplePayAuthorizationResultDTO || other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
@@ -1009,7 +994,8 @@ class ApplePayAuthorizationResultDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class ApplePayShippingMethodUpdateDTO {
@@ -1026,22 +1012,19 @@ class ApplePayShippingMethodUpdateDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static ApplePayShippingMethodUpdateDTO decode(Object result) {
     result as List<Object?>;
     return ApplePayShippingMethodUpdateDTO(
-      summaryItems:
-          (result[0] as List<Object?>?)!.cast<ApplePaySummaryItemDTO>(),
+      summaryItems: (result[0] as List<Object?>?)!.cast<ApplePaySummaryItemDTO>(),
     );
   }
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! ApplePayShippingMethodUpdateDTO ||
-        other.runtimeType != runtimeType) {
+    if (other is! ApplePayShippingMethodUpdateDTO || other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
@@ -1052,7 +1035,8 @@ class ApplePayShippingMethodUpdateDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class ApplePayShippingContactUpdateDTO {
@@ -1077,16 +1061,13 @@ class ApplePayShippingContactUpdateDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static ApplePayShippingContactUpdateDTO decode(Object result) {
     result as List<Object?>;
     return ApplePayShippingContactUpdateDTO(
-      summaryItems:
-          (result[0] as List<Object?>?)!.cast<ApplePaySummaryItemDTO>(),
-      shippingMethods:
-          (result[1] as List<Object?>?)?.cast<ApplePayShippingMethodDTO>(),
+      summaryItems: (result[0] as List<Object?>?)!.cast<ApplePaySummaryItemDTO>(),
+      shippingMethods: (result[1] as List<Object?>?)?.cast<ApplePayShippingMethodDTO>(),
       errors: (result[2] as List<Object?>?)?.cast<ApplePayPaymentErrorDTO>(),
     );
   }
@@ -1094,8 +1075,7 @@ class ApplePayShippingContactUpdateDTO {
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! ApplePayShippingContactUpdateDTO ||
-        other.runtimeType != runtimeType) {
+    if (other is! ApplePayShippingContactUpdateDTO || other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
@@ -1106,7 +1086,8 @@ class ApplePayShippingContactUpdateDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class ApplePayCouponCodeUpdateDTO {
@@ -1131,16 +1112,13 @@ class ApplePayCouponCodeUpdateDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static ApplePayCouponCodeUpdateDTO decode(Object result) {
     result as List<Object?>;
     return ApplePayCouponCodeUpdateDTO(
-      summaryItems:
-          (result[0] as List<Object?>?)!.cast<ApplePaySummaryItemDTO>(),
-      shippingMethods:
-          (result[1] as List<Object?>?)?.cast<ApplePayShippingMethodDTO>(),
+      summaryItems: (result[0] as List<Object?>?)!.cast<ApplePaySummaryItemDTO>(),
+      shippingMethods: (result[1] as List<Object?>?)?.cast<ApplePayShippingMethodDTO>(),
       errors: (result[2] as List<Object?>?)?.cast<ApplePayPaymentErrorDTO>(),
     );
   }
@@ -1148,8 +1126,7 @@ class ApplePayCouponCodeUpdateDTO {
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! ApplePayCouponCodeUpdateDTO ||
-        other.runtimeType != runtimeType) {
+    if (other is! ApplePayCouponCodeUpdateDTO || other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
@@ -1160,7 +1137,8 @@ class ApplePayCouponCodeUpdateDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class ApplePayButtonStyleDTO {
@@ -1185,8 +1163,7 @@ class ApplePayButtonStyleDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static ApplePayButtonStyleDTO decode(Object result) {
     result as List<Object?>;
@@ -1211,7 +1188,8 @@ class ApplePayButtonStyleDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class ApplePayConfigurationDTO {
@@ -1300,8 +1278,7 @@ class ApplePayConfigurationDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static ApplePayConfigurationDTO decode(Object result) {
     result as List<Object?>;
@@ -1311,18 +1288,14 @@ class ApplePayConfigurationDTO {
       amount: result[2]! as AmountDTO,
       countryCode: result[3]! as String,
       allowOnboarding: result[4] as bool?,
-      summaryItems:
-          (result[5] as List<Object?>?)?.cast<ApplePaySummaryItemDTO>(),
-      requiredBillingContactFields:
-          (result[6] as List<Object?>?)?.cast<String>(),
+      summaryItems: (result[5] as List<Object?>?)?.cast<ApplePaySummaryItemDTO>(),
+      requiredBillingContactFields: (result[6] as List<Object?>?)?.cast<String>(),
       billingContact: result[7] as ApplePayContactDTO?,
-      requiredShippingContactFields:
-          (result[8] as List<Object?>?)?.cast<String>(),
+      requiredShippingContactFields: (result[8] as List<Object?>?)?.cast<String>(),
       shippingContact: result[9] as ApplePayContactDTO?,
       shippingType: result[10] as ApplePayShippingTypeDTO?,
       allowShippingContactEditing: result[11] as bool?,
-      shippingMethods:
-          (result[12] as List<Object?>?)?.cast<ApplePayShippingMethodDTO>(),
+      shippingMethods: (result[12] as List<Object?>?)?.cast<ApplePayShippingMethodDTO>(),
       applicationData: result[13] as String?,
       supportedCountries: (result[14] as List<Object?>?)?.cast<String>(),
       merchantCapability: result[15] as ApplePayMerchantCapabilityDTO?,
@@ -1335,8 +1308,7 @@ class ApplePayConfigurationDTO {
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! ApplePayConfigurationDTO ||
-        other.runtimeType != runtimeType) {
+    if (other is! ApplePayConfigurationDTO || other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
@@ -1347,7 +1319,8 @@ class ApplePayConfigurationDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class ApplePayCallbacksDTO {
@@ -1376,8 +1349,7 @@ class ApplePayCallbacksDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static ApplePayCallbacksDTO decode(Object result) {
     result as List<Object?>;
@@ -1403,7 +1375,8 @@ class ApplePayCallbacksDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class CardCallbacksDTO {
@@ -1424,8 +1397,7 @@ class CardCallbacksDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static CardCallbacksDTO decode(Object result) {
     result as List<Object?>;
@@ -1449,7 +1421,8 @@ class CardCallbacksDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class CheckoutCallbacksDTO {
@@ -1470,8 +1443,7 @@ class CheckoutCallbacksDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static CheckoutCallbacksDTO decode(Object result) {
     result as List<Object?>;
@@ -1495,7 +1467,8 @@ class CheckoutCallbacksDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class CheckoutConfigurationDTO {
@@ -1536,8 +1509,7 @@ class CheckoutConfigurationDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static CheckoutConfigurationDTO decode(Object result) {
     result as List<Object?>;
@@ -1555,8 +1527,7 @@ class CheckoutConfigurationDTO {
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! CheckoutConfigurationDTO ||
-        other.runtimeType != runtimeType) {
+    if (other is! CheckoutConfigurationDTO || other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
@@ -1567,7 +1538,8 @@ class CheckoutConfigurationDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class CheckoutSetupResultDTO {
@@ -1592,8 +1564,7 @@ class CheckoutSetupResultDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static CheckoutSetupResultDTO decode(Object result) {
     result as List<Object?>;
@@ -1618,7 +1589,8 @@ class CheckoutSetupResultDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class BeforeSubmitDataDTO {
@@ -1647,8 +1619,7 @@ class BeforeSubmitDataDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static BeforeSubmitDataDTO decode(Object result) {
     result as List<Object?>;
@@ -1674,7 +1645,8 @@ class BeforeSubmitDataDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class BeforeSubmitResultDTO {
@@ -1699,8 +1671,7 @@ class BeforeSubmitResultDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static BeforeSubmitResultDTO decode(Object result) {
     result as List<Object?>;
@@ -1725,7 +1696,8 @@ class BeforeSubmitResultDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class AddressDTO {
@@ -1762,8 +1734,7 @@ class AddressDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static AddressDTO decode(Object result) {
     result as List<Object?>;
@@ -1791,7 +1762,8 @@ class AddressDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class ShopperNameDTO {
@@ -1820,8 +1792,7 @@ class ShopperNameDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static ShopperNameDTO decode(Object result) {
     result as List<Object?>;
@@ -1847,7 +1818,8 @@ class ShopperNameDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class ActionComponentDataDTO {
@@ -1864,8 +1836,7 @@ class ActionComponentDataDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static ActionComponentDataDTO decode(Object result) {
     result as List<Object?>;
@@ -1888,7 +1859,8 @@ class ActionComponentDataDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class AdditionalDetailsResultDTO {
@@ -1905,8 +1877,7 @@ class AdditionalDetailsResultDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static AdditionalDetailsResultDTO decode(Object result) {
     result as List<Object?>;
@@ -1918,8 +1889,7 @@ class AdditionalDetailsResultDTO {
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! AdditionalDetailsResultDTO ||
-        other.runtimeType != runtimeType) {
+    if (other is! AdditionalDetailsResultDTO || other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
@@ -1930,7 +1900,8 @@ class AdditionalDetailsResultDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class AdvancedCheckoutResultDTO {
@@ -1947,8 +1918,7 @@ class AdvancedCheckoutResultDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static AdvancedCheckoutResultDTO decode(Object result) {
     result as List<Object?>;
@@ -1960,8 +1930,7 @@ class AdvancedCheckoutResultDTO {
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! AdvancedCheckoutResultDTO ||
-        other.runtimeType != runtimeType) {
+    if (other is! AdvancedCheckoutResultDTO || other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
@@ -1972,7 +1941,8 @@ class AdvancedCheckoutResultDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class UnencryptedCardDTO {
@@ -2001,8 +1971,7 @@ class UnencryptedCardDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static UnencryptedCardDTO decode(Object result) {
     result as List<Object?>;
@@ -2028,7 +1997,8 @@ class UnencryptedCardDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class EncryptedCardDTO {
@@ -2057,8 +2027,7 @@ class EncryptedCardDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static EncryptedCardDTO decode(Object result) {
     result as List<Object?>;
@@ -2084,7 +2053,8 @@ class EncryptedCardDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class BinLookupBrandDTO {
@@ -2109,8 +2079,7 @@ class BinLookupBrandDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static BinLookupBrandDTO decode(Object result) {
     result as List<Object?>;
@@ -2135,7 +2104,8 @@ class BinLookupBrandDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class BinLookupDataDTO {
@@ -2156,8 +2126,7 @@ class BinLookupDataDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static BinLookupDataDTO decode(Object result) {
     result as List<Object?>;
@@ -2181,7 +2150,8 @@ class BinLookupDataDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class CheckoutEventDTO {
@@ -2242,8 +2212,7 @@ class CheckoutEventDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static CheckoutEventDTO decode(Object result) {
     result as List<Object?>;
@@ -2277,7 +2246,8 @@ class CheckoutEventDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
 
 class CheckoutPaymentViewParamsDTO {
@@ -2306,8 +2276,7 @@ class CheckoutPaymentViewParamsDTO {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static CheckoutPaymentViewParamsDTO decode(Object result) {
     result as List<Object?>;
@@ -2322,8 +2291,7 @@ class CheckoutPaymentViewParamsDTO {
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! CheckoutPaymentViewParamsDTO ||
-        other.runtimeType != runtimeType) {
+    if (other is! CheckoutPaymentViewParamsDTO || other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
@@ -2334,8 +2302,10 @@ class CheckoutPaymentViewParamsDTO {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
+  int get hashCode => Object.hashAll(_toList())
+;
 }
+
 
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
@@ -2344,154 +2314,154 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    } else if (value is EnvironmentDTO) {
+    }    else if (value is EnvironmentDTO) {
       buffer.putUint8(129);
       writeValue(buffer, value.index);
-    } else if (value is BillingAddressModeDTO) {
+    }    else if (value is BillingAddressModeDTO) {
       buffer.putUint8(130);
       writeValue(buffer, value.index);
-    } else if (value is FieldVisibilityDTO) {
+    }    else if (value is FieldVisibilityDTO) {
       buffer.putUint8(131);
       writeValue(buffer, value.index);
-    } else if (value is GooglePayEnvironmentDTO) {
+    }    else if (value is GooglePayEnvironmentDTO) {
       buffer.putUint8(132);
       writeValue(buffer, value.index);
-    } else if (value is TotalPriceStatusDTO) {
+    }    else if (value is TotalPriceStatusDTO) {
       buffer.putUint8(133);
       writeValue(buffer, value.index);
-    } else if (value is ApplePayShippingTypeDTO) {
+    }    else if (value is ApplePayShippingTypeDTO) {
       buffer.putUint8(134);
       writeValue(buffer, value.index);
-    } else if (value is ApplePayMerchantCapabilityDTO) {
+    }    else if (value is ApplePayMerchantCapabilityDTO) {
       buffer.putUint8(135);
       writeValue(buffer, value.index);
-    } else if (value is ApplePaySummaryItemTypeDTO) {
+    }    else if (value is ApplePaySummaryItemTypeDTO) {
       buffer.putUint8(136);
       writeValue(buffer, value.index);
-    } else if (value is ApplePayPaymentErrorTypeDTO) {
+    }    else if (value is ApplePayPaymentErrorTypeDTO) {
       buffer.putUint8(137);
       writeValue(buffer, value.index);
-    } else if (value is ApplePayButtonThemeDTO) {
+    }    else if (value is ApplePayButtonThemeDTO) {
       buffer.putUint8(138);
       writeValue(buffer, value.index);
-    } else if (value is ApplePayButtonTypeDTO) {
+    }    else if (value is ApplePayButtonTypeDTO) {
       buffer.putUint8(139);
       writeValue(buffer, value.index);
-    } else if (value is CheckoutEventTypeDTO) {
+    }    else if (value is CheckoutEventTypeDTO) {
       buffer.putUint8(140);
       writeValue(buffer, value.index);
-    } else if (value is SessionResponseDTO) {
+    }    else if (value is SessionResponseDTO) {
       buffer.putUint8(141);
       writeValue(buffer, value.encode());
-    } else if (value is AmountDTO) {
+    }    else if (value is AmountDTO) {
       buffer.putUint8(142);
       writeValue(buffer, value.encode());
-    } else if (value is AnalyticsConfigurationDTO) {
+    }    else if (value is AnalyticsConfigurationDTO) {
       buffer.putUint8(143);
       writeValue(buffer, value.encode());
-    } else if (value is InstallmentOptionsDTO) {
+    }    else if (value is InstallmentOptionsDTO) {
       buffer.putUint8(144);
       writeValue(buffer, value.encode());
-    } else if (value is InstallmentConfigurationDTO) {
+    }    else if (value is InstallmentConfigurationDTO) {
       buffer.putUint8(145);
       writeValue(buffer, value.encode());
-    } else if (value is CardConfigurationDTO) {
+    }    else if (value is CardConfigurationDTO) {
       buffer.putUint8(146);
       writeValue(buffer, value.encode());
-    } else if (value is MerchantInfoDTO) {
+    }    else if (value is MerchantInfoDTO) {
       buffer.putUint8(147);
       writeValue(buffer, value.encode());
-    } else if (value is ShippingAddressParametersDTO) {
+    }    else if (value is ShippingAddressParametersDTO) {
       buffer.putUint8(148);
       writeValue(buffer, value.encode());
-    } else if (value is GooglePayConfigurationDTO) {
+    }    else if (value is GooglePayConfigurationDTO) {
       buffer.putUint8(149);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePayContactDTO) {
+    }    else if (value is ApplePayContactDTO) {
       buffer.putUint8(150);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePaySummaryItemDTO) {
+    }    else if (value is ApplePaySummaryItemDTO) {
       buffer.putUint8(151);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePayShippingMethodDTO) {
+    }    else if (value is ApplePayShippingMethodDTO) {
       buffer.putUint8(152);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePayPaymentErrorDTO) {
+    }    else if (value is ApplePayPaymentErrorDTO) {
       buffer.putUint8(153);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePayAuthorizedPaymentDTO) {
+    }    else if (value is ApplePayAuthorizedPaymentDTO) {
       buffer.putUint8(154);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePayAuthorizationResultDTO) {
+    }    else if (value is ApplePayAuthorizationResultDTO) {
       buffer.putUint8(155);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePayShippingMethodUpdateDTO) {
+    }    else if (value is ApplePayShippingMethodUpdateDTO) {
       buffer.putUint8(156);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePayShippingContactUpdateDTO) {
+    }    else if (value is ApplePayShippingContactUpdateDTO) {
       buffer.putUint8(157);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePayCouponCodeUpdateDTO) {
+    }    else if (value is ApplePayCouponCodeUpdateDTO) {
       buffer.putUint8(158);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePayButtonStyleDTO) {
+    }    else if (value is ApplePayButtonStyleDTO) {
       buffer.putUint8(159);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePayConfigurationDTO) {
+    }    else if (value is ApplePayConfigurationDTO) {
       buffer.putUint8(160);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePayCallbacksDTO) {
+    }    else if (value is ApplePayCallbacksDTO) {
       buffer.putUint8(161);
       writeValue(buffer, value.encode());
-    } else if (value is CardCallbacksDTO) {
+    }    else if (value is CardCallbacksDTO) {
       buffer.putUint8(162);
       writeValue(buffer, value.encode());
-    } else if (value is CheckoutCallbacksDTO) {
+    }    else if (value is CheckoutCallbacksDTO) {
       buffer.putUint8(163);
       writeValue(buffer, value.encode());
-    } else if (value is CheckoutConfigurationDTO) {
+    }    else if (value is CheckoutConfigurationDTO) {
       buffer.putUint8(164);
       writeValue(buffer, value.encode());
-    } else if (value is CheckoutSetupResultDTO) {
+    }    else if (value is CheckoutSetupResultDTO) {
       buffer.putUint8(165);
       writeValue(buffer, value.encode());
-    } else if (value is BeforeSubmitDataDTO) {
+    }    else if (value is BeforeSubmitDataDTO) {
       buffer.putUint8(166);
       writeValue(buffer, value.encode());
-    } else if (value is BeforeSubmitResultDTO) {
+    }    else if (value is BeforeSubmitResultDTO) {
       buffer.putUint8(167);
       writeValue(buffer, value.encode());
-    } else if (value is AddressDTO) {
+    }    else if (value is AddressDTO) {
       buffer.putUint8(168);
       writeValue(buffer, value.encode());
-    } else if (value is ShopperNameDTO) {
+    }    else if (value is ShopperNameDTO) {
       buffer.putUint8(169);
       writeValue(buffer, value.encode());
-    } else if (value is ActionComponentDataDTO) {
+    }    else if (value is ActionComponentDataDTO) {
       buffer.putUint8(170);
       writeValue(buffer, value.encode());
-    } else if (value is AdditionalDetailsResultDTO) {
+    }    else if (value is AdditionalDetailsResultDTO) {
       buffer.putUint8(171);
       writeValue(buffer, value.encode());
-    } else if (value is AdvancedCheckoutResultDTO) {
+    }    else if (value is AdvancedCheckoutResultDTO) {
       buffer.putUint8(172);
       writeValue(buffer, value.encode());
-    } else if (value is UnencryptedCardDTO) {
+    }    else if (value is UnencryptedCardDTO) {
       buffer.putUint8(173);
       writeValue(buffer, value.encode());
-    } else if (value is EncryptedCardDTO) {
+    }    else if (value is EncryptedCardDTO) {
       buffer.putUint8(174);
       writeValue(buffer, value.encode());
-    } else if (value is BinLookupBrandDTO) {
+    }    else if (value is BinLookupBrandDTO) {
       buffer.putUint8(175);
       writeValue(buffer, value.encode());
-    } else if (value is BinLookupDataDTO) {
+    }    else if (value is BinLookupDataDTO) {
       buffer.putUint8(176);
       writeValue(buffer, value.encode());
-    } else if (value is CheckoutEventDTO) {
+    }    else if (value is CheckoutEventDTO) {
       buffer.putUint8(177);
       writeValue(buffer, value.encode());
-    } else if (value is CheckoutPaymentViewParamsDTO) {
+    }    else if (value is CheckoutPaymentViewParamsDTO) {
       buffer.putUint8(178);
       writeValue(buffer, value.encode());
     } else {
@@ -2502,119 +2472,117 @@ class _PigeonCodec extends StandardMessageCodec {
   @override
   Object? readValueOfType(int type, ReadBuffer buffer) {
     switch (type) {
-      case 129:
+      case 129: 
         final int? value = readValue(buffer) as int?;
         return value == null ? null : EnvironmentDTO.values[value];
-      case 130:
+      case 130: 
         final int? value = readValue(buffer) as int?;
         return value == null ? null : BillingAddressModeDTO.values[value];
-      case 131:
+      case 131: 
         final int? value = readValue(buffer) as int?;
         return value == null ? null : FieldVisibilityDTO.values[value];
-      case 132:
+      case 132: 
         final int? value = readValue(buffer) as int?;
         return value == null ? null : GooglePayEnvironmentDTO.values[value];
-      case 133:
+      case 133: 
         final int? value = readValue(buffer) as int?;
         return value == null ? null : TotalPriceStatusDTO.values[value];
-      case 134:
+      case 134: 
         final int? value = readValue(buffer) as int?;
         return value == null ? null : ApplePayShippingTypeDTO.values[value];
-      case 135:
+      case 135: 
         final int? value = readValue(buffer) as int?;
-        return value == null
-            ? null
-            : ApplePayMerchantCapabilityDTO.values[value];
-      case 136:
+        return value == null ? null : ApplePayMerchantCapabilityDTO.values[value];
+      case 136: 
         final int? value = readValue(buffer) as int?;
         return value == null ? null : ApplePaySummaryItemTypeDTO.values[value];
-      case 137:
+      case 137: 
         final int? value = readValue(buffer) as int?;
         return value == null ? null : ApplePayPaymentErrorTypeDTO.values[value];
-      case 138:
+      case 138: 
         final int? value = readValue(buffer) as int?;
         return value == null ? null : ApplePayButtonThemeDTO.values[value];
-      case 139:
+      case 139: 
         final int? value = readValue(buffer) as int?;
         return value == null ? null : ApplePayButtonTypeDTO.values[value];
-      case 140:
+      case 140: 
         final int? value = readValue(buffer) as int?;
         return value == null ? null : CheckoutEventTypeDTO.values[value];
-      case 141:
+      case 141: 
         return SessionResponseDTO.decode(readValue(buffer)!);
-      case 142:
+      case 142: 
         return AmountDTO.decode(readValue(buffer)!);
-      case 143:
+      case 143: 
         return AnalyticsConfigurationDTO.decode(readValue(buffer)!);
-      case 144:
+      case 144: 
         return InstallmentOptionsDTO.decode(readValue(buffer)!);
-      case 145:
+      case 145: 
         return InstallmentConfigurationDTO.decode(readValue(buffer)!);
-      case 146:
+      case 146: 
         return CardConfigurationDTO.decode(readValue(buffer)!);
-      case 147:
+      case 147: 
         return MerchantInfoDTO.decode(readValue(buffer)!);
-      case 148:
+      case 148: 
         return ShippingAddressParametersDTO.decode(readValue(buffer)!);
-      case 149:
+      case 149: 
         return GooglePayConfigurationDTO.decode(readValue(buffer)!);
-      case 150:
+      case 150: 
         return ApplePayContactDTO.decode(readValue(buffer)!);
-      case 151:
+      case 151: 
         return ApplePaySummaryItemDTO.decode(readValue(buffer)!);
-      case 152:
+      case 152: 
         return ApplePayShippingMethodDTO.decode(readValue(buffer)!);
-      case 153:
+      case 153: 
         return ApplePayPaymentErrorDTO.decode(readValue(buffer)!);
-      case 154:
+      case 154: 
         return ApplePayAuthorizedPaymentDTO.decode(readValue(buffer)!);
-      case 155:
+      case 155: 
         return ApplePayAuthorizationResultDTO.decode(readValue(buffer)!);
-      case 156:
+      case 156: 
         return ApplePayShippingMethodUpdateDTO.decode(readValue(buffer)!);
-      case 157:
+      case 157: 
         return ApplePayShippingContactUpdateDTO.decode(readValue(buffer)!);
-      case 158:
+      case 158: 
         return ApplePayCouponCodeUpdateDTO.decode(readValue(buffer)!);
-      case 159:
+      case 159: 
         return ApplePayButtonStyleDTO.decode(readValue(buffer)!);
-      case 160:
+      case 160: 
         return ApplePayConfigurationDTO.decode(readValue(buffer)!);
-      case 161:
+      case 161: 
         return ApplePayCallbacksDTO.decode(readValue(buffer)!);
-      case 162:
+      case 162: 
         return CardCallbacksDTO.decode(readValue(buffer)!);
-      case 163:
+      case 163: 
         return CheckoutCallbacksDTO.decode(readValue(buffer)!);
-      case 164:
+      case 164: 
         return CheckoutConfigurationDTO.decode(readValue(buffer)!);
-      case 165:
+      case 165: 
         return CheckoutSetupResultDTO.decode(readValue(buffer)!);
-      case 166:
+      case 166: 
         return BeforeSubmitDataDTO.decode(readValue(buffer)!);
-      case 167:
+      case 167: 
         return BeforeSubmitResultDTO.decode(readValue(buffer)!);
-      case 168:
+      case 168: 
         return AddressDTO.decode(readValue(buffer)!);
-      case 169:
+      case 169: 
         return ShopperNameDTO.decode(readValue(buffer)!);
-      case 170:
+      case 170: 
         return ActionComponentDataDTO.decode(readValue(buffer)!);
-      case 171:
+      case 171: 
         return AdditionalDetailsResultDTO.decode(readValue(buffer)!);
-      case 172:
+      case 172: 
         return AdvancedCheckoutResultDTO.decode(readValue(buffer)!);
-      case 173:
+      case 173: 
         return UnencryptedCardDTO.decode(readValue(buffer)!);
-      case 174:
+      case 174: 
         return EncryptedCardDTO.decode(readValue(buffer)!);
-      case 175:
+      case 175: 
         return BinLookupBrandDTO.decode(readValue(buffer)!);
-      case 176:
+      case 176: 
         return BinLookupDataDTO.decode(readValue(buffer)!);
-      case 177:
+      case 177: 
         return CheckoutEventDTO.decode(readValue(buffer)!);
-      case 178:
+      case 178: 
         return CheckoutPaymentViewParamsDTO.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -2622,38 +2590,29 @@ class _PigeonCodec extends StandardMessageCodec {
   }
 }
 
-const StandardMethodCodec pigeonMethodCodec =
-    StandardMethodCodec(_PigeonCodec());
+const StandardMethodCodec pigeonMethodCodec = StandardMethodCodec(_PigeonCodec());
 
 class CheckoutHostApi {
   /// Constructor for [CheckoutHostApi].  The [binaryMessenger] named argument is
   /// available for dependency injection.  If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
-  CheckoutHostApi(
-      {BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+  CheckoutHostApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
       : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix =
-            messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
   final BinaryMessenger? pigeonVar_binaryMessenger;
 
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
   final String pigeonVar_messageChannelSuffix;
 
-  Future<CheckoutSetupResultDTO> setupSession(
-      SessionResponseDTO sessionResponse,
-      CheckoutConfigurationDTO configuration,
-      CheckoutCallbacksDTO callbacks) async {
-    final String pigeonVar_channelName =
-        'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.setupSession$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel =
-        BasicMessageChannel<Object?>(
+  Future<CheckoutSetupResultDTO> setupSession(SessionResponseDTO sessionResponse, CheckoutConfigurationDTO configuration, CheckoutCallbacksDTO callbacks) async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.setupSession$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel
-        .send(<Object?>[sessionResponse, configuration, callbacks]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[sessionResponse, configuration, callbacks]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2675,16 +2634,13 @@ class CheckoutHostApi {
   }
 
   Future<void> disposeCheckout(String checkoutId) async {
-    final String pigeonVar_channelName =
-        'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.disposeCheckout$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel =
-        BasicMessageChannel<Object?>(
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.disposeCheckout$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture =
-        pigeonVar_channel.send(<Object?>[checkoutId]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[checkoutId]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2704,10 +2660,8 @@ class CheckoutHostApi {
   /// when Dart tracks no active checkout but the platform still holds one
   /// (for example after a hot restart or an interrupted action flow).
   Future<void> clearActiveCheckout() async {
-    final String pigeonVar_channelName =
-        'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.clearActiveCheckout$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel =
-        BasicMessageChannel<Object?>(
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.clearActiveCheckout$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
@@ -2729,16 +2683,13 @@ class CheckoutHostApi {
   }
 
   Future<void> startDropIn(String checkoutId) async {
-    final String pigeonVar_channelName =
-        'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.startDropIn$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel =
-        BasicMessageChannel<Object?>(
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.startDropIn$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture =
-        pigeonVar_channel.send(<Object?>[checkoutId]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[checkoutId]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2754,18 +2705,14 @@ class CheckoutHostApi {
     }
   }
 
-  Future<AdvancedCheckoutResultDTO> handleAction(String actionId,
-      String actionJson, CheckoutConfigurationDTO configuration) async {
-    final String pigeonVar_channelName =
-        'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.handleAction$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel =
-        BasicMessageChannel<Object?>(
+  Future<AdvancedCheckoutResultDTO> handleAction(String actionId, String actionJson, CheckoutConfigurationDTO configuration) async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.handleAction$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture =
-        pigeonVar_channel.send(<Object?>[actionId, actionJson, configuration]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[actionId, actionJson, configuration]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2787,16 +2734,13 @@ class CheckoutHostApi {
   }
 
   Future<void> enableConsoleLogging(bool enabled) async {
-    final String pigeonVar_channelName =
-        'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.enableConsoleLogging$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel =
-        BasicMessageChannel<Object?>(
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.enableConsoleLogging$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture =
-        pigeonVar_channel.send(<Object?>[enabled]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[enabled]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2812,18 +2756,14 @@ class CheckoutHostApi {
     }
   }
 
-  Future<EncryptedCardDTO> encryptCard(
-      UnencryptedCardDTO card, String publicKey) async {
-    final String pigeonVar_channelName =
-        'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.encryptCard$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel =
-        BasicMessageChannel<Object?>(
+  Future<EncryptedCardDTO> encryptCard(UnencryptedCardDTO card, String publicKey) async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.encryptCard$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture =
-        pigeonVar_channel.send(<Object?>[card, publicKey]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[card, publicKey]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2845,16 +2785,13 @@ class CheckoutHostApi {
   }
 
   Future<String> encryptBin(String bin, String publicKey) async {
-    final String pigeonVar_channelName =
-        'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.encryptBin$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel =
-        BasicMessageChannel<Object?>(
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.encryptBin$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture =
-        pigeonVar_channel.send(<Object?>[bin, publicKey]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[bin, publicKey]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2875,18 +2812,14 @@ class CheckoutHostApi {
     }
   }
 
-  Future<bool> validateCardNumber(
-      String cardNumber, bool enableLuhnCheck) async {
-    final String pigeonVar_channelName =
-        'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.validateCardNumber$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel =
-        BasicMessageChannel<Object?>(
+  Future<bool> validateCardNumber(String cardNumber, bool enableLuhnCheck) async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.validateCardNumber$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture =
-        pigeonVar_channel.send(<Object?>[cardNumber, enableLuhnCheck]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[cardNumber, enableLuhnCheck]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2907,18 +2840,14 @@ class CheckoutHostApi {
     }
   }
 
-  Future<bool> validateCardExpiryDate(
-      String expiryMonth, String expiryYear) async {
-    final String pigeonVar_channelName =
-        'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.validateCardExpiryDate$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel =
-        BasicMessageChannel<Object?>(
+  Future<bool> validateCardExpiryDate(String expiryMonth, String expiryYear) async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.validateCardExpiryDate$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture =
-        pigeonVar_channel.send(<Object?>[expiryMonth, expiryYear]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[expiryMonth, expiryYear]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2939,18 +2868,14 @@ class CheckoutHostApi {
     }
   }
 
-  Future<bool> validateCardSecurityCode(
-      String securityCode, String? cardBrand) async {
-    final String pigeonVar_channelName =
-        'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.validateCardSecurityCode$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel =
-        BasicMessageChannel<Object?>(
+  Future<bool> validateCardSecurityCode(String securityCode, String? cardBrand) async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.validateCardSecurityCode$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture =
-        pigeonVar_channel.send(<Object?>[securityCode, cardBrand]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[securityCode, cardBrand]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2972,10 +2897,8 @@ class CheckoutHostApi {
   }
 
   Future<String> getThreeDS2SdkVersion() async {
-    final String pigeonVar_channelName =
-        'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.getThreeDS2SdkVersion$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel =
-        BasicMessageChannel<Object?>(
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.getThreeDS2SdkVersion$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
@@ -3006,11 +2929,9 @@ class ComponentHostApi {
   /// Constructor for [ComponentHostApi].  The [binaryMessenger] named argument is
   /// available for dependency injection.  If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
-  ComponentHostApi(
-      {BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+  ComponentHostApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
       : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix =
-            messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
   final BinaryMessenger? pigeonVar_binaryMessenger;
 
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
@@ -3018,16 +2939,13 @@ class ComponentHostApi {
   final String pigeonVar_messageChannelSuffix;
 
   Future<void> submit(String checkoutId, String componentId) async {
-    final String pigeonVar_channelName =
-        'dev.flutter.pigeon.adyen_checkout.ComponentHostApi.submit$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel =
-        BasicMessageChannel<Object?>(
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.adyen_checkout.ComponentHostApi.submit$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture =
-        pigeonVar_channel.send(<Object?>[checkoutId, componentId]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[checkoutId, componentId]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -3044,16 +2962,13 @@ class ComponentHostApi {
   }
 
   Future<void> dispose(String checkoutId, String componentId) async {
-    final String pigeonVar_channelName =
-        'dev.flutter.pigeon.adyen_checkout.ComponentHostApi.dispose$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel =
-        BasicMessageChannel<Object?>(
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.adyen_checkout.ComponentHostApi.dispose$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture =
-        pigeonVar_channel.send(<Object?>[checkoutId, componentId]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[checkoutId, componentId]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -3073,159 +2988,118 @@ class ComponentHostApi {
 abstract class CheckoutCallbacksFlutterApi {
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
-  Future<BeforeSubmitResultDTO> onBeforeSubmit(
-      String checkoutId, BeforeSubmitDataDTO data);
+  Future<BeforeSubmitResultDTO> onBeforeSubmit(String checkoutId, BeforeSubmitDataDTO data);
 
-  Future<ApplePayShippingMethodUpdateDTO> onApplePaySelectShippingMethod(
-      String checkoutId,
-      ApplePayShippingMethodDTO shippingMethod,
-      List<ApplePaySummaryItemDTO> currentSummaryItems);
+  Future<ApplePayShippingMethodUpdateDTO> onApplePaySelectShippingMethod(String checkoutId, ApplePayShippingMethodDTO shippingMethod, List<ApplePaySummaryItemDTO> currentSummaryItems);
 
-  Future<ApplePayShippingContactUpdateDTO> onApplePaySelectShippingContact(
-      String checkoutId,
-      ApplePayContactDTO contact,
-      List<ApplePaySummaryItemDTO> currentSummaryItems);
+  Future<ApplePayShippingContactUpdateDTO> onApplePaySelectShippingContact(String checkoutId, ApplePayContactDTO contact, List<ApplePaySummaryItemDTO> currentSummaryItems);
 
-  Future<ApplePayCouponCodeUpdateDTO> onApplePayChangeCouponCode(
-      String checkoutId,
-      String couponCode,
-      List<ApplePaySummaryItemDTO> currentSummaryItems);
+  Future<ApplePayCouponCodeUpdateDTO> onApplePayChangeCouponCode(String checkoutId, String couponCode, List<ApplePaySummaryItemDTO> currentSummaryItems);
 
-  Future<ApplePayAuthorizationResultDTO> onApplePayAuthorize(
-      String checkoutId, ApplePayAuthorizedPaymentDTO payment);
+  Future<ApplePayAuthorizationResultDTO> onApplePayAuthorize(String checkoutId, ApplePayAuthorizedPaymentDTO payment);
 
-  static void setUp(
-    CheckoutCallbacksFlutterApi? api, {
-    BinaryMessenger? binaryMessenger,
-    String messageChannelSuffix = '',
-  }) {
-    messageChannelSuffix =
-        messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+  static void setUp(CheckoutCallbacksFlutterApi? api, {BinaryMessenger? binaryMessenger, String messageChannelSuffix = '',}) {
+    messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
     {
-      final BasicMessageChannel<
-          Object?> pigeonVar_channel = BasicMessageChannel<
-              Object?>(
-          'dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onBeforeSubmit$messageChannelSuffix',
-          pigeonChannelCodec,
+      final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+          'dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onBeforeSubmit$messageChannelSuffix', pigeonChannelCodec,
           binaryMessenger: binaryMessenger);
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
         pigeonVar_channel.setMessageHandler((Object? message) async {
           assert(message != null,
-              'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onBeforeSubmit was null.');
+          'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onBeforeSubmit was null.');
           final List<Object?> args = (message as List<Object?>?)!;
           final String? arg_checkoutId = (args[0] as String?);
           assert(arg_checkoutId != null,
               'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onBeforeSubmit was null, expected non-null String.');
-          final BeforeSubmitDataDTO? arg_data =
-              (args[1] as BeforeSubmitDataDTO?);
+          final BeforeSubmitDataDTO? arg_data = (args[1] as BeforeSubmitDataDTO?);
           assert(arg_data != null,
               'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onBeforeSubmit was null, expected non-null BeforeSubmitDataDTO.');
           try {
-            final BeforeSubmitResultDTO output =
-                await api.onBeforeSubmit(arg_checkoutId!, arg_data!);
+            final BeforeSubmitResultDTO output = await api.onBeforeSubmit(arg_checkoutId!, arg_data!);
             return wrapResponse(result: output);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          } catch (e) {
-            return wrapResponse(
-                error: PlatformException(code: 'error', message: e.toString()));
+          }          catch (e) {
+            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
           }
         });
       }
     }
     {
-      final BasicMessageChannel<
-          Object?> pigeonVar_channel = BasicMessageChannel<
-              Object?>(
-          'dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePaySelectShippingMethod$messageChannelSuffix',
-          pigeonChannelCodec,
+      final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+          'dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePaySelectShippingMethod$messageChannelSuffix', pigeonChannelCodec,
           binaryMessenger: binaryMessenger);
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
         pigeonVar_channel.setMessageHandler((Object? message) async {
           assert(message != null,
-              'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePaySelectShippingMethod was null.');
+          'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePaySelectShippingMethod was null.');
           final List<Object?> args = (message as List<Object?>?)!;
           final String? arg_checkoutId = (args[0] as String?);
           assert(arg_checkoutId != null,
               'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePaySelectShippingMethod was null, expected non-null String.');
-          final ApplePayShippingMethodDTO? arg_shippingMethod =
-              (args[1] as ApplePayShippingMethodDTO?);
+          final ApplePayShippingMethodDTO? arg_shippingMethod = (args[1] as ApplePayShippingMethodDTO?);
           assert(arg_shippingMethod != null,
               'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePaySelectShippingMethod was null, expected non-null ApplePayShippingMethodDTO.');
-          final List<ApplePaySummaryItemDTO>? arg_currentSummaryItems =
-              (args[2] as List<Object?>?)?.cast<ApplePaySummaryItemDTO>();
+          final List<ApplePaySummaryItemDTO>? arg_currentSummaryItems = (args[2] as List<Object?>?)?.cast<ApplePaySummaryItemDTO>();
           assert(arg_currentSummaryItems != null,
               'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePaySelectShippingMethod was null, expected non-null List<ApplePaySummaryItemDTO>.');
           try {
-            final ApplePayShippingMethodUpdateDTO output =
-                await api.onApplePaySelectShippingMethod(arg_checkoutId!,
-                    arg_shippingMethod!, arg_currentSummaryItems!);
+            final ApplePayShippingMethodUpdateDTO output = await api.onApplePaySelectShippingMethod(arg_checkoutId!, arg_shippingMethod!, arg_currentSummaryItems!);
             return wrapResponse(result: output);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          } catch (e) {
-            return wrapResponse(
-                error: PlatformException(code: 'error', message: e.toString()));
+          }          catch (e) {
+            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
           }
         });
       }
     }
     {
-      final BasicMessageChannel<
-          Object?> pigeonVar_channel = BasicMessageChannel<
-              Object?>(
-          'dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePaySelectShippingContact$messageChannelSuffix',
-          pigeonChannelCodec,
+      final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+          'dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePaySelectShippingContact$messageChannelSuffix', pigeonChannelCodec,
           binaryMessenger: binaryMessenger);
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
         pigeonVar_channel.setMessageHandler((Object? message) async {
           assert(message != null,
-              'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePaySelectShippingContact was null.');
+          'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePaySelectShippingContact was null.');
           final List<Object?> args = (message as List<Object?>?)!;
           final String? arg_checkoutId = (args[0] as String?);
           assert(arg_checkoutId != null,
               'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePaySelectShippingContact was null, expected non-null String.');
-          final ApplePayContactDTO? arg_contact =
-              (args[1] as ApplePayContactDTO?);
+          final ApplePayContactDTO? arg_contact = (args[1] as ApplePayContactDTO?);
           assert(arg_contact != null,
               'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePaySelectShippingContact was null, expected non-null ApplePayContactDTO.');
-          final List<ApplePaySummaryItemDTO>? arg_currentSummaryItems =
-              (args[2] as List<Object?>?)?.cast<ApplePaySummaryItemDTO>();
+          final List<ApplePaySummaryItemDTO>? arg_currentSummaryItems = (args[2] as List<Object?>?)?.cast<ApplePaySummaryItemDTO>();
           assert(arg_currentSummaryItems != null,
               'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePaySelectShippingContact was null, expected non-null List<ApplePaySummaryItemDTO>.');
           try {
-            final ApplePayShippingContactUpdateDTO output =
-                await api.onApplePaySelectShippingContact(
-                    arg_checkoutId!, arg_contact!, arg_currentSummaryItems!);
+            final ApplePayShippingContactUpdateDTO output = await api.onApplePaySelectShippingContact(arg_checkoutId!, arg_contact!, arg_currentSummaryItems!);
             return wrapResponse(result: output);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          } catch (e) {
-            return wrapResponse(
-                error: PlatformException(code: 'error', message: e.toString()));
+          }          catch (e) {
+            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
           }
         });
       }
     }
     {
-      final BasicMessageChannel<
-          Object?> pigeonVar_channel = BasicMessageChannel<
-              Object?>(
-          'dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePayChangeCouponCode$messageChannelSuffix',
-          pigeonChannelCodec,
+      final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+          'dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePayChangeCouponCode$messageChannelSuffix', pigeonChannelCodec,
           binaryMessenger: binaryMessenger);
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
         pigeonVar_channel.setMessageHandler((Object? message) async {
           assert(message != null,
-              'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePayChangeCouponCode was null.');
+          'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePayChangeCouponCode was null.');
           final List<Object?> args = (message as List<Object?>?)!;
           final String? arg_checkoutId = (args[0] as String?);
           assert(arg_checkoutId != null,
@@ -3233,54 +3107,44 @@ abstract class CheckoutCallbacksFlutterApi {
           final String? arg_couponCode = (args[1] as String?);
           assert(arg_couponCode != null,
               'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePayChangeCouponCode was null, expected non-null String.');
-          final List<ApplePaySummaryItemDTO>? arg_currentSummaryItems =
-              (args[2] as List<Object?>?)?.cast<ApplePaySummaryItemDTO>();
+          final List<ApplePaySummaryItemDTO>? arg_currentSummaryItems = (args[2] as List<Object?>?)?.cast<ApplePaySummaryItemDTO>();
           assert(arg_currentSummaryItems != null,
               'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePayChangeCouponCode was null, expected non-null List<ApplePaySummaryItemDTO>.');
           try {
-            final ApplePayCouponCodeUpdateDTO output =
-                await api.onApplePayChangeCouponCode(
-                    arg_checkoutId!, arg_couponCode!, arg_currentSummaryItems!);
+            final ApplePayCouponCodeUpdateDTO output = await api.onApplePayChangeCouponCode(arg_checkoutId!, arg_couponCode!, arg_currentSummaryItems!);
             return wrapResponse(result: output);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          } catch (e) {
-            return wrapResponse(
-                error: PlatformException(code: 'error', message: e.toString()));
+          }          catch (e) {
+            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
           }
         });
       }
     }
     {
-      final BasicMessageChannel<
-          Object?> pigeonVar_channel = BasicMessageChannel<
-              Object?>(
-          'dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePayAuthorize$messageChannelSuffix',
-          pigeonChannelCodec,
+      final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+          'dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePayAuthorize$messageChannelSuffix', pigeonChannelCodec,
           binaryMessenger: binaryMessenger);
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
         pigeonVar_channel.setMessageHandler((Object? message) async {
           assert(message != null,
-              'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePayAuthorize was null.');
+          'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePayAuthorize was null.');
           final List<Object?> args = (message as List<Object?>?)!;
           final String? arg_checkoutId = (args[0] as String?);
           assert(arg_checkoutId != null,
               'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePayAuthorize was null, expected non-null String.');
-          final ApplePayAuthorizedPaymentDTO? arg_payment =
-              (args[1] as ApplePayAuthorizedPaymentDTO?);
+          final ApplePayAuthorizedPaymentDTO? arg_payment = (args[1] as ApplePayAuthorizedPaymentDTO?);
           assert(arg_payment != null,
               'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePayAuthorize was null, expected non-null ApplePayAuthorizedPaymentDTO.');
           try {
-            final ApplePayAuthorizationResultDTO output =
-                await api.onApplePayAuthorize(arg_checkoutId!, arg_payment!);
+            final ApplePayAuthorizationResultDTO output = await api.onApplePayAuthorize(arg_checkoutId!, arg_payment!);
             return wrapResponse(result: output);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          } catch (e) {
-            return wrapResponse(
-                error: PlatformException(code: 'error', message: e.toString()));
+          }          catch (e) {
+            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
           }
         });
       }
@@ -3291,46 +3155,34 @@ abstract class CheckoutCallbacksFlutterApi {
 abstract class ActionOnlyFlutterApi {
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
-  Future<AdditionalDetailsResultDTO> onAdditionalDetails(
-      String actionId, ActionComponentDataDTO data);
+  Future<AdditionalDetailsResultDTO> onAdditionalDetails(String actionId, ActionComponentDataDTO data);
 
-  static void setUp(
-    ActionOnlyFlutterApi? api, {
-    BinaryMessenger? binaryMessenger,
-    String messageChannelSuffix = '',
-  }) {
-    messageChannelSuffix =
-        messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+  static void setUp(ActionOnlyFlutterApi? api, {BinaryMessenger? binaryMessenger, String messageChannelSuffix = '',}) {
+    messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
     {
-      final BasicMessageChannel<
-          Object?> pigeonVar_channel = BasicMessageChannel<
-              Object?>(
-          'dev.flutter.pigeon.adyen_checkout.ActionOnlyFlutterApi.onAdditionalDetails$messageChannelSuffix',
-          pigeonChannelCodec,
+      final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+          'dev.flutter.pigeon.adyen_checkout.ActionOnlyFlutterApi.onAdditionalDetails$messageChannelSuffix', pigeonChannelCodec,
           binaryMessenger: binaryMessenger);
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
         pigeonVar_channel.setMessageHandler((Object? message) async {
           assert(message != null,
-              'Argument for dev.flutter.pigeon.adyen_checkout.ActionOnlyFlutterApi.onAdditionalDetails was null.');
+          'Argument for dev.flutter.pigeon.adyen_checkout.ActionOnlyFlutterApi.onAdditionalDetails was null.');
           final List<Object?> args = (message as List<Object?>?)!;
           final String? arg_actionId = (args[0] as String?);
           assert(arg_actionId != null,
               'Argument for dev.flutter.pigeon.adyen_checkout.ActionOnlyFlutterApi.onAdditionalDetails was null, expected non-null String.');
-          final ActionComponentDataDTO? arg_data =
-              (args[1] as ActionComponentDataDTO?);
+          final ActionComponentDataDTO? arg_data = (args[1] as ActionComponentDataDTO?);
           assert(arg_data != null,
               'Argument for dev.flutter.pigeon.adyen_checkout.ActionOnlyFlutterApi.onAdditionalDetails was null, expected non-null ActionComponentDataDTO.');
           try {
-            final AdditionalDetailsResultDTO output =
-                await api.onAdditionalDetails(arg_actionId!, arg_data!);
+            final AdditionalDetailsResultDTO output = await api.onAdditionalDetails(arg_actionId!, arg_data!);
             return wrapResponse(result: output);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          } catch (e) {
-            return wrapResponse(
-                error: PlatformException(code: 'error', message: e.toString()));
+          }          catch (e) {
+            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
           }
         });
       }
@@ -3338,14 +3190,14 @@ abstract class ActionOnlyFlutterApi {
   }
 }
 
-Stream<CheckoutEventDTO> events({String instanceName = ''}) {
+Stream<CheckoutEventDTO> events( {String instanceName = ''}) {
   if (instanceName.isNotEmpty) {
     instanceName = '.$instanceName';
   }
-  final EventChannel eventsChannel = EventChannel(
-      'dev.flutter.pigeon.adyen_checkout.CheckoutEvents.events$instanceName',
-      pigeonMethodCodec);
+  final EventChannel eventsChannel =
+      EventChannel('dev.flutter.pigeon.adyen_checkout.CheckoutEvents.events$instanceName', pigeonMethodCodec);
   return eventsChannel.receiveBroadcastStream().map((dynamic event) {
     return event as CheckoutEventDTO;
   });
 }
+    
