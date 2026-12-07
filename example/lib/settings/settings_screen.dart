@@ -102,7 +102,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         children: [
           SizedBox(
             width: double.maxFinite,
-            height: 400,
+            height: MediaQuery.sizeOf(dialogContext).height * 0.5,
             child: ListView(
               children: [
                 for (final option in options)
