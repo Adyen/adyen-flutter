@@ -191,7 +191,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       );
 
   Widget _sectionHeader(BuildContext context, String title) => Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
         child: Text(
           title,
           style: Theme.of(context).textTheme.titleSmall?.copyWith(
