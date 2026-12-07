@@ -249,7 +249,7 @@ void main() {
     expect(notifier.value.region, IntegrationRegion.pl);
   });
 
-  testWidgets("shows cupertino picker on iOS", (tester) async {
+  testWidgets("uses the same list dialog on iOS", (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     final notifier = SettingsNotifier();
@@ -259,27 +259,18 @@ void main() {
     await tester.tap(find.byKey(countryKey));
     await tester.pumpAndSettle();
 
-    expect(find.byType(CupertinoPicker), findsOneWidget);
-    expect(find.byType(SimpleDialog), findsNothing);
-
-    await tester.tap(find.text("Done"));
-    await tester.pumpAndSettle();
-
+    expect(find.byType(SimpleDialog), findsOneWidget);
     expect(find.byType(CupertinoPicker), findsNothing);
 
-    await tester.tap(find.byKey(localeKey));
+    await tester.tapAt(Offset.zero);
     await tester.pumpAndSettle();
 
-    expect(find.byType(CupertinoPicker), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(CupertinoPicker),
-        matching: find.text("English (US) (en-US)"),
-      ),
-      findsOneWidget,
-    );
-
-    await tester.tap(find.text("Done"));
+    await selectFromDialog(tester, countryKey, "Poland (PL) - PLN");
+    await selectFromDialog(tester, localeKey, "Polish (pl-PL)");
+    await tester.tap(find.byKey(saveKey));
     await tester.pumpAndSettle();
+
+    expect(notifier.value.region, IntegrationRegion.pl);
+    expect(notifier.value.shopperLocale, "pl-PL");
   });
 }

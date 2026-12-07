@@ -5,8 +5,6 @@ import 'package:adyen_checkout_example/settings/settings.dart';
 import 'package:adyen_checkout_example/settings/settings_notifier.dart';
 import 'package:adyen_checkout_example/settings/shopper_locale.dart';
 import 'package:adyen_checkout_example/utils/provider.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -96,59 +94,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required T? selected,
     required String Function(T) labelOf,
     required ValueChanged<T> onSelected,
-  }) =>
-      defaultTargetPlatform == TargetPlatform.iOS
-          ? _showCupertinoPicker(options, selected, labelOf, onSelected)
-          : _showMaterialPicker(title, options, selected, labelOf, onSelected);
-
-  Future<void> _showCupertinoPicker<T>(
-    List<T> options,
-    T? selected,
-    String Function(T) labelOf,
-    ValueChanged<T> onSelected,
-  ) async {
-    final controller = FixedExtentScrollController(
-      initialItem: selected == null ? 0 : options.indexOf(selected),
-    );
-    await showCupertinoModalPopup<void>(
-      context: context,
-      builder: (sheetContext) => Container(
-        height: 260,
-        color: CupertinoColors.systemBackground.resolveFrom(sheetContext),
-        child: Column(
-          children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: CupertinoButton(
-                onPressed: () => Navigator.of(sheetContext).pop(),
-                child: const Text("Done"),
-              ),
-            ),
-            Expanded(
-              child: CupertinoPicker(
-                itemExtent: 32,
-                scrollController: controller,
-                onSelectedItemChanged: (index) => onSelected(options[index]),
-                children: [
-                  for (final option in options)
-                    Center(child: Text(labelOf(option))),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-    controller.dispose();
-  }
-
-  Future<void> _showMaterialPicker<T>(
-    String title,
-    List<T> options,
-    T? selected,
-    String Function(T) labelOf,
-    ValueChanged<T> onSelected,
-  ) async {
+  }) async {
     final result = await showDialog<T>(
       context: context,
       builder: (dialogContext) => SimpleDialog(
