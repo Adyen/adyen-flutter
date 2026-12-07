@@ -194,7 +194,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   builder: (context, snapshot) => _infoTile(
                     const Key("settingsInfoSdkVersion"),
                     "SDK version",
-                    snapshot.data ?? "-",
+                    _formatSdkVersion(snapshot.data),
                   ),
                 ),
               ],
@@ -252,10 +252,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       );
 
-  Widget _infoTile(Key key, String title, String value) => ListTile(
-        key: key,
-        dense: true,
-        title: Text(title),
-        trailing: Text(value),
-      );
+  String _formatSdkVersion(String? version) =>
+      version == null || version == "-" ? "-" : "v$version";
+
+  Widget _infoTile(Key key, String title, String value) {
+    final style = Theme.of(context).textTheme.bodySmall;
+    return Padding(
+      key: key,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          Expanded(child: Text(title, style: style)),
+          Text(value, style: style),
+        ],
+      ),
+    );
+  }
 }

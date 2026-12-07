@@ -69,6 +69,17 @@ void main() {
     );
     expect(infoValue(const Key("settingsInfoEnvironment"), "test"),
         findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key("settingsInfoSdkVersion")),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Text &&
+              RegExp(r"^v\d+\.\d+\.\d+").hasMatch(widget.data ?? ""),
+        ),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets("save applies draft to notifier and pops", (tester) async {
