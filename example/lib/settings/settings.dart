@@ -1,6 +1,7 @@
 import 'package:adyen_checkout/adyen_checkout.dart';
 import 'package:adyen_checkout_example/config.dart';
 import 'package:adyen_checkout_example/settings/integration_region.dart';
+import 'package:flutter/foundation.dart';
 
 class Settings {
   const Settings({
@@ -9,14 +10,25 @@ class Settings {
     required this.shopperLocale,
   });
 
-  factory Settings.defaults() => Settings(
-        amountMinorUnits: Config.amount.value,
-        region: IntegrationRegion.fromCodes(
-          countryCode: Config.countryCode,
-          currency: Config.amount.currency,
-        ),
-        shopperLocale: Config.shopperLocale,
+  factory Settings.defaults() {
+    final region = IntegrationRegion.fromCodes(
+      countryCode: Config.countryCode,
+      currency: Config.amount.currency,
+    );
+    if (region.countryCode != Config.countryCode ||
+        region.currency != Config.amount.currency) {
+      debugPrint(
+        "Config country/currency ${Config.countryCode}/${Config.amount.currency} "
+        "is not a supported combination. Falling back to "
+        "${region.countryCode}/${region.currency}.",
       );
+    }
+    return Settings(
+      amountMinorUnits: Config.amount.value,
+      region: region,
+      shopperLocale: Config.shopperLocale,
+    );
+  }
 
   final int amountMinorUnits;
   final IntegrationRegion region;
