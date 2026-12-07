@@ -205,10 +205,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: TextFormField(
           key: const Key("settingsAmountField"),
           controller: _amountController,
-          decoration: InputDecoration(
+          decoration: const InputDecoration(
             labelText: "Amount (minor units)",
-            helperText:
-                "${_draft.amountMinorUnits} = minor units of ${_draft.currency}",
           ),
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
