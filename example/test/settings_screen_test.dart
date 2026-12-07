@@ -104,6 +104,22 @@ void main() {
     );
   });
 
+  testWidgets("info section is pinned to the bottom", (tester) async {
+    final notifier = SettingsNotifier();
+    addTearDown(notifier.dispose);
+    await pumpSettingsScreen(tester, notifier);
+
+    final screenBottom = tester.getBottomLeft(find.byType(Scaffold).last).dy;
+    final infoBottom = tester
+        .getBottomLeft(find.byKey(const Key("settingsInfoSdkVersion")))
+        .dy;
+    final localeBottom = tester.getBottomLeft(find.byKey(localeKey)).dy;
+    final infoTop = tester.getTopLeft(find.text("Info")).dy;
+
+    expect(screenBottom - infoBottom, lessThanOrEqualTo(16));
+    expect(infoTop - localeBottom, greaterThan(32));
+  });
+
   testWidgets("save applies draft to notifier and pops", (tester) async {
     final notifier = SettingsNotifier();
     addTearDown(notifier.dispose);

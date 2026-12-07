@@ -198,26 +198,42 @@ class _SettingsScreenState extends State<SettingsScreen> {
         body: SafeArea(
           child: Form(
             key: _formKey,
-            child: ListView(
-              children: [
-                _sectionHeader(context, "Payment"),
-                _amountField(),
-                _countryTile(),
-                _sectionHeader(context, "Shopper"),
-                _shopperLocaleTile(),
-                _sectionHeader(context, "Info"),
-                _infoTile(const Key("settingsInfoApiVersion"), "API version",
-                    Config.apiVersion),
-                _infoTile(const Key("settingsInfoBaseUrl"), "Base URL",
-                    Config.baseUrl),
-                _infoTile(const Key("settingsInfoEnvironment"), "Environment",
-                    Config.environment.name),
-                FutureBuilder<String>(
-                  future: _sdkVersion,
-                  builder: (context, snapshot) => _infoTile(
-                    const Key("settingsInfoSdkVersion"),
-                    "SDK version",
-                    _formatSdkVersion(snapshot.data),
+            child: CustomScrollView(
+              slivers: [
+                SliverList.list(
+                  children: [
+                    _sectionHeader(context, "Payment"),
+                    _amountField(),
+                    _countryTile(),
+                    _sectionHeader(context, "Shopper"),
+                    _shopperLocaleTile(),
+                  ],
+                ),
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 32, bottom: 16),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _sectionHeader(context, "Info"),
+                        _infoTile(const Key("settingsInfoApiVersion"),
+                            "API version", Config.apiVersion),
+                        _infoTile(const Key("settingsInfoBaseUrl"), "Base URL",
+                            Config.baseUrl),
+                        _infoTile(const Key("settingsInfoEnvironment"),
+                            "Environment", Config.environment.name),
+                        FutureBuilder<String>(
+                          future: _sdkVersion,
+                          builder: (context, snapshot) => _infoTile(
+                            const Key("settingsInfoSdkVersion"),
+                            "SDK version",
+                            _formatSdkVersion(snapshot.data),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
