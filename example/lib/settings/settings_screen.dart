@@ -3,6 +3,7 @@ import 'package:adyen_checkout_example/settings/integration_region.dart';
 import 'package:adyen_checkout_example/settings/sdk_version_loader.dart';
 import 'package:adyen_checkout_example/settings/settings.dart';
 import 'package:adyen_checkout_example/settings/settings_notifier.dart';
+import 'package:adyen_checkout_example/settings/shopper_locale.dart';
 import 'package:adyen_checkout_example/utils/provider.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
@@ -19,7 +20,6 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final _formKey = GlobalKey<FormState>();
   final _amountController = TextEditingController();
-  final _localeController = TextEditingController();
   late final SettingsNotifier _notifier;
   late final Future<String> _sdkVersion;
   late Settings _draft;
@@ -36,13 +36,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void dispose() {
     _amountController.dispose();
-    _localeController.dispose();
     super.dispose();
   }
 
   void _syncControllers() {
     _amountController.text = _draft.amountMinorUnits.toString();
-    _localeController.text = _draft.shopperLocale;
   }
 
   void _resetToDefaults() {
@@ -64,9 +62,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  void _onLocaleChanged(String value) =>
-      setState(() => _draft = _draft.copyWith(shopperLocale: value));
-
   String? _validateAmount(String? value) {
     final isValid = value != null &&
         value.isNotEmpty &&
@@ -75,19 +70,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return isValid ? null : "Enter an amount in minor units";
   }
 
-  String? _validateLocale(String? value) {
-    final isValid = value != null &&
-        RegExp(r"^[a-zA-Z]{2,3}([-_][a-zA-Z0-9]{2,8})*$").hasMatch(value);
-    return isValid ? null : "Enter a locale like en-US";
-  }
+  Future<void> _pickRegion() => _pickOption<IntegrationRegion>(
+        title: "Country",
+        options: IntegrationRegion.values,
+        selected: _draft.region,
+        labelOf: (region) => region.label,
+        onSelected: (region) =>
+            setState(() => _draft = _draft.copyWith(region: region)),
+      );
 
-  Future<void> _pickRegion() => defaultTargetPlatform == TargetPlatform.iOS
-      ? _showCupertinoRegionPicker()
-      : _showMaterialRegionPicker();
+  Future<void> _pickShopperLocale() => _pickOption<ShopperLocale>(
+        title: "Shopper locale",
+        options: ShopperLocale.values,
+        selected: ShopperLocale.values
+            .where((locale) => locale.tag == _draft.shopperLocale)
+            .firstOrNull,
+        labelOf: (locale) => locale.label,
+        onSelected: (locale) =>
+            setState(() => _draft = _draft.copyWith(shopperLocale: locale.tag)),
+      );
 
-  Future<void> _showCupertinoRegionPicker() async {
+  Future<void> _pickOption<T>({
+    required String title,
+    required List<T> options,
+    required T? selected,
+    required String Function(T) labelOf,
+    required ValueChanged<T> onSelected,
+  }) =>
+      defaultTargetPlatform == TargetPlatform.iOS
+          ? _showCupertinoPicker(options, selected, labelOf, onSelected)
+          : _showMaterialPicker(title, options, selected, labelOf, onSelected);
+
+  Future<void> _showCupertinoPicker<T>(
+    List<T> options,
+    T? selected,
+    String Function(T) labelOf,
+    ValueChanged<T> onSelected,
+  ) async {
     final controller = FixedExtentScrollController(
-      initialItem: IntegrationRegion.values.indexOf(_draft.region),
+      initialItem: selected == null ? 0 : options.indexOf(selected),
     );
     await showCupertinoModalPopup<void>(
       context: context,
@@ -107,13 +128,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: CupertinoPicker(
                 itemExtent: 32,
                 scrollController: controller,
-                onSelectedItemChanged: (index) => setState(
-                  () => _draft =
-                      _draft.copyWith(region: IntegrationRegion.values[index]),
-                ),
+                onSelectedItemChanged: (index) => onSelected(options[index]),
                 children: [
-                  for (final region in IntegrationRegion.values)
-                    Center(child: Text(region.label)),
+                  for (final option in options)
+                    Center(child: Text(labelOf(option))),
                 ],
               ),
             ),
@@ -124,25 +142,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
     controller.dispose();
   }
 
-  Future<void> _showMaterialRegionPicker() async {
-    final selected = await showDialog<IntegrationRegion>(
+  Future<void> _showMaterialPicker<T>(
+    String title,
+    List<T> options,
+    T? selected,
+    String Function(T) labelOf,
+    ValueChanged<T> onSelected,
+  ) async {
+    final result = await showDialog<T>(
       context: context,
       builder: (dialogContext) => SimpleDialog(
-        title: const Text("Country"),
+        title: Text(title),
         children: [
           SizedBox(
             width: double.maxFinite,
             height: 400,
             child: ListView(
               children: [
-                for (final region in IntegrationRegion.values)
+                for (final option in options)
                   ListTile(
-                    title: Text(region.label),
-                    selected: region == _draft.region,
-                    trailing: region == _draft.region
-                        ? const Icon(Icons.check)
-                        : null,
-                    onTap: () => Navigator.of(dialogContext).pop(region),
+                    title: Text(labelOf(option)),
+                    selected: option == selected,
+                    trailing:
+                        option == selected ? const Icon(Icons.check) : null,
+                    onTap: () => Navigator.of(dialogContext).pop(option),
                   ),
               ],
             ),
@@ -150,8 +173,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
     );
-    if (selected != null && mounted) {
-      setState(() => _draft = _draft.copyWith(region: selected));
+    if (result != null && mounted) {
+      onSelected(result);
     }
   }
 
@@ -181,7 +204,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _amountField(),
                 _countryTile(),
                 _sectionHeader(context, "Shopper"),
-                _shopperLocaleField(),
+                _shopperLocaleTile(),
                 _sectionHeader(context, "Info"),
                 _infoTile(const Key("settingsInfoApiVersion"), "API version",
                     Config.apiVersion),
@@ -238,18 +261,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
         onTap: _pickRegion,
       );
 
-  Widget _shopperLocaleField() => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: TextFormField(
-          key: const Key("settingsShopperLocaleField"),
-          controller: _localeController,
-          decoration: const InputDecoration(
-            labelText: "Shopper locale",
-            hintText: "en-US",
-          ),
-          onChanged: _onLocaleChanged,
-          validator: _validateLocale,
-        ),
+  Widget _shopperLocaleTile() => ListTile(
+        key: const Key("settingsShopperLocaleTile"),
+        title: const Text("Shopper locale"),
+        subtitle: Text(ShopperLocale.labelFor(_draft.shopperLocale)),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: _pickShopperLocale,
       );
 
   String _formatSdkVersion(String? version) =>

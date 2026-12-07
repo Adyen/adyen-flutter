@@ -6,6 +6,7 @@ import 'package:adyen_checkout_example/settings/integration_region.dart';
 import 'package:adyen_checkout_example/settings/sdk_version_loader.dart';
 import 'package:adyen_checkout_example/settings/settings.dart';
 import 'package:adyen_checkout_example/settings/settings_notifier.dart';
+import 'package:adyen_checkout_example/settings/shopper_locale.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -94,6 +95,20 @@ void main() {
     test("label combines country name, code and currency", () {
       expect(IntegrationRegion.nl.label, "Netherlands (NL) - EUR");
       expect(IntegrationRegion.pl.label, "Poland (PL) - PLN");
+    });
+  });
+
+  group("ShopperLocale", () {
+    test("tags are unique and include the configured default", () {
+      final tags = ShopperLocale.values.map((locale) => locale.tag);
+
+      expect(tags.toSet().length, ShopperLocale.values.length);
+      expect(tags, contains(Config.shopperLocale));
+    });
+
+    test("labelFor returns label for known tag and tag for unknown", () {
+      expect(ShopperLocale.labelFor("nl-NL"), "Dutch (nl-NL)");
+      expect(ShopperLocale.labelFor("en-GB"), "en-GB");
     });
   });
 
