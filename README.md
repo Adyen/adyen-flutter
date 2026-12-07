@@ -3,8 +3,8 @@
 # Adyen Flutter
 
 [![Pub Package](https://img.shields.io/pub/v/adyen_checkout.svg)](https://pub.dev/packages/adyen_checkout)
-[![Adyen iOS](https://img.shields.io/badge/ios-v5.25.1-brightgreen.svg)](https://github.com/Adyen/adyen-ios/releases/tag/5.25.1)
-[![Adyen Android](https://img.shields.io/badge/android-v5.20.0-brightgreen.svg)](https://github.com/Adyen/adyen-android/releases/tag/5.20.0)
+[![Adyen iOS](https://img.shields.io/badge/ios-v5.27.0-brightgreen.svg)](https://github.com/Adyen/adyen-ios/releases/tag/5.27.0)
+[![Adyen Android](https://img.shields.io/badge/android-v5.22.0-brightgreen.svg)](https://github.com/Adyen/adyen-android/releases/tag/5.22.0)
 
 The Adyen Flutter package provides you with the building blocks to create a checkout experience for
 your shoppers, allowing them to pay using the payment method of their choice. This is
@@ -60,8 +60,34 @@ release a new version when we need to.
 #### Android
 
 * [Android 6.0](https://www.android.com/versions/marshmallow-6-0/) (API 23) or later.
-* [Kotlin 2.0.20](https://kotlinlang.org/docs/releases.html) or later.
-* [AGP 8.1](https://developer.android.com/build/releases/gradle-plugin) or later with Gradle 8.
+* Android `compileSdk` 36 or later.
+* [Kotlin 2.3.21](https://kotlinlang.org/docs/releases.html) or later.
+* For Kotlin DSL builds, migrate legacy `android.kotlinOptions` to
+  [`kotlin.compilerOptions`](https://kotlinlang.org/docs/gradle-compiler-options.html).
+* [AGP 9.4.1](https://developer.android.com/build/releases/gradle-plugin) or later with Gradle
+  9.6.0 or later. Older versions can bundle an R8 version that breaks native 3D
+  Secure 2 payments in release builds with optimization enabled.
+* AGP 9 is supported with built-in Kotlin disabled (requires Flutter 3.44 or later). Built-in Kotlin
+  is not supported yet. Make sure your `android/gradle.properties` contains the following flags.
+  Flutter adds them automatically when creating or migrating a project. See
+  the [example app](example/android/gradle.properties).
+  ```properties
+  android.builtInKotlin=false
+  android.newDsl=false
+  ```
+* With AGP 8, pin R8 9.4.18 or later to support native 3D Secure 2
+  payments in release builds with optimization enabled. Add the following to your
+  `android/settings.gradle`, after the `pluginManagement` block:
+  ```groovy
+  buildscript {
+      repositories {
+          google()
+      }
+      dependencies {
+          classpath "com.android.tools:r8:9.4.18"
+      }
+  }
+  ```
 * Requires the usage of a `FlutterFragmentActivity` instead of the default `FlutterActivity` in the
   MainActivity of
   your [native Android](https://github.com/Adyen/adyen-flutter/blob/main/example/android/app/src/main/kotlin/com/adyen/checkout/flutter/example/MainActivity.kt)
@@ -75,6 +101,8 @@ release a new version when we need to.
 #### iOS
 
 * [iOS 13](https://support.apple.com/en-us/118392) or later.
+* Swift Package Manager only, CocoaPods is no longer supported.
+  Use [adyen_checkout 1.15.0](https://pub.dev/packages/adyen_checkout/versions/1.15.0) as the last version for CocoaPods.
 * Add the return URL handler to your AppDelegate in
   your [native iOS](https://github.com/Adyen/adyen-flutter/blob/main/example/ios/Runner/AppDelegate.swift#L19)
   layer.
