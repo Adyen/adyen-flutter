@@ -170,6 +170,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             "API version", Config.apiVersion),
                         _infoTile(const Key("settingsInfoBaseUrl"), "Base URL",
                             Config.baseUrl),
+                        _infoTile(const Key("settingsInfoMerchantAccount"),
+                            "Merchant account", Config.merchantAccount),
                         _infoTile(const Key("settingsInfoEnvironment"),
                             "Environment", Config.environment.name),
                         FutureBuilder<String>(
