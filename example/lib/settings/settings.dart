@@ -1,6 +1,7 @@
 import 'package:adyen_checkout/adyen_checkout.dart';
 import 'package:adyen_checkout_example/config.dart';
 import 'package:adyen_checkout_example/settings/integration_region.dart';
+import 'package:adyen_checkout_example/settings/shopper_locale.dart';
 import 'package:flutter/foundation.dart';
 
 class Settings {
@@ -33,6 +34,8 @@ class Settings {
   final int amountMinorUnits;
   final IntegrationRegion region;
   final String shopperLocale;
+
+  String get sdkShopperLocale => ShopperLocale.sdkTagFor(shopperLocale);
 
   String get countryCode => region.countryCode;
 

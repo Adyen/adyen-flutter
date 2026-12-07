@@ -70,7 +70,7 @@ class CardSessionComponentScreen extends StatelessWidget {
       environment: Config.environment,
       clientKey: Config.clientKey,
       countryCode: settings.countryCode,
-      shopperLocale: settings.shopperLocale,
+      shopperLocale: settings.sdkShopperLocale,
       cardConfiguration: cardConfiguration.copyWith(
         onBinLookup: _onBinLookup,
         onBinValue: _onBinValue,

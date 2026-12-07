@@ -191,7 +191,7 @@ class CardStateNotifier extends ValueNotifier<CardState> {
         ActionComponentConfiguration(
       environment: Config.environment,
       clientKey: Config.clientKey,
-      shopperLocale: repository.settings.shopperLocale,
+      shopperLocale: repository.settings.sdkShopperLocale,
       threeDS2Configuration: ThreeDS2Configuration(
         headingTitle: 'Test 3DS2 title',
         theme: const Adyen3DSTheme(

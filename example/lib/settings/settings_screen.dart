@@ -45,6 +45,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() => _draft = Settings.defaults());
     _syncControllers();
     _formKey.currentState?.validate();
+    _notifier.reset();
   }
 
   void _save() {
@@ -61,10 +62,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   String? _validateAmount(String? value) {
-    final isValid = value != null &&
-        value.isNotEmpty &&
-        value.length <= 9 &&
-        int.tryParse(value) != null;
+    final isValid =
+        value != null && value.isNotEmpty && int.tryParse(value) != null;
     return isValid ? null : "Enter an amount in minor units";
   }
 

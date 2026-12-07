@@ -22,7 +22,7 @@ class BlikSessionComponentScreen extends StatelessWidget {
       clientKey: Config.clientKey,
       countryCode: settings.countryCode,
       amount: settings.amount,
-      shopperLocale: settings.shopperLocale,
+      shopperLocale: settings.sdkShopperLocale,
     );
 
     return Scaffold(

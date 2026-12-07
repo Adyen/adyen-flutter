@@ -161,7 +161,7 @@ class _DropInScreenState extends State<DropInScreen> {
       environment: Config.environment,
       clientKey: Config.clientKey,
       countryCode: settings.countryCode,
-      shopperLocale: settings.shopperLocale,
+      shopperLocale: settings.sdkShopperLocale,
       amount: settings.amount,
       cardConfiguration: cardsConfiguration,
       applePayConfiguration: applePayConfiguration,

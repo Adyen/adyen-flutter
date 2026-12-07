@@ -105,7 +105,7 @@ class CardBottomSheetScreen extends StatelessWidget {
       environment: Config.environment,
       clientKey: Config.clientKey,
       countryCode: settings.countryCode,
-      shopperLocale: settings.shopperLocale,
+      shopperLocale: settings.sdkShopperLocale,
       cardConfiguration: const CardConfiguration(
         showStorePaymentField: true,
       ),

@@ -84,7 +84,7 @@ class MultiComponentAdvancedScreen extends StatelessWidget {
       clientKey: Config.clientKey,
       countryCode: settings.countryCode,
       amount: settings.amount,
-      shopperLocale: settings.shopperLocale,
+      shopperLocale: settings.sdkShopperLocale,
     );
 
     return AdyenBlikComponent(
@@ -115,7 +115,7 @@ class MultiComponentAdvancedScreen extends StatelessWidget {
       clientKey: Config.clientKey,
       countryCode: settings.countryCode,
       amount: settings.amount,
-      shopperLocale: settings.shopperLocale,
+      shopperLocale: settings.sdkShopperLocale,
       cardConfiguration: const CardConfiguration(),
     );
     final advancedCheckout = AdvancedCheckout(
