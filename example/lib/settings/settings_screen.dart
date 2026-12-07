@@ -139,7 +139,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               key: const Key("settingsSaveButton"),
               onPressed: _save,
               tooltip: "Save",
-              icon: const Icon(Icons.check),
+              icon: const Icon(Icons.save),
             ),
           ],
         ),
