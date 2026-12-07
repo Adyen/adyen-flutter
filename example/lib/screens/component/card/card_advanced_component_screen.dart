@@ -3,7 +3,9 @@
 import 'package:adyen_checkout/adyen_checkout.dart';
 import 'package:adyen_checkout_example/config.dart';
 import 'package:adyen_checkout_example/repositories/adyen_card_component_repository.dart';
+import 'package:adyen_checkout_example/settings/settings_notifier.dart';
 import 'package:adyen_checkout_example/utils/dialog_builder.dart';
+import 'package:adyen_checkout_example/utils/provider.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 
@@ -17,11 +19,12 @@ class CardAdvancedComponentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = Provider.read<SettingsNotifier>(context).value;
     final CardComponentConfiguration cardComponentConfiguration =
         CardComponentConfiguration(
       environment: Config.environment,
       clientKey: Config.clientKey,
-      countryCode: Config.countryCode,
+      countryCode: settings.countryCode,
       cardConfiguration: CardConfiguration(
         holderNameRequired: true,
         addressMode: AddressMode.full,

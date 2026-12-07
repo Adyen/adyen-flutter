@@ -6,13 +6,16 @@ import 'package:adyen_checkout_example/repositories/adyen_apple_pay_component_re
 import 'package:adyen_checkout_example/repositories/adyen_blik_component_repository.dart';
 import 'package:adyen_checkout_example/repositories/adyen_card_component_repository.dart';
 import 'package:adyen_checkout_example/repositories/adyen_google_pay_component_repository.dart';
+import 'package:adyen_checkout_example/settings/settings.dart';
+import 'package:adyen_checkout_example/settings/settings_notifier.dart';
 import 'package:adyen_checkout_example/utils/dialog_builder.dart';
+import 'package:adyen_checkout_example/utils/provider.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 class MultiComponentSessionScreen extends StatelessWidget {
-  MultiComponentSessionScreen({
+  const MultiComponentSessionScreen({
     required this.cardRepository,
     required this.blikRepository,
     required this.applePayRepository,
@@ -24,21 +27,17 @@ class MultiComponentSessionScreen extends StatelessWidget {
   final AdyenBlikComponentRepository blikRepository;
   final AdyenApplePayComponentRepository applePayRepository;
   final AdyenGooglePayComponentRepository googlePayRepository;
-  final cardComponentConfiguration = CardComponentConfiguration(
-    environment: Config.environment,
-    clientKey: Config.clientKey,
-    countryCode: Config.countryCode,
-    amount: Config.amount,
-    shopperLocale: Config.shopperLocale,
-  );
 
   @override
   Widget build(BuildContext context) {
+    final settings = Provider.read<SettingsNotifier>(context).value;
+    final cardComponentConfiguration =
+        _buildCardComponentConfiguration(settings);
     return Scaffold(
       appBar: AppBar(title: const Text('Multi component session')),
       body: SafeArea(
         child: FutureBuilder<SessionCheckout>(
-          future: _getSessionCheckout(),
+          future: _getSessionCheckout(cardComponentConfiguration),
           builder: (
             BuildContext context,
             AsyncSnapshot<SessionCheckout> snapshot,
@@ -53,6 +52,7 @@ class MultiComponentSessionScreen extends StatelessWidget {
                     _buildCardWidget(
                       context,
                       sessionCheckout,
+                      cardComponentConfiguration,
                     ),
                     _buildAppleOrGooglePayWidget(
                       context,
@@ -84,12 +84,13 @@ class MultiComponentSessionScreen extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    final settings = Provider.read<SettingsNotifier>(context).value;
     final blikConfiguration = BlikComponentConfiguration(
       environment: Config.environment,
       clientKey: Config.clientKey,
-      countryCode: Config.countryCode,
-      amount: Config.amount,
-      shopperLocale: Config.shopperLocale,
+      countryCode: settings.countryCode,
+      amount: settings.amount,
+      shopperLocale: settings.shopperLocale,
     );
 
     return AdyenBlikComponent(
@@ -106,6 +107,7 @@ class MultiComponentSessionScreen extends StatelessWidget {
   Widget _buildCardWidget(
     BuildContext context,
     SessionCheckout sessionCheckout,
+    CardComponentConfiguration cardComponentConfiguration,
   ) {
     final Map<String, dynamic> schemePaymentMethod =
         _extractPaymentMethodByType(
@@ -148,11 +150,12 @@ class MultiComponentSessionScreen extends StatelessWidget {
     BuildContext context,
     SessionCheckout sessionCheckout,
   ) {
+    final settings = Provider.read<SettingsNotifier>(context).value;
     final GooglePayComponentConfiguration googlePayComponentConfiguration =
         GooglePayComponentConfiguration(
       environment: Config.environment,
       clientKey: Config.clientKey,
-      countryCode: Config.countryCode,
+      countryCode: settings.countryCode,
       googlePayConfiguration: const GooglePayConfiguration(
         googlePayEnvironment: Config.googlePayEnvironment,
       ),
@@ -183,12 +186,13 @@ class MultiComponentSessionScreen extends StatelessWidget {
     BuildContext context,
     SessionCheckout sessionCheckout,
   ) {
+    final settings = Provider.read<SettingsNotifier>(context).value;
     final ApplePayComponentConfiguration applePayComponentConfiguration =
         ApplePayComponentConfiguration(
       environment: Config.environment,
       clientKey: Config.clientKey,
-      countryCode: Config.countryCode,
-      applePayConfiguration: _createApplePayConfiguration(),
+      countryCode: settings.countryCode,
+      applePayConfiguration: _createApplePayConfiguration(settings),
     );
 
     final Map<String, dynamic> applePayPaymentMethod =
@@ -213,7 +217,7 @@ class MultiComponentSessionScreen extends StatelessWidget {
     );
   }
 
-  ApplePayConfiguration _createApplePayConfiguration() {
+  ApplePayConfiguration _createApplePayConfiguration(Settings settings) {
     return ApplePayConfiguration(
       merchantId: Config.merchantId,
       merchantName: Config.merchantName,
@@ -221,7 +225,7 @@ class MultiComponentSessionScreen extends StatelessWidget {
       applePaySummaryItems: [
         ApplePaySummaryItem(
           label: "Total",
-          amount: Config.amount,
+          amount: settings.amount,
           type: ApplePaySummaryItemType.definite,
         ),
       ],
@@ -230,7 +234,21 @@ class MultiComponentSessionScreen extends StatelessWidget {
     );
   }
 
-  Future<SessionCheckout> _getSessionCheckout() async =>
+  CardComponentConfiguration _buildCardComponentConfiguration(
+    Settings settings,
+  ) {
+    return CardComponentConfiguration(
+      environment: Config.environment,
+      clientKey: Config.clientKey,
+      countryCode: settings.countryCode,
+      amount: settings.amount,
+      shopperLocale: settings.shopperLocale,
+    );
+  }
+
+  Future<SessionCheckout> _getSessionCheckout(
+    CardComponentConfiguration cardComponentConfiguration,
+  ) async =>
       await cardRepository.createSessionCheckout(cardComponentConfiguration);
 
   Map<String, dynamic> _extractPaymentMethodByType(

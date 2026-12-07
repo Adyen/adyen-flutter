@@ -5,7 +5,10 @@ import 'package:adyen_checkout_example/config.dart';
 import 'package:adyen_checkout_example/extensions/card_configuration_extension.dart';
 import 'package:adyen_checkout_example/repositories/adyen_card_component_repository.dart';
 import 'package:adyen_checkout_example/repositories/config_repository.dart';
+import 'package:adyen_checkout_example/settings/settings.dart';
+import 'package:adyen_checkout_example/settings/settings_notifier.dart';
 import 'package:adyen_checkout_example/utils/dialog_builder.dart';
+import 'package:adyen_checkout_example/utils/provider.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 
@@ -21,11 +24,12 @@ class CardSessionComponentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = Provider.read<SettingsNotifier>(context).value;
     return Scaffold(
       appBar: AppBar(title: const Text('Adyen card component')),
       body: SafeArea(
         child: FutureBuilder<_CardComponentData>(
-          future: _loadCardComponentData(),
+          future: _loadCardComponentData(settings),
           builder: (
             BuildContext context,
             AsyncSnapshot<_CardComponentData> snapshot,
@@ -60,13 +64,13 @@ class CardSessionComponentScreen extends StatelessWidget {
     );
   }
 
-  Future<_CardComponentData> _loadCardComponentData() async {
+  Future<_CardComponentData> _loadCardComponentData(Settings settings) async {
     final cardConfiguration = await configRepository.loadCardConfiguration();
     final cardComponentConfiguration = CardComponentConfiguration(
       environment: Config.environment,
       clientKey: Config.clientKey,
-      countryCode: Config.countryCode,
-      shopperLocale: Config.shopperLocale,
+      countryCode: settings.countryCode,
+      shopperLocale: settings.shopperLocale,
       cardConfiguration: cardConfiguration.copyWith(
         onBinLookup: _onBinLookup,
         onBinValue: _onBinValue,

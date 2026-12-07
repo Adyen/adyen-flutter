@@ -3,43 +3,20 @@
 import 'package:adyen_checkout/adyen_checkout.dart';
 import 'package:adyen_checkout_example/config.dart';
 import 'package:adyen_checkout_example/repositories/adyen_card_component_repository.dart';
+import 'package:adyen_checkout_example/settings/settings.dart';
+import 'package:adyen_checkout_example/settings/settings_notifier.dart';
 import 'package:adyen_checkout_example/utils/dialog_builder.dart';
+import 'package:adyen_checkout_example/utils/provider.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 
 class CardBottomSheetScreen extends StatelessWidget {
-  CardBottomSheetScreen({
+  const CardBottomSheetScreen({
     required this.repository,
     super.key,
   });
 
   final AdyenCardComponentRepository repository;
-  final CardComponentConfiguration cardComponentConfiguration =
-      CardComponentConfiguration(
-    environment: Config.environment,
-    clientKey: Config.clientKey,
-    countryCode: Config.countryCode,
-    shopperLocale: Config.shopperLocale,
-    cardConfiguration: const CardConfiguration(
-      showStorePaymentField: true,
-    ),
-    threeDS2Configuration: ThreeDS2Configuration(
-      headingTitle: "Test 3DS2 title",
-      theme: const Adyen3DSTheme(
-        textColor: Colors.green,
-        headerTheme: Adyen3DSHeaderTheme(
-          backgroundColor: Colors.green,
-          textColor: Colors.black,
-          cancelButtonColor: Colors.blue,
-        ),
-        primaryButtonTheme: Adyen3DSButtonTheme(
-          backgroundColor: Colors.blue,
-          textColor: Colors.white,
-          cornerRadius: 24,
-        ),
-      ),
-    ),
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +43,7 @@ class CardBottomSheetScreen extends StatelessWidget {
   }
 
   Widget buildModalBottomSheetContent(BuildContext context) {
+    final settings = Provider.read<SettingsNotifier>(context).value;
     return SafeArea(
         child: Padding(
       padding: MediaQuery.of(context).viewInsets,
@@ -94,7 +72,7 @@ class CardBottomSheetScreen extends StatelessWidget {
                     ),
                   ),
                   AdyenCardComponent(
-                    configuration: cardComponentConfiguration,
+                    configuration: _buildCardComponentConfiguration(settings),
                     paymentMethod: paymentMethod,
                     checkout: advancedCheckout,
                     onPaymentResult: (paymentResult) async {
@@ -118,6 +96,36 @@ class CardBottomSheetScreen extends StatelessWidget {
         },
       ),
     ));
+  }
+
+  CardComponentConfiguration _buildCardComponentConfiguration(
+    Settings settings,
+  ) {
+    return CardComponentConfiguration(
+      environment: Config.environment,
+      clientKey: Config.clientKey,
+      countryCode: settings.countryCode,
+      shopperLocale: settings.shopperLocale,
+      cardConfiguration: const CardConfiguration(
+        showStorePaymentField: true,
+      ),
+      threeDS2Configuration: ThreeDS2Configuration(
+        headingTitle: "Test 3DS2 title",
+        theme: const Adyen3DSTheme(
+          textColor: Colors.green,
+          headerTheme: Adyen3DSHeaderTheme(
+            backgroundColor: Colors.green,
+            textColor: Colors.black,
+            cancelButtonColor: Colors.blue,
+          ),
+          primaryButtonTheme: Adyen3DSButtonTheme(
+            backgroundColor: Colors.blue,
+            textColor: Colors.white,
+            cornerRadius: 24,
+          ),
+        ),
+      ),
+    );
   }
 
   Map<String, dynamic> _extractPaymentMethod(

@@ -5,7 +5,9 @@ import 'package:adyen_checkout_example/config.dart';
 import 'package:adyen_checkout_example/extensions/card_configuration_extension.dart';
 import 'package:adyen_checkout_example/repositories/adyen_drop_in_repository.dart';
 import 'package:adyen_checkout_example/repositories/config_repository.dart';
+import 'package:adyen_checkout_example/settings/settings_notifier.dart';
 import 'package:adyen_checkout_example/utils/dialog_builder.dart';
+import 'package:adyen_checkout_example/utils/provider.dart';
 import 'package:flutter/material.dart';
 
 class DropInScreen extends StatefulWidget {
@@ -124,6 +126,7 @@ class _DropInScreenState extends State<DropInScreen> {
   }
 
   Future<DropInConfiguration> _createDropInConfiguration() async {
+    final settings = Provider.read<SettingsNotifier>(context).value;
     CardConfiguration cardsConfiguration = await _createCardConfiguration();
 
     ApplePayConfiguration applePayConfiguration = ApplePayConfiguration(
@@ -157,9 +160,9 @@ class _DropInScreenState extends State<DropInScreen> {
     final DropInConfiguration dropInConfiguration = DropInConfiguration(
       environment: Config.environment,
       clientKey: Config.clientKey,
-      countryCode: Config.countryCode,
-      shopperLocale: Config.shopperLocale,
-      amount: Config.amount,
+      countryCode: settings.countryCode,
+      shopperLocale: settings.shopperLocale,
+      amount: settings.amount,
       cardConfiguration: cardsConfiguration,
       applePayConfiguration: applePayConfiguration,
       googlePayConfiguration: googlePayConfiguration,
