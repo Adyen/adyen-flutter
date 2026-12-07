@@ -6,21 +6,42 @@
 // tree, read text, and verify that the values of widget properties are correct.
 
 import 'package:adyen_checkout_example/main_common.dart';
+import 'package:adyen_checkout_example/settings/integration_region.dart';
+import 'package:adyen_checkout_example/settings/settings_notifier.dart';
+import 'package:adyen_checkout_example/utils/provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('Verify Platform version', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MaterialApp(home: MyApp()));
-
-    // Verify that platform version is retrieved.
-    expect(
-      find.byWidgetPredicate(
-        (Widget widget) =>
-            widget is Text && widget.data!.startsWith('Running on:'),
+  testWidgets('Home screen shows Drop-in and Settings entries',
+      (WidgetTester tester) async {
+    final notifier = SettingsNotifier();
+    await tester.pumpWidget(
+      Provider<SettingsNotifier>(
+        notifier: notifier,
+        child: const MaterialApp(home: MyApp()),
       ),
-      findsOneWidget,
     );
+
+    expect(find.byKey(const Key('Drop-in')), findsOneWidget);
+    expect(find.byKey(const Key('Settings')), findsOneWidget);
+  });
+
+  testWidgets('BLIK component is shown only after switching to PL region',
+      (WidgetTester tester) async {
+    final notifier = SettingsNotifier();
+    await tester.pumpWidget(
+      Provider<SettingsNotifier>(
+        notifier: notifier,
+        child: const MaterialApp(home: MyApp()),
+      ),
+    );
+
+    expect(find.text('BLIK component'), findsNothing);
+
+    notifier.update(notifier.value.copyWith(region: IntegrationRegion.pl));
+    await tester.pump();
+
+    expect(find.text('BLIK component'), findsOneWidget);
   });
 }
