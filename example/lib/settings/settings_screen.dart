@@ -217,6 +217,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _countryTile() => ListTile(
         key: const Key("settingsCountryTile"),
+        minTileHeight: 0,
+        minVerticalPadding: 8,
         title: const Text("Country"),
         subtitle: Text(_draft.region.label),
         trailing: const Icon(Icons.chevron_right),
@@ -225,6 +227,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _shopperLocaleTile() => ListTile(
         key: const Key("settingsShopperLocaleTile"),
+        minTileHeight: 0,
+        minVerticalPadding: 8,
         title: const Text("Shopper locale"),
         subtitle: Text(ShopperLocale.labelFor(_draft.shopperLocale)),
         trailing: const Icon(Icons.chevron_right),
