@@ -129,15 +129,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
         appBar: AppBar(
           title: const Text("Settings"),
           actions: [
-            TextButton(
+            IconButton(
               key: const Key("settingsDefaultButton"),
               onPressed: _resetToDefaults,
-              child: const Text("Default"),
+              tooltip: "Reset to defaults",
+              icon: const Icon(Icons.restore),
             ),
-            TextButton(
+            IconButton(
               key: const Key("settingsSaveButton"),
               onPressed: _save,
-              child: const Text("Save"),
+              tooltip: "Save",
+              icon: const Icon(Icons.check),
             ),
           ],
         ),
