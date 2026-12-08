@@ -38,7 +38,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check tag matches pubspec
+      - name: Check tag, pubspec and CHANGELOG
         env:
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
@@ -53,6 +53,9 @@ jobs:
           fi
           if [[ "$REF_NAME" != "v$version" ]]; then
             echo "::error::Tag $REF_NAME does not match pubspec version v$version"; exit 1
+          fi
+          if ! grep -qxF "## $version" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no finalized '## $version' heading (remove '(in development)')"; exit 1
           fi
 
   dry-run:

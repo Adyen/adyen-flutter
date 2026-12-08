@@ -316,11 +316,13 @@ Publishing to pub.dev is automated via `.github/workflows/publish.yml` (OIDC, no
 - Finalize `pubspec.yaml` `version` and the `CHANGELOG.md` heading (`## X.Y.Z`, without
   "(in development)") on the release branch (`main`, a `hotfix/*` branch, or the v2 branch).
 - Optionally run the `Publish dry run` workflow (`.github/workflows/publish_dry_run.yml`) on that
-  branch first; it validates and packages without uploading.
+  branch first; it runs Flutter tests and `dart pub publish --dry-run` without uploading. It
+  does not check the release metadata, so it also works while CHANGELOG says "(in development)".
 - Manual upload fallback: run the `Publish to pub.dev` workflow manually on the release tag
   `vX.Y.Z` ("Use workflow from" → Tags). It goes through the same checks and `pub.dev` approval.
 - Draft and publish a GitHub Release with tag `vX.Y.Z` targeting that branch. Publishing the
-  release starts a `publish` run on that tag, which checks the tag, runs the full dry run
-  (`publish_dry_run.yml`: CHANGELOG check, Flutter tests, `dart pub publish --dry-run`), then
+  release starts a `publish` run on that tag, which checks the tag, pubspec version and
+  CHANGELOG heading, runs the dry run (`publish_dry_run.yml`: Flutter tests,
+  `dart pub publish --dry-run`), then
   waits for approval on the `pub.dev` environment. Pushing a tag alone does not publish.
 - The release branch must contain `publish.yml`; cherry-pick it into older hotfix bases.
