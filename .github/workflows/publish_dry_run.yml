@@ -18,7 +18,7 @@ jobs:
       pull-requests: write # required by flutter_tests.yml job declaration; no PR exists on dry runs
     uses: ./.github/workflows/flutter_tests.yml
 
-  publish:
+  publish-dry-run:
     name: Dry run
     needs: tests
     permissions:
