@@ -318,8 +318,7 @@ Publishing to pub.dev is automated via `.github/workflows/publish.yml` (OIDC, no
   it validates and packages without uploading.
 - Manual upload fallback: run the workflow with mode `publish` on the release tag `vX.Y.Z`
   ("Use workflow from" → Tags). It goes through the same checks and `pub.dev` approval.
-- Draft and publish a GitHub Release with a new tag `vX.Y.Z` targeting that branch. The tag push
-  runs verification and Flutter tests, then waits for approval on the `pub.dev` environment.
+- Draft and publish a GitHub Release with tag `vX.Y.Z` targeting that branch. Publishing the
+  release starts a `publish` run on that tag, which runs verification and Flutter tests, then
+  waits for approval on the `pub.dev` environment. Pushing a tag alone does not publish.
 - The release branch must contain `publish.yml`; cherry-pick it into older hotfix bases.
-- Never create release tags with `GITHUB_TOKEN`; tags must be created by a person via the Release
-  UI so the tag push triggers the workflow.

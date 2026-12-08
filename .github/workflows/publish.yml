@@ -1,9 +1,8 @@
 name: Publish to pub.dev
 
 on:
-  push:
-    tags:
-      - 'v[0-9]+.[0-9]+.[0-9]+*' # tag-pattern on pub.dev: 'v{{version}}'; trailing * allows prereleases
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       mode:
@@ -17,12 +16,28 @@ on:
 permissions: {}
 
 concurrency:
-  group: publish-${{ github.ref }}
+  group: publish-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  dispatch:
+    name: Start publish run on release tag
+    if: github.event_name == 'release'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      actions: write # Required to dispatch publish.yml
+    steps:
+      - name: Dispatch publish.yml on the release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh workflow run publish.yml --ref "$TAG" -f mode=publish
+
   verify:
     name: Verify release metadata
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
@@ -33,7 +48,7 @@ jobs:
           persist-credentials: false
       - name: Check tag, pubspec and CHANGELOG
         env:
-          UPLOAD: ${{ github.event_name == 'push' || inputs.mode == 'publish' }}
+          UPLOAD: ${{ inputs.mode == 'publish' }}
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
         run: |
@@ -59,7 +74,7 @@ jobs:
     needs: verify
     permissions:
       contents: read
-      pull-requests: write # required by flutter_tests.yml job declaration; no PR exists on tag push
+      pull-requests: write # required by flutter_tests.yml job declaration; no PR exists on release runs
     uses: ./.github/workflows/flutter_tests.yml
 
   publish:
@@ -69,5 +84,5 @@ jobs:
       id-token: write # Required for authentication using OIDC
     uses: dart-lang/setup-dart/.github/workflows/publish.yml@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
     with:
-      environment: ${{ (github.event_name == 'push' || inputs.mode == 'publish') && 'pub.dev' || '' }}
-      test-run: ${{ github.event_name != 'push' && inputs.mode != 'publish' }}
+      environment: ${{ inputs.mode == 'publish' && 'pub.dev' || '' }}
+      test-run: ${{ inputs.mode != 'publish' }}
