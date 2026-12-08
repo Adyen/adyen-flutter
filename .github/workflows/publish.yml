@@ -4,7 +4,15 @@ on:
   push:
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+*' # tag-pattern on pub.dev: 'v{{version}}'; trailing * allows prereleases
-  workflow_dispatch: # dry run only, never publishes
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run validates only. publish uploads to pub.dev (run it on the release tag vX.Y.Z).'
+        type: choice
+        options:
+          - dry-run
+          - publish
+        default: dry-run
 
 permissions: {}
 
@@ -25,16 +33,22 @@ jobs:
           persist-credentials: false
       - name: Check tag, pubspec and CHANGELOG
         env:
-          EVENT_NAME: ${{ github.event_name }}
+          UPLOAD: ${{ github.event_name == 'push' || inputs.mode == 'publish' }}
+          REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
         run: |
           version=$(sed -nE 's/^version:[[:space:]]*["'\'']?([^[:space:]"'\'']+).*/\1/p' pubspec.yaml)
           if [[ -z "$version" ]]; then
             echo "::error::Could not read version from pubspec.yaml"; exit 1
           fi
-          echo "pubspec version: $version"
-          if [[ "$EVENT_NAME" == "push" && "$REF_NAME" != "v$version" ]]; then
-            echo "::error::Tag $REF_NAME does not match pubspec version v$version"; exit 1
+          echo "pubspec version: $version (upload: $UPLOAD)"
+          if [[ "$UPLOAD" == "true" ]]; then
+            if [[ "$REF_TYPE" != "tag" ]]; then
+              echo "::error::Uploading requires running on the release tag v$version, not $REF_TYPE $REF_NAME"; exit 1
+            fi
+            if [[ "$REF_NAME" != "v$version" ]]; then
+              echo "::error::Tag $REF_NAME does not match pubspec version v$version"; exit 1
+            fi
           fi
           if ! grep -qxF "## $version" CHANGELOG.md; then
             echo "::error::CHANGELOG.md has no finalized '## $version' heading (remove '(in development)')"; exit 1
@@ -55,5 +69,5 @@ jobs:
       id-token: write # Required for authentication using OIDC
     uses: dart-lang/setup-dart/.github/workflows/publish.yml@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
     with:
-      environment: ${{ github.event_name == 'push' && 'pub.dev' || '' }}
-      test-run: ${{ github.event_name != 'push' }}
+      environment: ${{ (github.event_name == 'push' || inputs.mode == 'publish') && 'pub.dev' || '' }}
+      test-run: ${{ github.event_name != 'push' && inputs.mode != 'publish' }}
