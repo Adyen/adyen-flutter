@@ -2,12 +2,13 @@ name: Publish dry run
 
 on:
   workflow_dispatch: # validates and packages the selected branch or tag; never uploads
+  workflow_call: # called by publish.yml before uploading
 
 permissions: {}
 
 concurrency:
   group: publish-dry-run-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   verify:

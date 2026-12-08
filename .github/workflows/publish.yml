@@ -38,7 +38,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check tag, pubspec and CHANGELOG
+      - name: Check tag matches pubspec
         env:
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
@@ -54,21 +54,19 @@ jobs:
           if [[ "$REF_NAME" != "v$version" ]]; then
             echo "::error::Tag $REF_NAME does not match pubspec version v$version"; exit 1
           fi
-          if ! grep -qxF "## $version" CHANGELOG.md; then
-            echo "::error::CHANGELOG.md has no finalized '## $version' heading (remove '(in development)')"; exit 1
-          fi
 
-  tests:
-    name: Flutter tests
+  dry-run:
+    name: Dry run
     needs: verify
     permissions:
       contents: read
       pull-requests: write # required by flutter_tests.yml job declaration; no PR exists on release runs
-    uses: ./.github/workflows/flutter_tests.yml
+      id-token: write # required by the reusable publish workflow's job declaration; the dry run never uploads
+    uses: ./.github/workflows/publish_dry_run.yml
 
   publish:
     name: Publish
-    needs: [verify, tests]
+    needs: [verify, dry-run]
     permissions:
       id-token: write # Required for authentication using OIDC
     uses: dart-lang/setup-dart/.github/workflows/publish.yml@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
