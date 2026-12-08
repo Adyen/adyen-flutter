@@ -307,3 +307,17 @@ Flutter Widget (Dart)
 | Flutter (Dart) | `test/`                       | Dart unit tests                                                                              |
 | Android        | `android/src/test/kotlin/...` | JVM unit tests. If you need instrumentation tests, use `android/src/androidTest/kotlin/...`. |
 | iOS            | `example/ios/RunnerTests/`    | Xcode/Swift tests for the iOS example app target.                                            |
+
+## Releasing
+
+Publishing to pub.dev is automated via `.github/workflows/publish.yml` (OIDC, no secrets).
+
+- Finalize `pubspec.yaml` `version` and the `CHANGELOG.md` heading (`## X.Y.Z`, without
+  "(in development)") on the release branch (`main`, a `hotfix/*` branch, or the v2 branch).
+- Optionally run the workflow manually (`workflow_dispatch`) on that branch first; it performs a
+  dry run and never uploads.
+- Draft and publish a GitHub Release with a new tag `vX.Y.Z` targeting that branch. The tag push
+  runs verification and Flutter tests, then waits for approval on the `pub.dev` environment.
+- The release branch must contain `publish.yml`; cherry-pick it into older hotfix bases.
+- Never create release tags with `GITHUB_TOKEN`; tags must be created by a person via the Release
+  UI so the tag push triggers the workflow.
