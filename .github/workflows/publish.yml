@@ -3,15 +3,7 @@ name: Publish to pub.dev
 on:
   release:
     types: [published]
-  workflow_dispatch:
-    inputs:
-      mode:
-        description: 'dry-run validates only. publish uploads to pub.dev (run it on the release tag vX.Y.Z).'
-        type: choice
-        options:
-          - dry-run
-          - publish
-        default: dry-run
+  workflow_dispatch: # manual fallback: run on the release tag vX.Y.Z
 
 permissions: {}
 
@@ -33,7 +25,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.event.release.tag_name }}
-        run: gh workflow run publish.yml --ref "$TAG" -f mode=publish
+        run: gh workflow run publish.yml --ref "$TAG"
 
   verify:
     name: Verify release metadata
@@ -48,7 +40,6 @@ jobs:
           persist-credentials: false
       - name: Check tag, pubspec and CHANGELOG
         env:
-          UPLOAD: ${{ inputs.mode == 'publish' }}
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
         run: |
@@ -56,14 +47,12 @@ jobs:
           if [[ -z "$version" ]]; then
             echo "::error::Could not read version from pubspec.yaml"; exit 1
           fi
-          echo "pubspec version: $version (upload: $UPLOAD)"
-          if [[ "$UPLOAD" == "true" ]]; then
-            if [[ "$REF_TYPE" != "tag" ]]; then
-              echo "::error::Uploading requires running on the release tag v$version, not $REF_TYPE $REF_NAME"; exit 1
-            fi
-            if [[ "$REF_NAME" != "v$version" ]]; then
-              echo "::error::Tag $REF_NAME does not match pubspec version v$version"; exit 1
-            fi
+          echo "pubspec version: $version"
+          if [[ "$REF_TYPE" != "tag" ]]; then
+            echo "::error::Publishing requires running on the release tag v$version, not $REF_TYPE $REF_NAME. Use the 'Publish dry run' workflow for branches."; exit 1
+          fi
+          if [[ "$REF_NAME" != "v$version" ]]; then
+            echo "::error::Tag $REF_NAME does not match pubspec version v$version"; exit 1
           fi
           if ! grep -qxF "## $version" CHANGELOG.md; then
             echo "::error::CHANGELOG.md has no finalized '## $version' heading (remove '(in development)')"; exit 1
@@ -84,5 +73,4 @@ jobs:
       id-token: write # Required for authentication using OIDC
     uses: dart-lang/setup-dart/.github/workflows/publish.yml@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
     with:
-      environment: ${{ inputs.mode == 'publish' && 'pub.dev' || '' }}
-      test-run: ${{ inputs.mode != 'publish' }}
+      environment: pub.dev

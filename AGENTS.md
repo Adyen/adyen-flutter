@@ -310,14 +310,15 @@ Flutter Widget (Dart)
 
 ## Releasing
 
-Publishing to pub.dev is automated via `.github/workflows/publish.yml` (OIDC, no secrets).
+Publishing to pub.dev is automated via `.github/workflows/publish.yml` (OIDC, no secrets);
+`.github/workflows/publish_dry_run.yml` is the manual dry run.
 
 - Finalize `pubspec.yaml` `version` and the `CHANGELOG.md` heading (`## X.Y.Z`, without
   "(in development)") on the release branch (`main`, a `hotfix/*` branch, or the v2 branch).
-- Optionally run the workflow manually (`workflow_dispatch`, mode `dry-run`) on that branch first;
-  it validates and packages without uploading.
-- Manual upload fallback: run the workflow with mode `publish` on the release tag `vX.Y.Z`
-  ("Use workflow from" → Tags). It goes through the same checks and `pub.dev` approval.
+- Optionally run the `Publish dry run` workflow (`.github/workflows/publish_dry_run.yml`) on that
+  branch first; it validates and packages without uploading.
+- Manual upload fallback: run the `Publish to pub.dev` workflow manually on the release tag
+  `vX.Y.Z` ("Use workflow from" → Tags). It goes through the same checks and `pub.dev` approval.
 - Draft and publish a GitHub Release with tag `vX.Y.Z` targeting that branch. Publishing the
   release starts a `publish` run on that tag, which runs verification and Flutter tests, then
   waits for approval on the `pub.dev` environment. Pushing a tag alone does not publish.

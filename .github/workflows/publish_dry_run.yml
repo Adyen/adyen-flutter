@@ -1,0 +1,49 @@
+name: Publish dry run
+
+on:
+  workflow_dispatch: # validates and packages the selected branch or tag; never uploads
+
+permissions: {}
+
+concurrency:
+  group: publish-dry-run-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify release metadata
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check pubspec and CHANGELOG
+        run: |
+          version=$(sed -nE 's/^version:[[:space:]]*["'\'']?([^[:space:]"'\'']+).*/\1/p' pubspec.yaml)
+          if [[ -z "$version" ]]; then
+            echo "::error::Could not read version from pubspec.yaml"; exit 1
+          fi
+          echo "pubspec version: $version"
+          if ! grep -qxF "## $version" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no finalized '## $version' heading (remove '(in development)')"; exit 1
+          fi
+
+  tests:
+    name: Flutter tests
+    needs: verify
+    permissions:
+      contents: read
+      pull-requests: write # required by flutter_tests.yml job declaration; no PR exists on dry runs
+    uses: ./.github/workflows/flutter_tests.yml
+
+  publish:
+    name: Dry run
+    needs: [verify, tests]
+    permissions:
+      id-token: write # required by the reusable workflow's job declaration; test-run never uploads
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+    with:
+      test-run: true
