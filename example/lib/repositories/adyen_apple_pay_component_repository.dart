@@ -5,6 +5,7 @@ import 'package:adyen_checkout_example/repositories/adyen_base_repository.dart';
 class AdyenApplePayComponentRepository extends AdyenBaseRepository {
   AdyenApplePayComponentRepository({
     required super.service,
+    required super.settingsNotifier,
   });
 
   Future<SessionCheckout> createSessionCheckout(
@@ -23,8 +24,8 @@ class AdyenApplePayComponentRepository extends AdyenBaseRepository {
     Map<String, dynamic> sessionRequestBody = <String, dynamic>{
       "merchantAccount": Config.merchantAccount,
       "amount": {
-        "currency": Config.amount.currency,
-        "value": Config.amount.value,
+        "currency": settings.currency,
+        "value": settings.amountMinorUnits,
       },
       "returnUrl": returnUrl,
       "reference":
@@ -39,7 +40,7 @@ class AdyenApplePayComponentRepository extends AdyenBaseRepository {
   Future<Map<String, dynamic>> fetchPaymentMethods() async {
     return await service.fetchPaymentMethods(<String, dynamic>{
       "merchantAccount": Config.merchantAccount,
-      "countryCode": Config.countryCode,
+      "countryCode": settings.countryCode,
       "channel": determineChannel(),
       "shopperReference": Config.shopperReference,
     });
@@ -58,10 +59,10 @@ class AdyenApplePayComponentRepository extends AdyenBaseRepository {
       "reference": "flutter-test_${DateTime.now().millisecondsSinceEpoch}",
       "returnUrl": returnUrl,
       "amount": {
-        "value": Config.amount.value,
-        "currency": Config.amount.currency,
+        "value": settings.amountMinorUnits,
+        "currency": settings.currency,
       },
-      "countryCode": Config.countryCode,
+      "countryCode": settings.countryCode,
       "channel": determineChannel(),
       "recurringProcessingModel": "CardOnFile",
       "shopperInteraction": "Ecommerce",

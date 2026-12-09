@@ -5,6 +5,7 @@ import 'package:adyen_checkout_example/repositories/adyen_base_repository.dart';
 class AdyenInstantComponentRepository extends AdyenBaseRepository {
   AdyenInstantComponentRepository({
     required super.service,
+    required super.settingsNotifier,
   });
 
   Future<SessionCheckout> createSessionCheckout(
@@ -24,14 +25,14 @@ class AdyenInstantComponentRepository extends AdyenBaseRepository {
     Map<String, dynamic> sessionRequestBody = {
       "merchantAccount": Config.merchantAccount,
       "amount": {
-        "currency": Config.amount.currency,
-        "value": Config.amount.value,
+        "currency": settings.currency,
+        "value": settings.amountMinorUnits,
       },
       "returnUrl": returnUrl,
       "reference":
           "flutter-session-test_${DateTime.now().millisecondsSinceEpoch}",
-      "countryCode": Config.countryCode,
-      "shopperLocale": Config.shopperLocale,
+      "countryCode": settings.countryCode,
+      "shopperLocale": settings.shopperLocale,
       "shopperReference": Config.shopperReference,
       "channel": determineChannel(),
       "authenticationData": {
@@ -61,7 +62,7 @@ class AdyenInstantComponentRepository extends AdyenBaseRepository {
   Future<Map<String, dynamic>> fetchPaymentMethods() async {
     return await service.fetchPaymentMethods(<String, dynamic>{
       "merchantAccount": Config.merchantAccount,
-      "countryCode": Config.countryCode,
+      "countryCode": settings.countryCode,
       "channel": determineChannel(),
       "shopperReference": Config.shopperReference,
     });
@@ -80,10 +81,10 @@ class AdyenInstantComponentRepository extends AdyenBaseRepository {
       "reference": "flutter-test_${DateTime.now().millisecondsSinceEpoch}",
       "returnUrl": returnUrl,
       "amount": {
-        "value": Config.amount.value,
-        "currency": Config.amount.currency,
+        "value": settings.amountMinorUnits,
+        "currency": settings.currency,
       },
-      "countryCode": Config.countryCode,
+      "countryCode": settings.countryCode,
       "channel": determineChannel(),
       "recurringProcessingModel": "CardOnFile",
       "shopperInteraction": "Ecommerce",

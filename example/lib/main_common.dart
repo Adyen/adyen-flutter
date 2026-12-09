@@ -1,6 +1,5 @@
 // ignore_for_file: unused_local_variable
 
-import 'package:adyen_checkout_example/config.dart';
 import 'package:adyen_checkout_example/network/service.dart';
 import 'package:adyen_checkout_example/repositories/adyen_apple_pay_component_repository.dart';
 import 'package:adyen_checkout_example/repositories/adyen_blik_component_repository.dart';
@@ -32,116 +31,147 @@ import 'package:adyen_checkout_example/screens/component/multi_component/multi_c
 import 'package:adyen_checkout_example/screens/component/multi_component/multi_component_navigation_screen.dart';
 import 'package:adyen_checkout_example/screens/component/multi_component/multi_component_session_screen.dart';
 import 'package:adyen_checkout_example/screens/drop_in/drop_in_screen.dart';
+import 'package:adyen_checkout_example/settings/settings_notifier.dart';
+import 'package:adyen_checkout_example/settings/settings_screen.dart';
 import 'package:adyen_checkout_example/utils/provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 void mainCommon(Service service) {
-  final adyenGooglePayComponentRepository =
-      AdyenGooglePayComponentRepository(service: service);
-  final adyenApplePayComponentRepository =
-      AdyenApplePayComponentRepository(service: service);
-  final adyenCardComponentRepository =
-      AdyenCardComponentRepository(service: service);
-  final adyenBlikComponentRepository =
-      AdyenBlikComponentRepository(service: service);
-  final adyenInstantComponentRepository =
-      AdyenInstantComponentRepository(service: service);
-  final adyenCseRepository = AdyenCseRepository(service: service);
+  final settingsNotifier = SettingsNotifier();
+  final adyenGooglePayComponentRepository = AdyenGooglePayComponentRepository(
+    service: service,
+    settingsNotifier: settingsNotifier,
+  );
+  final adyenApplePayComponentRepository = AdyenApplePayComponentRepository(
+    service: service,
+    settingsNotifier: settingsNotifier,
+  );
+  final adyenCardComponentRepository = AdyenCardComponentRepository(
+    service: service,
+    settingsNotifier: settingsNotifier,
+  );
+  final adyenBlikComponentRepository = AdyenBlikComponentRepository(
+    service: service,
+    settingsNotifier: settingsNotifier,
+  );
+  final adyenInstantComponentRepository = AdyenInstantComponentRepository(
+    service: service,
+    settingsNotifier: settingsNotifier,
+  );
+  final adyenCseRepository = AdyenCseRepository(
+    service: service,
+    settingsNotifier: settingsNotifier,
+  );
   final configRepository = ConfigRepository();
 
-  runApp(MaterialApp(
-    localizationsDelegates: const [
-      GlobalMaterialLocalizations.delegate,
-      GlobalWidgetsLocalizations.delegate,
-      GlobalCupertinoLocalizations.delegate,
-    ],
-    supportedLocales: const [
-      Locale('en'), // English
-      Locale('ar'), // Arabic
-    ],
-    themeMode: ThemeMode.system,
-    theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-      seedColor: const Color(0xFF00112C),
-      brightness: Brightness.light,
-    )),
-    darkTheme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xFFEFEFEF),
-        brightness: Brightness.dark,
-      ),
-    ),
-    routes: {
-      '/': (context) => const MyApp(),
-      '/dropInScreen': (context) => DropInScreen(
-            repository: AdyenDropInRepository(service: service),
-            configRepository: configRepository,
+  runApp(Provider<SettingsNotifier>(
+      notifier: settingsNotifier,
+      child: MaterialApp(
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [
+          Locale('en'), // English
+          Locale('ar'), // Arabic
+        ],
+        themeMode: ThemeMode.system,
+        theme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF00112C),
+          brightness: Brightness.light,
+        )),
+        darkTheme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFFEFEFEF),
+            brightness: Brightness.dark,
           ),
-      '/cardComponentScreen': (context) => const CardNavigationScreen(),
-      '/cardSessionComponentScreen': (context) => CardSessionComponentScreen(
-            repository: adyenCardComponentRepository,
-            configRepository: configRepository,
-          ),
-      '/cardAdvancedComponentScreen': (context) => CardAdvancedComponentScreen(
-            repository: adyenCardComponentRepository,
-          ),
-      '/cardBottomSheetScreen': (context) => CardBottomSheetScreen(
-            repository: adyenCardComponentRepository,
-          ),
-      '/blikComponentNavigation': (context) => const BlikNavigationScreen(),
-      '/blikSessionComponentScreen': (context) => BlikSessionComponentScreen(
-            repository: adyenBlikComponentRepository,
-          ),
-      '/blikAdvancedComponentScreen': (context) => BlikAdvancedComponentScreen(
-            repository: adyenBlikComponentRepository,
-          ),
-      '/googlePayNavigation': (context) => const GooglePayNavigationScreen(),
-      '/googlePaySessionComponent': (context) =>
-          GooglePaySessionsComponentScreen(
-            repository: adyenGooglePayComponentRepository,
-          ),
-      '/googlePayAdvancedComponent': (context) =>
-          GooglePayAdvancedComponentScreen(
-            repository: adyenGooglePayComponentRepository,
-          ),
-      '/applePayNavigation': (context) => const ApplePayNavigationScreen(),
-      '/applePaySessionComponent': (context) => ApplePaySessionComponentScreen(
-            repository: adyenApplePayComponentRepository,
-          ),
-      '/applePayAdvancedComponent': (context) =>
-          ApplePayAdvancedComponentScreen(
-            repository: adyenApplePayComponentRepository,
-          ),
-      '/instantComponentNavigation': (context) =>
-          const InstantNavigationScreen(),
-      '/instantSessionComponent': (context) => InstantSessionComponentScreen(
-          repository: adyenInstantComponentRepository),
-      '/instantAdvancedComponent': (context) => InstantAdvancedComponentScreen(
-          repository: adyenInstantComponentRepository),
-      '/multiComponentNavigationScreen': (context) =>
-          const MultiComponentNavigationScreen(),
-      '/multiComponentSessionScreen': (context) => MultiComponentSessionScreen(
-            cardRepository: adyenCardComponentRepository,
-            blikRepository: adyenBlikComponentRepository,
-            googlePayRepository: adyenGooglePayComponentRepository,
-            applePayRepository: adyenApplePayComponentRepository,
-          ),
-      '/multiComponentAdvancedScreen': (context) =>
-          MultiComponentAdvancedScreen(
-            cardRepository: adyenCardComponentRepository,
-            blikRepository: adyenBlikComponentRepository,
-            googlePayRepository: adyenGooglePayComponentRepository,
-            applePayRepository: adyenApplePayComponentRepository,
-          ),
-      '/customCard': (context) => Provider(
-            notifier: CardStateNotifier(adyenCseRepository),
-            child: const CustomCardScreen(),
-          ),
-    },
-    initialRoute: "/",
-  ));
+        ),
+        routes: {
+          '/': (context) => const MyApp(),
+          '/dropInScreen': (context) => DropInScreen(
+                repository: AdyenDropInRepository(
+                  service: service,
+                  settingsNotifier: settingsNotifier,
+                ),
+                configRepository: configRepository,
+              ),
+          '/cardComponentScreen': (context) => const CardNavigationScreen(),
+          '/cardSessionComponentScreen': (context) =>
+              CardSessionComponentScreen(
+                repository: adyenCardComponentRepository,
+                configRepository: configRepository,
+              ),
+          '/cardAdvancedComponentScreen': (context) =>
+              CardAdvancedComponentScreen(
+                repository: adyenCardComponentRepository,
+              ),
+          '/cardBottomSheetScreen': (context) => CardBottomSheetScreen(
+                repository: adyenCardComponentRepository,
+              ),
+          '/blikComponentNavigation': (context) => const BlikNavigationScreen(),
+          '/blikSessionComponentScreen': (context) =>
+              BlikSessionComponentScreen(
+                repository: adyenBlikComponentRepository,
+              ),
+          '/blikAdvancedComponentScreen': (context) =>
+              BlikAdvancedComponentScreen(
+                repository: adyenBlikComponentRepository,
+              ),
+          '/googlePayNavigation': (context) =>
+              const GooglePayNavigationScreen(),
+          '/googlePaySessionComponent': (context) =>
+              GooglePaySessionsComponentScreen(
+                repository: adyenGooglePayComponentRepository,
+              ),
+          '/googlePayAdvancedComponent': (context) =>
+              GooglePayAdvancedComponentScreen(
+                repository: adyenGooglePayComponentRepository,
+              ),
+          '/applePayNavigation': (context) => const ApplePayNavigationScreen(),
+          '/applePaySessionComponent': (context) =>
+              ApplePaySessionComponentScreen(
+                repository: adyenApplePayComponentRepository,
+              ),
+          '/applePayAdvancedComponent': (context) =>
+              ApplePayAdvancedComponentScreen(
+                repository: adyenApplePayComponentRepository,
+              ),
+          '/instantComponentNavigation': (context) =>
+              const InstantNavigationScreen(),
+          '/instantSessionComponent': (context) =>
+              InstantSessionComponentScreen(
+                  repository: adyenInstantComponentRepository),
+          '/instantAdvancedComponent': (context) =>
+              InstantAdvancedComponentScreen(
+                  repository: adyenInstantComponentRepository),
+          '/multiComponentNavigationScreen': (context) =>
+              const MultiComponentNavigationScreen(),
+          '/multiComponentSessionScreen': (context) =>
+              MultiComponentSessionScreen(
+                cardRepository: adyenCardComponentRepository,
+                blikRepository: adyenBlikComponentRepository,
+                googlePayRepository: adyenGooglePayComponentRepository,
+                applePayRepository: adyenApplePayComponentRepository,
+              ),
+          '/multiComponentAdvancedScreen': (context) =>
+              MultiComponentAdvancedScreen(
+                cardRepository: adyenCardComponentRepository,
+                blikRepository: adyenBlikComponentRepository,
+                googlePayRepository: adyenGooglePayComponentRepository,
+                applePayRepository: adyenApplePayComponentRepository,
+              ),
+          '/customCard': (context) => Provider(
+                notifier: CardStateNotifier(adyenCseRepository),
+                child: const CustomCardScreen(),
+              ),
+          '/settings': (context) => const SettingsScreen(),
+        },
+        initialRoute: "/",
+      )));
 }
 
 class MyApp extends StatelessWidget {
@@ -149,12 +179,22 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = Provider.of<SettingsNotifier>(context).value;
     final isBlikSupported =
-        Config.countryCode == 'PL' && Config.amount.currency == 'PLN';
+        settings.countryCode == 'PL' && settings.currency == 'PLN';
 
     return Scaffold(
       appBar: AppBar(
-        title: const Center(child: Text('Checkout example app')),
+        title: const Text('Checkout example app'),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            key: const Key('Settings'),
+            icon: const Icon(Icons.settings),
+            tooltip: 'Settings',
+            onPressed: () => Navigator.pushNamed(context, '/settings'),
+          ),
+        ],
       ),
       body: Center(
         child: Column(

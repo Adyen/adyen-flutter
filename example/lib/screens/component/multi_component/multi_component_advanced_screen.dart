@@ -6,7 +6,10 @@ import 'package:adyen_checkout_example/repositories/adyen_apple_pay_component_re
 import 'package:adyen_checkout_example/repositories/adyen_blik_component_repository.dart';
 import 'package:adyen_checkout_example/repositories/adyen_card_component_repository.dart';
 import 'package:adyen_checkout_example/repositories/adyen_google_pay_component_repository.dart';
+import 'package:adyen_checkout_example/settings/settings.dart';
+import 'package:adyen_checkout_example/settings/settings_notifier.dart';
 import 'package:adyen_checkout_example/utils/dialog_builder.dart';
+import 'package:adyen_checkout_example/utils/provider.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -75,12 +78,13 @@ class MultiComponentAdvancedScreen extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    final settings = Provider.read<SettingsNotifier>(context).value;
     final blikConfiguration = BlikComponentConfiguration(
       environment: Config.environment,
       clientKey: Config.clientKey,
-      countryCode: Config.countryCode,
-      amount: Config.amount,
-      shopperLocale: Config.shopperLocale,
+      countryCode: settings.countryCode,
+      amount: settings.amount,
+      shopperLocale: settings.sdkShopperLocale,
     );
 
     return AdyenBlikComponent(
@@ -105,12 +109,13 @@ class MultiComponentAdvancedScreen extends StatelessWidget {
       paymentMethods,
       'scheme',
     );
+    final settings = Provider.read<SettingsNotifier>(context).value;
     final cardComponentConfiguration = CardComponentConfiguration(
       environment: Config.environment,
       clientKey: Config.clientKey,
-      countryCode: Config.countryCode,
-      amount: Config.amount,
-      shopperLocale: Config.shopperLocale,
+      countryCode: settings.countryCode,
+      amount: settings.amount,
+      shopperLocale: settings.sdkShopperLocale,
       cardConfiguration: const CardConfiguration(),
     );
     final advancedCheckout = AdvancedCheckout(
@@ -150,12 +155,13 @@ class MultiComponentAdvancedScreen extends StatelessWidget {
       onAdditionalDetails: googlePayRepository.onAdditionalDetails,
     );
 
+    final settings = Provider.read<SettingsNotifier>(context).value;
     final GooglePayComponentConfiguration googlePayComponentConfiguration =
         GooglePayComponentConfiguration(
       environment: Config.environment,
       clientKey: Config.clientKey,
-      countryCode: Config.countryCode,
-      amount: Config.amount,
+      countryCode: settings.countryCode,
+      amount: settings.amount,
       googlePayConfiguration: const GooglePayConfiguration(
         googlePayEnvironment: Config.googlePayEnvironment,
       ),
@@ -193,13 +199,14 @@ class MultiComponentAdvancedScreen extends StatelessWidget {
     Map<String, dynamic> paymentMethods,
     BuildContext context,
   ) {
+    final settings = Provider.read<SettingsNotifier>(context).value;
     final ApplePayComponentConfiguration applePayComponentConfiguration =
         ApplePayComponentConfiguration(
       environment: Config.environment,
       clientKey: Config.clientKey,
-      countryCode: Config.countryCode,
-      amount: Config.amount,
-      applePayConfiguration: _createApplePayConfiguration(),
+      countryCode: settings.countryCode,
+      amount: settings.amount,
+      applePayConfiguration: _createApplePayConfiguration(settings),
     );
 
     final AdvancedCheckout advancedCheckout = AdvancedCheckout(
@@ -232,7 +239,7 @@ class MultiComponentAdvancedScreen extends StatelessWidget {
     );
   }
 
-  ApplePayConfiguration _createApplePayConfiguration() {
+  ApplePayConfiguration _createApplePayConfiguration(Settings settings) {
     return ApplePayConfiguration(
       merchantId: Config.merchantId,
       merchantName: Config.merchantName,
@@ -240,22 +247,22 @@ class MultiComponentAdvancedScreen extends StatelessWidget {
       applePaySummaryItems: [
         ApplePaySummaryItem(
           label: "Product A",
-          amount: Amount(value: 5000, currency: "EUR"),
+          amount: Amount(value: 5000, currency: settings.currency),
           type: ApplePaySummaryItemType.definite,
         ),
         ApplePaySummaryItem(
           label: "Product B",
-          amount: Amount(value: 2500, currency: "EUR"),
+          amount: Amount(value: 2500, currency: settings.currency),
           type: ApplePaySummaryItemType.definite,
         ),
         ApplePaySummaryItem(
           label: "Discount",
-          amount: Amount(value: -1000, currency: "EUR"),
+          amount: Amount(value: -1000, currency: settings.currency),
           type: ApplePaySummaryItemType.definite,
         ),
         ApplePaySummaryItem(
           label: "Total",
-          amount: Config.amount,
+          amount: settings.amount,
           type: ApplePaySummaryItemType.definite,
         ),
       ],
