@@ -8,6 +8,12 @@
 - **Breaking:** The minimum supported Dart SDK is raised from 3.2.0 to 3.6.0, the Dart version
   bundled with Flutter 3.27.
 
+### Fixed
+
+- On Android: The Google Pay advanced flow now uses the latest `GooglePayComponentConfiguration`
+  when the button is pressed, for example an updated amount ([#810](https://github.com/Adyen/adyen-flutter/issues/810)).
+  In the session flow, the amount comes from the session.
+
 
 ## 1.15.1
 
