@@ -1,55 +1,58 @@
+// ignore_for_file: constant_identifier_names
+
 enum IntegrationRegion {
-  au("AU", "AUD", "Australia"),
-  at("AT", "EUR", "Austria"),
-  be("BE", "EUR", "Belgium"),
-  br("BR", "BRL", "Brazil"),
-  ca("CA", "CAD", "Canada"),
-  cn("CN", "CNY", "China"),
-  cz("CZ", "CZK", "Czech Republic"),
-  dk("DK", "DKK", "Denmark"),
-  fi("FI", "EUR", "Finland"),
-  fr("FR", "EUR", "France"),
-  de("DE", "EUR", "Germany"),
-  gr("GR", "EUR", "Greece"),
-  hk("HK", "HKD", "Hong Kong"),
-  india("IN", "INR", "India"),
-  id("ID", "IDR", "Indonesia"),
-  it("IT", "EUR", "Italy"),
-  jp("JP", "JPY", "Japan"),
-  ke("KE", "KES", "Kenya"),
-  my("MY", "MYR", "Malaysia"),
-  mx("MX", "MXN", "Mexico"),
-  nl("NL", "EUR", "Netherlands"),
-  no("NO", "NOK", "Norway"),
-  nz("NZ", "NZD", "New Zealand"),
-  ph("PH", "PHP", "Philippines"),
-  pl("PL", "PLN", "Poland"),
-  pt("PT", "EUR", "Portugal"),
-  ru("RU", "RUB", "Russia"),
-  sg("SG", "SGD", "Singapore"),
-  kr("KR", "KRW", "South Korea"),
-  es("ES", "EUR", "Spain"),
-  se("SE", "SEK", "Sweden"),
-  ch("CH", "CHF", "Switzerland"),
-  th("TH", "THB", "Thailand"),
-  ae("AE", "AED", "United Arab Emirates"),
-  gb("GB", "GBP", "United Kingdom"),
-  us("US", "USD", "United States"),
-  vn("VN", "VND", "Vietnam"),
-  za("ZA", "ZAR", "South Africa");
+  AU("AUD", "Australia"),
+  AT("EUR", "Austria"),
+  BE("EUR", "Belgium"),
+  BR("BRL", "Brazil"),
+  CA("CAD", "Canada"),
+  CN("CNY", "China"),
+  CZ("CZK", "Czech Republic"),
+  DK("DKK", "Denmark"),
+  FI("EUR", "Finland"),
+  FR("EUR", "France"),
+  DE("EUR", "Germany"),
+  GR("EUR", "Greece"),
+  HK("HKD", "Hong Kong"),
+  IN("INR", "India"),
+  ID("IDR", "Indonesia"),
+  IT("EUR", "Italy"),
+  JP("JPY", "Japan"),
+  KE("KES", "Kenya"),
+  MY("MYR", "Malaysia"),
+  MX("MXN", "Mexico"),
+  NL("EUR", "Netherlands"),
+  NO("NOK", "Norway"),
+  NZ("NZD", "New Zealand"),
+  PH("PHP", "Philippines"),
+  PL("PLN", "Poland"),
+  PT("EUR", "Portugal"),
+  RU("RUB", "Russia"),
+  SG("SGD", "Singapore"),
+  KR("KRW", "South Korea"),
+  ES("EUR", "Spain"),
+  SE("SEK", "Sweden"),
+  CH("CHF", "Switzerland"),
+  TH("THB", "Thailand"),
+  AE("AED", "United Arab Emirates"),
+  GB("GBP", "United Kingdom"),
+  US("USD", "United States"),
+  VN("VND", "Vietnam"),
+  ZA("ZAR", "South Africa");
 
-  const IntegrationRegion(this.countryCode, this.currency, this.countryName);
+  const IntegrationRegion(this.currency, this.countryName);
 
-  final String countryCode;
   final String currency;
   final String countryName;
+
+  String get countryCode => name;
 
   String get label => "$countryName ($countryCode) - $currency";
 
   static IntegrationRegion fromCodes({
     required String countryCode,
     required String currency,
-    IntegrationRegion fallback = IntegrationRegion.nl,
+    IntegrationRegion fallback = IntegrationRegion.NL,
   }) {
     for (final region in values) {
       if (region.countryCode == countryCode && region.currency == currency) {
