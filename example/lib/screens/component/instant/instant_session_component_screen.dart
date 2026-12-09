@@ -3,7 +3,10 @@
 import 'package:adyen_checkout/adyen_checkout.dart';
 import 'package:adyen_checkout_example/config.dart';
 import 'package:adyen_checkout_example/repositories/adyen_instant_component_repository.dart';
+import 'package:adyen_checkout_example/settings/settings.dart';
+import 'package:adyen_checkout_example/settings/settings_notifier.dart';
 import 'package:adyen_checkout_example/utils/dialog_builder.dart';
+import 'package:adyen_checkout_example/utils/provider.dart';
 import 'package:flutter/material.dart';
 
 class InstantSessionComponentScreen extends StatelessWidget {
@@ -16,6 +19,7 @@ class InstantSessionComponentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = Provider.read<SettingsNotifier>(context).value;
     return Scaffold(
       appBar: AppBar(title: const Text('Adyen instant component')),
       body: SafeArea(
@@ -23,19 +27,19 @@ class InstantSessionComponentScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 40),
-            _buildAdyenInstantComponent(),
+            _buildAdyenInstantComponent(settings),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildAdyenInstantComponent() {
+  Widget _buildAdyenInstantComponent(Settings settings) {
     final InstantComponentConfiguration instantComponentConfiguration =
         InstantComponentConfiguration(
       environment: Config.environment,
       clientKey: Config.clientKey,
-      countryCode: Config.countryCode,
+      countryCode: settings.countryCode,
     );
 
     return FutureBuilder<SessionCheckout>(

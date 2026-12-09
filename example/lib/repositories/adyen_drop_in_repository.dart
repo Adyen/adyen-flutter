@@ -3,7 +3,10 @@ import 'package:adyen_checkout_example/config.dart';
 import 'package:adyen_checkout_example/repositories/adyen_base_repository.dart';
 
 class AdyenDropInRepository extends AdyenBaseRepository {
-  AdyenDropInRepository({required super.service});
+  AdyenDropInRepository({
+    required super.service,
+    required super.settingsNotifier,
+  });
 
   //A session should not being created from the mobile application.
   //Please provide a CheckoutSession object from your own backend.
@@ -12,14 +15,14 @@ class AdyenDropInRepository extends AdyenBaseRepository {
     Map<String, dynamic> sessionRequestBody = {
       "merchantAccount": Config.merchantAccount,
       "amount": {
-        "currency": Config.amount.currency,
-        "value": Config.amount.value,
+        "currency": settings.currency,
+        "value": settings.amountMinorUnits,
       },
       "returnUrl": returnUrl,
       "reference":
           "flutter-session-test_${DateTime.now().millisecondsSinceEpoch}",
-      "countryCode": Config.countryCode,
-      "shopperLocale": Config.shopperLocale,
+      "countryCode": settings.countryCode,
+      "shopperLocale": settings.shopperLocale,
       "shopperReference": Config.shopperReference,
       "storePaymentMethodMode": "disabled",
       "recurringProcessingModel": "CardOnFile",
@@ -65,11 +68,11 @@ class AdyenDropInRepository extends AdyenBaseRepository {
   }) async {
     final requestBody = <String, dynamic>{
       "amount": {
-        "value": Config.amount.value,
-        "currency": Config.amount.currency
+        "value": settings.amountMinorUnits,
+        "currency": settings.currency
       },
       "merchantAccount": Config.merchantAccount,
-      "countryCode": Config.countryCode,
+      "countryCode": settings.countryCode,
       "channel": determineChannel(),
       "shopperReference": Config.shopperReference,
     };
@@ -93,10 +96,10 @@ class AdyenDropInRepository extends AdyenBaseRepository {
       "reference": "flutter-test_${DateTime.now().millisecondsSinceEpoch}",
       "returnUrl": returnUrl,
       "amount": {
-        "value": Config.amount.value,
-        "currency": Config.amount.currency,
+        "value": settings.amountMinorUnits,
+        "currency": settings.currency,
       },
-      "countryCode": Config.countryCode,
+      "countryCode": settings.countryCode,
       "channel": determineChannel(),
       "recurringProcessingModel": "CardOnFile",
       "authenticationData": {
@@ -162,8 +165,8 @@ class AdyenDropInRepository extends AdyenBaseRepository {
     final Map<String, dynamic> orderRequestBody = <String, dynamic>{
       "reference": "flutter-test_${DateTime.now().millisecondsSinceEpoch}",
       "amount": {
-        "value": Config.amount.value,
-        "currency": Config.amount.currency
+        "value": settings.amountMinorUnits,
+        "currency": settings.currency
       },
       "merchantAccount": Config.merchantAccount,
     };
