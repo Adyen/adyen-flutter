@@ -3,7 +3,9 @@
 import 'package:adyen_checkout/adyen_checkout.dart';
 import 'package:adyen_checkout_example/config.dart';
 import 'package:adyen_checkout_example/repositories/adyen_google_pay_component_repository.dart';
+import 'package:adyen_checkout_example/settings/settings_notifier.dart';
 import 'package:adyen_checkout_example/utils/dialog_builder.dart';
+import 'package:adyen_checkout_example/utils/provider.dart';
 import 'package:flutter/material.dart';
 
 class GooglePayAdvancedComponentScreen extends StatelessWidget {
@@ -36,6 +38,7 @@ class GooglePayAdvancedComponentScreen extends StatelessWidget {
       builder:
           (BuildContext context, AsyncSnapshot<Map<String, dynamic>> snapshot) {
         if (snapshot.hasData) {
+          final settings = Provider.read<SettingsNotifier>(context).value;
           final AdvancedCheckout advancedCheckout = AdvancedCheckout(
             onSubmit: repository.onSubmit,
             onAdditionalDetails: repository.onAdditionalDetails,
@@ -45,8 +48,8 @@ class GooglePayAdvancedComponentScreen extends StatelessWidget {
               googlePayComponentConfiguration = GooglePayComponentConfiguration(
             environment: Config.environment,
             clientKey: Config.clientKey,
-            countryCode: Config.countryCode,
-            amount: Config.amount,
+            countryCode: settings.countryCode,
+            amount: settings.amount,
             googlePayConfiguration: const GooglePayConfiguration(
               googlePayEnvironment: Config.googlePayEnvironment,
               shippingAddressRequired: true,

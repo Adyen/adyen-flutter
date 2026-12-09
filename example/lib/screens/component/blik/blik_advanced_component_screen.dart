@@ -1,7 +1,9 @@
 import 'package:adyen_checkout/adyen_checkout.dart';
 import 'package:adyen_checkout_example/config.dart';
 import 'package:adyen_checkout_example/repositories/adyen_blik_component_repository.dart';
+import 'package:adyen_checkout_example/settings/settings_notifier.dart';
 import 'package:adyen_checkout_example/utils/dialog_builder.dart';
+import 'package:adyen_checkout_example/utils/provider.dart';
 import 'package:flutter/material.dart';
 
 class BlikAdvancedComponentScreen extends StatelessWidget {
@@ -14,12 +16,13 @@ class BlikAdvancedComponentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = Provider.read<SettingsNotifier>(context).value;
     final blikConfiguration = BlikComponentConfiguration(
       environment: Config.environment,
       clientKey: Config.clientKey,
-      countryCode: Config.countryCode,
-      amount: Config.amount,
-      shopperLocale: Config.shopperLocale,
+      countryCode: settings.countryCode,
+      amount: settings.amount,
+      shopperLocale: settings.sdkShopperLocale,
     );
 
     return Scaffold(

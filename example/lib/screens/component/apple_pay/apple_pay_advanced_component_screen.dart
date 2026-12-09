@@ -3,7 +3,10 @@
 import 'package:adyen_checkout/adyen_checkout.dart';
 import 'package:adyen_checkout_example/config.dart';
 import 'package:adyen_checkout_example/repositories/adyen_apple_pay_component_repository.dart';
+import 'package:adyen_checkout_example/settings/settings.dart';
+import 'package:adyen_checkout_example/settings/settings_notifier.dart';
 import 'package:adyen_checkout_example/utils/dialog_builder.dart';
+import 'package:adyen_checkout_example/utils/provider.dart';
 import 'package:flutter/material.dart';
 
 class ApplePayAdvancedComponentScreen extends StatelessWidget {
@@ -17,6 +20,7 @@ class ApplePayAdvancedComponentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = Provider.read<SettingsNotifier>(context).value;
     return Scaffold(
       appBar: AppBar(title: const Text('Adyen Apple Pay component')),
       body: SafeArea(
@@ -25,7 +29,7 @@ class ApplePayAdvancedComponentScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 40),
-              _buildAdyenApplePayAdvancedComponent(),
+              _buildAdyenApplePayAdvancedComponent(settings),
             ],
           ),
         ),
@@ -33,14 +37,14 @@ class ApplePayAdvancedComponentScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAdyenApplePayAdvancedComponent() {
+  Widget _buildAdyenApplePayAdvancedComponent(Settings settings) {
     final ApplePayComponentConfiguration applePayComponentConfiguration =
         ApplePayComponentConfiguration(
       environment: Config.environment,
       clientKey: Config.clientKey,
-      countryCode: Config.countryCode,
-      amount: Config.amount,
-      applePayConfiguration: _createApplePayConfiguration(),
+      countryCode: settings.countryCode,
+      amount: settings.amount,
+      applePayConfiguration: _createApplePayConfiguration(settings),
     );
 
     return FutureBuilder<Map<String, dynamic>>(
@@ -86,13 +90,15 @@ class ApplePayAdvancedComponentScreen extends StatelessWidget {
     );
   }
 
-  ApplePayConfiguration _createApplePayConfiguration() {
+  ApplePayConfiguration _createApplePayConfiguration(Settings settings) {
     return ApplePayConfiguration(
       merchantId: Config.merchantId,
       merchantName: Config.merchantName,
       allowOnboarding: true,
-      applePaySummaryItems:
-          _buildApplePaySummaryItems(shippingAmount: _applePayShippingValue),
+      applePaySummaryItems: _buildApplePaySummaryItems(
+        settings,
+        shippingAmount: _applePayShippingValue,
+      ),
       requiredShippingContactFields: [
         ApplePayContactField.name,
         ApplePayContactField.postalAddress,
@@ -100,10 +106,13 @@ class ApplePayAdvancedComponentScreen extends StatelessWidget {
       applePayShippingType: ApplePayShippingType.shipping,
       allowShippingContactEditing: true,
       supportsCouponCode: true,
-      shippingMethods: _buildShippingMethods(),
-      onSelectShippingContact: _onSelectShippingContact,
-      onSelectShippingMethod: _onSelectShippingMethod,
-      onChangeCouponCode: _onChangeCouponCode,
+      shippingMethods: _buildShippingMethods(settings),
+      onSelectShippingContact: (contact, currentSummaryItems) =>
+          _onSelectShippingContact(contact, currentSummaryItems, settings),
+      onSelectShippingMethod: (method, currentSummaryItems) =>
+          _onSelectShippingMethod(method, currentSummaryItems, settings),
+      onChangeCouponCode: (couponCode, currentSummaryItems) =>
+          _onChangeCouponCode(couponCode, currentSummaryItems, settings),
       onAuthorize: _onAuthorize,
     );
   }
@@ -111,11 +120,12 @@ class ApplePayAdvancedComponentScreen extends StatelessWidget {
   Future<ApplePayShippingContactUpdate> _onSelectShippingContact(
     ApplePayContact contact,
     List<ApplePaySummaryItem> currentSummaryItems,
+    Settings settings,
   ) async {
     debugPrint('onSelectShippingContact: $contact');
     final shippingContactUpdate = ApplePayShippingContactUpdate(
-      summaryItems: _buildApplePaySummaryItems(),
-      shippingMethods: _buildShippingMethods(),
+      summaryItems: _buildApplePaySummaryItems(settings),
+      shippingMethods: _buildShippingMethods(settings),
     );
     return shippingContactUpdate;
   }
@@ -123,10 +133,12 @@ class ApplePayAdvancedComponentScreen extends StatelessWidget {
   Future<ApplePayShippingMethodUpdate> _onSelectShippingMethod(
     ApplePayShippingMethod method,
     List<ApplePaySummaryItem> currentSummaryItems,
+    Settings settings,
   ) async {
     debugPrint('onSelectShippingMethod: $method');
     final shippingMethodUpdate = ApplePayShippingMethodUpdate(
       summaryItems: _buildApplePaySummaryItems(
+        settings,
         shippingAmount: method.amount.value,
       ),
     );
@@ -136,6 +148,7 @@ class ApplePayAdvancedComponentScreen extends StatelessWidget {
   Future<ApplePayCouponCodeUpdate> _onChangeCouponCode(
     String couponCode,
     List<ApplePaySummaryItem> currentSummaryItems,
+    Settings settings,
   ) async {
     debugPrint('onChangeCouponCode: $couponCode');
     final ApplePayCouponCodeUpdate couponCodeUpdate;
@@ -151,11 +164,14 @@ class ApplePayAdvancedComponentScreen extends StatelessWidget {
       );
     } else if (couponCode.toUpperCase() == "SUMMER10") {
       couponCodeUpdate = ApplePayCouponCodeUpdate(
-        summaryItems: _buildApplePaySummaryItems(discountAmount: 1000),
+        summaryItems: _buildApplePaySummaryItems(
+          settings,
+          discountAmount: 1000,
+        ),
       );
     } else {
       couponCodeUpdate = ApplePayCouponCodeUpdate(
-        summaryItems: _buildApplePaySummaryItems(),
+        summaryItems: _buildApplePaySummaryItems(settings),
       );
     }
     return couponCodeUpdate;
@@ -182,7 +198,8 @@ class ApplePayAdvancedComponentScreen extends StatelessWidget {
     return authorizationResult;
   }
 
-  List<ApplePaySummaryItem> _buildApplePaySummaryItems({
+  List<ApplePaySummaryItem> _buildApplePaySummaryItems(
+    Settings settings, {
     int shippingAmount = _applePayShippingValue,
     int discountAmount = 0,
   }) {
@@ -194,42 +211,41 @@ class ApplePayAdvancedComponentScreen extends StatelessWidget {
     return [
       ApplePaySummaryItem(
         label: "Product A",
-        amount: Amount(value: productAAmount, currency: Config.amount.currency),
+        amount: Amount(value: productAAmount, currency: settings.currency),
         type: ApplePaySummaryItemType.definite,
       ),
       ApplePaySummaryItem(
         label: "Product B",
-        amount: Amount(value: productBAmount, currency: Config.amount.currency),
+        amount: Amount(value: productBAmount, currency: settings.currency),
         type: ApplePaySummaryItemType.definite,
       ),
       ApplePaySummaryItem(
         label: "Shipping",
-        amount: Amount(value: shippingAmount, currency: Config.amount.currency),
+        amount: Amount(value: shippingAmount, currency: settings.currency),
         type: ApplePaySummaryItemType.definite,
       ),
       ApplePaySummaryItem(
         label: "Discount",
-        amount:
-            Amount(value: -discountAmount, currency: Config.amount.currency),
+        amount: Amount(value: -discountAmount, currency: settings.currency),
         type: ApplePaySummaryItemType.definite,
       ),
       ApplePaySummaryItem(
         label: "Total",
-        amount: Amount(value: totalAmount, currency: Config.amount.currency),
+        amount: Amount(value: totalAmount, currency: settings.currency),
         type: ApplePaySummaryItemType.definite,
       ),
     ];
   }
 
-  List<ApplePayShippingMethod> _buildShippingMethods() {
+  List<ApplePayShippingMethod> _buildShippingMethods(Settings settings) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     return [
       ApplePayShippingMethod(
         label: "Standard shipping",
         detail: "DHL",
-        amount: Amount(
-            value: _applePayShippingValue, currency: Config.amount.currency),
+        amount:
+            Amount(value: _applePayShippingValue, currency: settings.currency),
         identifier: "identifier 1",
         startDate: today.add(const Duration(days: 2)),
         endDate: today.add(const Duration(days: 5)),
@@ -237,7 +253,7 @@ class ApplePayAdvancedComponentScreen extends StatelessWidget {
       ApplePayShippingMethod(
         label: "Store pick up",
         detail: "Weekdays, from 9:00 am to 6:00 pm",
-        amount: Amount(value: 0, currency: Config.amount.currency),
+        amount: Amount(value: 0, currency: settings.currency),
         identifier: "identifier 2",
       ),
     ];
