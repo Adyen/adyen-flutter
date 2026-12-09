@@ -1,0 +1,28 @@
+name: Publish dry run
+
+on:
+  workflow_dispatch: # validates and packages the selected branch or tag; never uploads
+  workflow_call: # called by publish.yml before uploading
+
+permissions: {}
+
+concurrency:
+  group: publish-dry-run-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    name: Flutter tests
+    permissions:
+      contents: read
+      pull-requests: write # required by flutter_tests.yml job declaration; no PR exists on dry runs
+    uses: ./.github/workflows/flutter_tests.yml
+
+  publish-dry-run:
+    name: Dry run
+    needs: tests
+    permissions:
+      id-token: write # required by the reusable workflow's job declaration; test-run never uploads
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+    with:
+      test-run: true
