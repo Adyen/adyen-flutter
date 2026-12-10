@@ -31,6 +31,9 @@ class GooglePayComponentManager(
     private val sessionHolder: SessionHolder,
     private val componentFlutterInterface: ComponentFlutterInterface,
     private val assignCurrentComponent: (ActionHandlingComponent?) -> Unit,
+    private val checkAvailability: ((PaymentMethod, CheckoutConfiguration, ComponentAvailableCallback) -> Unit)? = null,
+    private val componentFactory: ((String, CheckoutConfiguration, PaymentMethod) -> GooglePayComponent)? = null,
+    private val componentViewFactory: ((GooglePayComponent) -> AdyenComponentView)? = null,
 ) : ComponentAvailableCallback {
     private var componentId: String? = null
     private var currentConfigurationDTO: InstantPaymentConfigurationDTO? = null
@@ -71,6 +74,10 @@ class GooglePayComponentManager(
         this.paymentMethod = paymentMethod
         this.componentId = componentId
         currentConfigurationDTO = configurationDTO
+        if (checkAvailability != null) {
+            checkAvailability.invoke(paymentMethod, checkoutConfiguration, this)
+            return
+        }
         GooglePayComponent.PROVIDER.isAvailable(
             activity.application,
             paymentMethod,
@@ -126,9 +133,8 @@ class GooglePayComponentManager(
     }
 
     private fun createComponentView(component: GooglePayComponent) =
-        AdyenComponentView(activity).apply {
-            attach(component, activity)
-        }
+        componentViewFactory?.invoke(component)
+            ?: AdyenComponentView(activity).apply { attach(component, activity) }
 
     private fun createGooglePayComponent(
         checkoutConfiguration: CheckoutConfiguration,
@@ -137,18 +143,12 @@ class GooglePayComponentManager(
         val currentComponentId = checkNotNull(componentId) { "Google Pay component id is not set." }
         return when (currentComponentId) {
             Constants.GOOGLE_PAY_SESSION_COMPONENT_KEY ->
-                createGooglePaySessionComponent(
-                    checkoutConfiguration,
-                    currentComponentId,
-                    paymentMethod
-                )
+                componentFactory?.invoke(currentComponentId, checkoutConfiguration, paymentMethod)
+                    ?: createGooglePaySessionComponent(checkoutConfiguration, currentComponentId, paymentMethod)
 
             Constants.GOOGLE_PAY_ADVANCED_COMPONENT_KEY ->
-                createGooglePayAdvancedComponent(
-                    checkoutConfiguration,
-                    currentComponentId,
-                    paymentMethod
-                )
+                componentFactory?.invoke(currentComponentId, checkoutConfiguration, paymentMethod)
+                    ?: createGooglePayAdvancedComponent(checkoutConfiguration, currentComponentId, paymentMethod)
 
             else -> throw IllegalStateException("Unknown Google Pay component id: $currentComponentId")
         }
