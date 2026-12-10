@@ -5,7 +5,6 @@ import 'package:adyen_checkout/src/components/card/card_advanced_component.dart'
 import 'package:adyen_checkout/src/components/card/card_session_component.dart';
 import 'package:adyen_checkout/src/components/platform/component_container.dart';
 import 'package:adyen_checkout/src/util/dto_mapper.dart';
-import 'package:adyen_checkout/src/util/sdk_version_number_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,7 +21,6 @@ void main() {
 
   setUp(() {
     rootBundle.clear();
-    SdkVersionNumberProvider.instance.resetCache();
     submitMessages = <List<Object?>>[];
     updateViewHeightMessages = <List<Object?>>[];
     disposeMessages = <List<Object?>>[];
