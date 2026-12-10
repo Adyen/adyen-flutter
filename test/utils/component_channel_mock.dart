@@ -4,6 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Pigeon message channels used by the component platform interfaces.
 abstract final class ComponentChannels {
+  static const updateViewHeight =
+      'dev.flutter.pigeon.adyen_checkout.ComponentPlatformInterface.updateViewHeight';
+  static const submitComponent =
+      'dev.flutter.pigeon.adyen_checkout.ComponentPlatformInterface.submitComponent';
   static const availability =
       'dev.flutter.pigeon.adyen_checkout.ComponentPlatformInterface.isInstantPaymentSupportedByPlatform';
   static const paymentsResult =

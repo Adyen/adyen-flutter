@@ -1,5 +1,11 @@
 ## 1.16.0 (in development)
 
+### Added
+
+- Added `CheckoutController` and `CardComponentConfiguration.showSubmitButton` to support hiding the
+  SDK pay button and triggering payment submission from a custom Flutter button for
+  `AdyenCardComponent` (Advanced flow; new cards only).
+
 ### Changed
 
 - **Breaking (iOS):** The plugin is now integrated with Swift Package Manager only. CocoaPods is no

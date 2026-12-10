@@ -4,10 +4,16 @@ import Foundation
 class AdvancedFlowDelegate: PaymentComponentDelegate {
     private let componentFlutterApi: ComponentFlutterInterface
     private let componentId: String
+    private let onError: (() -> Void)?
 
-    init(componentFlutterApi: ComponentFlutterInterface, componentId: String) {
+    init(
+        componentFlutterApi: ComponentFlutterInterface,
+        componentId: String,
+        onError: (() -> Void)? = nil
+    ) {
         self.componentFlutterApi = componentFlutterApi
         self.componentId = componentId
+        self.onError = onError
     }
 
     func didSubmit(_ data: Adyen.PaymentComponentData, from _: Adyen.PaymentComponent) {
@@ -50,6 +56,7 @@ class AdvancedFlowDelegate: PaymentComponentDelegate {
     }
 
     private func sendErrorToFlutterLayer(error: Error) {
+        onError?()
         let componentCommunicationModel = ComponentCommunicationModel(
             type: ComponentCommunicationType.result,
             componentId: componentId,

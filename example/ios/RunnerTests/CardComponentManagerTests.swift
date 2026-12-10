@@ -1,0 +1,359 @@
+@testable import adyen_checkout
+import Flutter
+import UIKit
+import XCTest
+
+@MainActor
+final class CardComponentManagerTests: XCTestCase {
+    func test_submitComponent_withMultipleRegisteredComponents_shouldSubmitOnlyMatchingComponent() {
+        let manager = CardComponentManager()
+        let firstComponent = makeSpyCardComponent(viewId: 1)
+        let secondComponent = makeSpyCardComponent(viewId: 2)
+        manager.register(baseComponent: firstComponent)
+        manager.register(baseComponent: secondComponent)
+
+        manager.submitComponent(viewId: 2)
+
+        XCTAssertEqual(firstComponent.submitCount, 0)
+        XCTAssertEqual(secondComponent.submitCount, 1)
+    }
+
+    func test_submitComponent_withUnknownViewId_shouldBeNoOp() {
+        let manager = CardComponentManager()
+        let component = makeSpyCardComponent(viewId: 1)
+        manager.register(baseComponent: component)
+
+        manager.submitComponent(viewId: 99)
+
+        XCTAssertEqual(component.submitCount, 0)
+    }
+
+    func test_updateViewHeight_withMultipleRegisteredComponents_shouldNotifyOnlyMatchingComponent() {
+        let manager = CardComponentManager()
+        let firstComponent = makeSpyCardComponent(viewId: 1)
+        let secondComponent = makeSpyCardComponent(viewId: 2)
+        manager.register(baseComponent: firstComponent)
+        manager.register(baseComponent: secondComponent)
+
+        manager.updateViewHeight(viewId: 1)
+
+        XCTAssertEqual(firstComponent.heightNotificationCount, 1)
+        XCTAssertEqual(secondComponent.heightNotificationCount, 0)
+    }
+
+    func test_unregister_withRegisteredComponent_shouldStopRoutingSubmitToComponent() {
+        let manager = CardComponentManager()
+        let firstComponent = makeSpyCardComponent(viewId: 1)
+        let secondComponent = makeSpyCardComponent(viewId: 2)
+        manager.register(baseComponent: firstComponent)
+        manager.register(baseComponent: secondComponent)
+
+        manager.unregister(viewId: 1)
+        manager.submitComponent(viewId: 1)
+        manager.submitComponent(viewId: 2)
+
+        XCTAssertEqual(firstComponent.submitCount, 0)
+        XCTAssertEqual(secondComponent.submitCount, 1)
+        XCTAssertTrue(manager.currentBaseComponent === secondComponent)
+    }
+
+    func test_unregister_withCurrentComponent_shouldClearCurrentBaseComponent() {
+        let manager = CardComponentManager()
+        let component = makeSpyCardComponent(viewId: 3)
+        manager.register(baseComponent: component)
+
+        manager.unregister(viewId: 3)
+
+        XCTAssertNil(manager.currentBaseComponent)
+    }
+
+    func test_onDispose_withTwoRegisteredComponents_shouldDisposeOnlyCurrentComponent() {
+        let manager = CardComponentManager()
+        let firstComponent = makeSpyCardComponent(viewId: 1)
+        let secondComponent = makeSpyCardComponent(viewId: 2)
+        manager.register(baseComponent: firstComponent)
+        manager.register(baseComponent: secondComponent)
+
+        manager.onDispose()
+
+        XCTAssertEqual(secondComponent.disposeCount, 1)
+        XCTAssertEqual(firstComponent.disposeCount, 0)
+        XCTAssertNil(manager.currentBaseComponent)
+    }
+
+    func test_onDispose_withTwoRegisteredComponents_shouldKeepSubmitRoutingForOtherComponent() {
+        let manager = CardComponentManager()
+        let firstComponent = makeSpyCardComponent(viewId: 1)
+        let secondComponent = makeSpyCardComponent(viewId: 2)
+        manager.register(baseComponent: firstComponent)
+        manager.register(baseComponent: secondComponent)
+
+        manager.onDispose()
+        manager.submitComponent(viewId: 1)
+        manager.submitComponent(viewId: 2)
+
+        XCTAssertEqual(firstComponent.submitCount, 1)
+        XCTAssertEqual(secondComponent.submitCount, 0)
+    }
+
+    func test_submitComponent_afterComponentDeallocated_shouldBeNoOp() {
+        let manager = CardComponentManager()
+        let releasedComponent = registerTransientComponent(in: manager, viewId: 1)
+        let currentComponent = makeSpyCardComponent(viewId: 2)
+        manager.register(baseComponent: currentComponent)
+        XCTAssertNil(releasedComponent.component)
+
+        manager.submitComponent(viewId: 1)
+
+        XCTAssertEqual(currentComponent.submitCount, 0)
+        XCTAssertTrue(manager.currentBaseComponent === currentComponent)
+    }
+
+    func test_updateViewHeight_afterComponentDeallocated_shouldBeNoOp() {
+        let manager = CardComponentManager()
+        let releasedComponent = registerTransientComponent(in: manager, viewId: 1)
+        let currentComponent = makeSpyCardComponent(viewId: 2)
+        manager.register(baseComponent: currentComponent)
+        XCTAssertNil(releasedComponent.component)
+
+        manager.updateViewHeight(viewId: 1)
+
+        XCTAssertEqual(currentComponent.heightNotificationCount, 0)
+    }
+
+    /// Registers a component that is only retained by the manager's weak registry, then returns a weak handle to it.
+    private func registerTransientComponent(in manager: CardComponentManager, viewId: Int64) -> WeakSpyCardComponent {
+        let component = makeSpyCardComponent(viewId: viewId)
+        manager.register(baseComponent: component)
+        return WeakSpyCardComponent(component: component)
+    }
+
+    func test_componentPlatformApi_submitComponent_withRegisteredCardComponent_shouldRouteToComponent() {
+        let api = makeComponentPlatformApi()
+        let component = makeSpyCardComponent(viewId: 7)
+        api.register(cardBaseComponent: component)
+
+        api.submitComponent(viewId: 7)
+
+        XCTAssertEqual(component.submitCount, 1)
+    }
+
+    func test_componentPlatformApi_submitComponent_afterCardComponentDisposed_shouldNotSubmit() {
+        let api = makeComponentPlatformApi()
+        let component = makeSpyCardComponent(viewId: 7)
+        api.register(cardBaseComponent: component)
+
+        api.onDispose(componentId: CardComponentManager.Constants.cardAdvancedComponentId)
+        api.submitComponent(viewId: 7)
+
+        XCTAssertEqual(component.disposeCount, 1)
+        XCTAssertEqual(component.submitCount, 0)
+    }
+
+    // MARK: - Submit Button Hidden Layout
+
+    func test_componentWrapperLayout_withSmallFrameAndSubmitButtonHidden_shouldNotCompressCardView() throws {
+        let sut = makeRecordingBaseCardComponent(messenger: ComponentCommunicationRecordingMessenger(), showSubmitButton: false)
+        try showCardComponent(of: sut)
+        sut.componentWrapperView.frame = CGRect(x: 0, y: 0, width: 390, height: 100)
+
+        sut.componentWrapperView.layoutIfNeeded()
+
+        let scrollView = try XCTUnwrap(sut.componentWrapperView.arrangedSubviews.first as? UIScrollView)
+        let cardView = try XCTUnwrap(scrollView.subviews.first)
+        XCTAssertGreaterThan(cardView.frame.height, 100)
+        let preferredHeight = try XCTUnwrap(sut.componentViewPreferredContentHeight())
+        XCTAssertGreaterThan(preferredHeight, 100)
+    }
+
+    func test_notifyHeightChanged_withUnchangedHeight_shouldSendResizeOnlyOnce() throws {
+        let messenger = ComponentCommunicationRecordingMessenger()
+        let sut = makeRecordingBaseCardComponent(messenger: messenger, showSubmitButton: false)
+        try showCardComponent(of: sut)
+        XCTAssertEqual(messenger.componentCommunicationCount, 1)
+
+        sut.notifyHeightChanged()
+        sut.notifyHeightChanged()
+        XCTAssertEqual(messenger.componentCommunicationCount, 1)
+
+        sut.notifyHeightChanged(force: true)
+        XCTAssertEqual(messenger.componentCommunicationCount, 2)
+    }
+
+    func test_contentSizeObservation_withValidationErrorsAfterSubmit_shouldSendResizeWithoutExplicitNotify() throws {
+        let messenger = ComponentCommunicationRecordingMessenger()
+        let sut = makeRecordingBaseCardComponent(messenger: messenger, showSubmitButton: false)
+        try showCardComponent(of: sut)
+        sut.componentWrapperView.frame = CGRect(x: 0, y: 0, width: 390, height: 100)
+        let window = hostInWindow(sut.componentWrapperView)
+        window.layoutIfNeeded()
+        let countBeforeSubmit = messenger.componentCommunicationCount
+
+        // Calls the card component directly so no explicit height notification is involved.
+        sut.cardComponent?.submit()
+
+        let didSendResize = spinMainRunLoop(timeout: 2.0) {
+            window.layoutIfNeeded()
+            return messenger.componentCommunicationCount > countBeforeSubmit
+        }
+        XCTAssertTrue(didSendResize)
+    }
+
+    // MARK: - Submit Guard
+
+    func test_submit_withEmptyCardInput_shouldLeaveSubmittingStateUnlocked() throws {
+        let sut = makeBaseCardComponent()
+        try showCardComponent(of: sut)
+
+        sut.submit()
+
+        XCTAssertFalse(sut.isSubmitting)
+    }
+
+    func test_submit_withEmptyCardInputRepeated_shouldKeepSubmittingStateUnlocked() throws {
+        let sut = makeBaseCardComponent()
+        try showCardComponent(of: sut)
+
+        sut.submit()
+        sut.submit()
+
+        XCTAssertFalse(sut.isSubmitting)
+    }
+
+    func test_resetSubmittingState_withIdleComponent_shouldKeepSubmittingStateUnlocked() throws {
+        let sut = makeBaseCardComponent()
+        try showCardComponent(of: sut)
+
+        sut.resetSubmittingState()
+
+        XCTAssertFalse(sut.isSubmitting)
+    }
+
+    func test_advancedFlowDelegate_didFail_shouldInvokeOnError() throws {
+        let sut = makeBaseCardComponent()
+        try showCardComponent(of: sut)
+        let paymentComponent = try XCTUnwrap(sut.cardComponent)
+        var errorCallbackCount = 0
+        let delegate = AdvancedFlowDelegate(
+            componentFlutterApi: makeComponentFlutterInterface(),
+            componentId: "CARD_ADVANCED_COMPONENT",
+            onError: { errorCallbackCount += 1 }
+        )
+
+        delegate.didFail(with: PlatformError(errorDescription: "Network failure"), from: paymentComponent)
+
+        XCTAssertEqual(errorCallbackCount, 1)
+    }
+
+    func test_advancedFlowDelegate_didFailWithoutOnError_shouldNotCrash() throws {
+        let sut = makeBaseCardComponent()
+        try showCardComponent(of: sut)
+        let paymentComponent = try XCTUnwrap(sut.cardComponent)
+        let delegate = AdvancedFlowDelegate(
+            componentFlutterApi: makeComponentFlutterInterface(),
+            componentId: "CARD_ADVANCED_COMPONENT"
+        )
+
+        delegate.didFail(with: PlatformError(errorDescription: "Network failure"), from: paymentComponent)
+
+        XCTAssertNotNil(sut.cardComponent)
+    }
+
+    func test_finalizeAndDismiss_withFailure_shouldResetSubmittingStateAndKeepCardComponent() throws {
+        let sut = makeBaseCardComponent()
+        try showCardComponent(of: sut)
+        let completed = expectation(description: "finalizeAndDismiss completes")
+
+        sut.finalizeAndDismiss(success: false) {
+            completed.fulfill()
+        }
+
+        wait(for: [completed], timeout: 2.0)
+        XCTAssertFalse(sut.isSubmitting)
+        XCTAssertNotNil(sut.cardComponent)
+    }
+
+    func test_cardAdvancedComponent_stopLoadingOnError_shouldKeepSubmittingStateUnlocked() {
+        let sut = CardAdvancedComponent(
+            frame: .zero,
+            viewIdentifier: 1,
+            arguments: makeBaseCardComponentArguments(showSubmitButton: false),
+            binaryMessenger: FlutterBinaryMessengerStub(),
+            componentFlutterApi: makeComponentFlutterInterface(),
+            componentPlatformApi: makeComponentPlatformApi()
+        )
+
+        sut.stopLoadingOnError()
+
+        XCTAssertFalse(sut.isSubmitting)
+    }
+
+    private func makeRecordingBaseCardComponent(
+        messenger: ComponentCommunicationRecordingMessenger,
+        showSubmitButton: Bool
+    ) -> BaseCardComponent {
+        BaseCardComponent(
+            frame: .zero,
+            viewIdentifier: 1,
+            arguments: makeBaseCardComponentArguments(showSubmitButton: showSubmitButton),
+            binaryMessenger: messenger,
+            componentFlutterApi: ComponentFlutterInterface(binaryMessenger: messenger),
+            componentPlatformApi: makeComponentPlatformApi()
+        )
+    }
+
+    private func makeSpyCardComponent(viewId: Int64) -> SpyCardComponent {
+        SpyCardComponent(
+            frame: .zero,
+            viewIdentifier: viewId,
+            arguments: makeBaseCardComponentArguments(),
+            binaryMessenger: FlutterBinaryMessengerStub(),
+            componentFlutterApi: makeComponentFlutterInterface(),
+            componentPlatformApi: makeComponentPlatformApi()
+        )
+    }
+}
+
+/// Binary messenger that counts `onComponentCommunication` messages, used to assert resize event delivery.
+private final class ComponentCommunicationRecordingMessenger: NSObject, FlutterBinaryMessenger {
+    private(set) var componentCommunicationCount = 0
+
+    func send(onChannel _: String, message _: Data?) {}
+
+    func send(onChannel channel: String, message _: Data?, binaryReply _: FlutterBinaryReply?) {
+        if channel.contains("ComponentFlutterInterface.onComponentCommunication") {
+            componentCommunicationCount += 1
+        }
+    }
+
+    func setMessageHandlerOnChannel(
+        _ _: String,
+        binaryMessageHandler _: FlutterBinaryMessageHandler?
+    ) -> FlutterBinaryMessengerConnection {
+        0
+    }
+
+    func cleanUpConnection(_ connection: FlutterBinaryMessengerConnection) {}
+}
+
+private struct WeakSpyCardComponent {
+    weak var component: SpyCardComponent?
+}
+
+private final class SpyCardComponent: BaseCardComponent {
+    private(set) var submitCount = 0
+    private(set) var heightNotificationCount = 0
+    private(set) var disposeCount = 0
+
+    override func submit() {
+        submitCount += 1
+    }
+
+    override func notifyHeightChanged(force _: Bool = false) {
+        heightNotificationCount += 1
+    }
+
+    override func onDispose() {
+        disposeCount += 1
+    }
+}

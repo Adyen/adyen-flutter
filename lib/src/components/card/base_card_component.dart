@@ -20,6 +20,7 @@ abstract class BaseCardComponent extends BasePlatformViewComponent {
     required super.onPaymentResult,
     required super.initialViewHeight,
     required this.isStoredPaymentMethod,
+    super.controller,
     this.gestureRecognizers,
     this.onBinLookup,
     this.onBinValue,

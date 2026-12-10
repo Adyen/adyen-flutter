@@ -1,6 +1,7 @@
 package com.adyen.checkout.flutter.components
 
 import android.content.Intent
+import android.util.Log
 import androidx.core.util.Consumer
 import androidx.fragment.app.FragmentActivity
 import com.adyen.checkout.action.core.internal.ActionHandlingComponent
@@ -27,17 +28,32 @@ import com.adyen.checkout.flutter.generated.PaymentResultDTO
 import com.adyen.checkout.flutter.generated.PaymentResultEnum
 import com.adyen.checkout.flutter.generated.PaymentResultModelDTO
 import com.adyen.checkout.flutter.session.SessionHolder
+import com.adyen.checkout.flutter.utils.Constants
 import com.adyen.checkout.googlepay.GooglePayComponent
 import com.adyen.checkout.redirect.RedirectComponent
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import org.json.JSONObject
 
-class ComponentPlatformApi(
+class ComponentPlatformApi internal constructor(
     private val activity: FragmentActivity,
     private val sessionHolder: SessionHolder,
     private val componentFlutterInterface: ComponentFlutterInterface,
     private val flutterPluginBinding: FlutterPlugin.FlutterPluginBinding?,
+    private val componentSubmitRegistry: ComponentSubmitRegistry,
 ) : ComponentPlatformInterface {
+    constructor(
+        activity: FragmentActivity,
+        sessionHolder: SessionHolder,
+        componentFlutterInterface: ComponentFlutterInterface,
+        flutterPluginBinding: FlutterPlugin.FlutterPluginBinding?,
+    ) : this(
+        activity,
+        sessionHolder,
+        componentFlutterInterface,
+        flutterPluginBinding,
+        ComponentSubmitRegistry(),
+    )
+
     private val cardComponentManager: CardComponentManager =
         CardComponentManager(
             activity,
@@ -45,7 +61,8 @@ class ComponentPlatformApi(
             flutterPluginBinding,
             sessionHolder,
             ::onDispose,
-            ::assignCurrentComponent
+            ::assignCurrentComponent,
+            componentSubmitRegistry,
         )
     private val blikComponentManager: BlikComponentManager =
         BlikComponentManager(
@@ -79,6 +96,12 @@ class ComponentPlatformApi(
     // Update view height from Flutter when required.
     // The initial viewport height is being calculated by the OnGlobalLayoutListener from the component view. Therefore the method body is empty.
     override fun updateViewHeight(viewId: Long) = Unit
+
+    override fun submitComponent(viewId: Long) {
+        if (!componentSubmitRegistry.submit(viewId)) {
+            Log.w(Constants.ADYEN_LOG_TAG, "submitComponent: no component registered for viewId $viewId")
+        }
+    }
 
     override fun onPaymentsResult(
         componentId: String,
@@ -157,6 +180,7 @@ class ComponentPlatformApi(
         resultCode: String?,
         componentId: String
     ) {
+        cardComponentManager.resetSubmittingState(componentId)
         val model =
             ComponentCommunicationModel(
                 ComponentCommunicationType.RESULT,
@@ -187,6 +211,7 @@ class ComponentPlatformApi(
         error: ErrorDTO?,
         componentId: String
     ) {
+        cardComponentManager.resetSubmittingState(componentId)
         val model =
             ComponentCommunicationModel(
                 ComponentCommunicationType.RESULT,

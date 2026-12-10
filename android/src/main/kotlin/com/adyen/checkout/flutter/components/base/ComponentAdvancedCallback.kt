@@ -16,9 +16,12 @@ open class ComponentAdvancedCallback<T : PaymentComponentState<*>>(
     private val componentFlutterApi: ComponentFlutterInterface,
     private val componentId: String,
     private val assignCurrentComponent: () -> Unit = {},
+    private val onSubmissionStarted: () -> Unit = {},
+    private val onSubmissionFinished: () -> Unit = {},
 ) : ComponentCallback<T> {
     override fun onSubmit(state: T) {
         assignCurrentComponent.invoke()
+        onSubmissionStarted()
         val model =
             ComponentCommunicationModel(
                 ComponentCommunicationType.ON_SUBMIT,
@@ -39,6 +42,7 @@ open class ComponentAdvancedCallback<T : PaymentComponentState<*>>(
     }
 
     override fun onError(componentError: ComponentError) {
+        onSubmissionFinished()
         val type: PaymentResultEnum =
             if (componentError.errorMessage.contains(Constants.SDK_PAYMENT_CANCELED_IDENTIFIER) ||
                 (componentError.exception is com.adyen.checkout.core.exception.CancellationException) ||

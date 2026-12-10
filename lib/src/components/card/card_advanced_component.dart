@@ -25,6 +25,7 @@ class CardAdvancedComponent extends BaseCardComponent
     required this.advancedCheckout,
     required super.initialViewHeight,
     required super.isStoredPaymentMethod,
+    super.controller,
     super.gestureRecognizers,
     super.adyenLogger,
     super.onBinLookup,

@@ -9,18 +9,34 @@ class SdkVersionNumberProvider {
   static SdkVersionNumberProvider get instance =>
       _instance ??= SdkVersionNumberProvider._init();
 
-  Future<String> getSdkVersionNumber() async {
+  Future<String>? _inFlightFuture;
+  String? _cachedSdkVersion;
+
+  String? get cachedSdkVersion => _cachedSdkVersion;
+
+  Future<String> getSdkVersionNumber() {
+    final cached = _cachedSdkVersion;
+    if (cached != null) {
+      return Future<String>.value(cached);
+    }
+    return _inFlightFuture ??= _loadSdkVersionNumber();
+  }
+
+  Future<String> _loadSdkVersionNumber() async {
     try {
       final pubspecContent =
           await rootBundle.loadString("packages/adyen_checkout/pubspec.yaml");
       final RegExp regex = RegExp('version:s*(.*?)s*\\n');
       final match = regex.firstMatch(pubspecContent);
-      final versionNumber = match?.group(1) ?? "";
-      return versionNumber.trim();
+      final versionNumber = (match?.group(1) ?? "").trim();
+      _cachedSdkVersion = versionNumber;
+      return versionNumber;
     } catch (exception) {
       AdyenLogger.instance.print(
           "Could not find adyen checkout pubspec file for reading the SDK version number");
       return "";
+    } finally {
+      _inFlightFuture = null;
     }
   }
 }

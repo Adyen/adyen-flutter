@@ -63,7 +63,9 @@ private func isNullish(_ value: Any?) -> Bool {
 }
 
 private func nilOrValue<T>(_ value: Any?) -> T? {
-    if value is NSNull { return nil }
+    if value is NSNull {
+        return nil
+    }
     return value as! T?
 }
 
@@ -1598,6 +1600,7 @@ struct CardComponentConfigurationDTO {
     var cardConfiguration: CardConfigurationDTO
     var threeDS2ConfigurationDTO: ThreeDS2ConfigurationDTO?
     var analyticsOptionsDTO: AnalyticsOptionsDTO
+    var showSubmitButton: Bool
 
     // swift-format-ignore: AlwaysUseLowerCamelCase
     static func fromList(_ __pigeon_list: [Any?]) -> CardComponentConfigurationDTO? {
@@ -1609,6 +1612,7 @@ struct CardComponentConfigurationDTO {
         let cardConfiguration = __pigeon_list[5] as! CardConfigurationDTO
         let threeDS2ConfigurationDTO: ThreeDS2ConfigurationDTO? = nilOrValue(__pigeon_list[6])
         let analyticsOptionsDTO = __pigeon_list[7] as! AnalyticsOptionsDTO
+        let showSubmitButton = __pigeon_list[8] as! Bool
 
         return CardComponentConfigurationDTO(
             environment: environment,
@@ -1618,7 +1622,8 @@ struct CardComponentConfigurationDTO {
             shopperLocale: shopperLocale,
             cardConfiguration: cardConfiguration,
             threeDS2ConfigurationDTO: threeDS2ConfigurationDTO,
-            analyticsOptionsDTO: analyticsOptionsDTO
+            analyticsOptionsDTO: analyticsOptionsDTO,
+            showSubmitButton: showSubmitButton
         )
     }
 
@@ -1631,7 +1636,8 @@ struct CardComponentConfigurationDTO {
             shopperLocale,
             cardConfiguration,
             threeDS2ConfigurationDTO,
-            analyticsOptionsDTO
+            analyticsOptionsDTO,
+            showSubmitButton
         ]
     }
 }
@@ -2768,6 +2774,7 @@ class CheckoutFlutterInterface: CheckoutFlutterInterfaceProtocol {
 /// Generated protocol from Pigeon that represents a handler of messages from Flutter.
 protocol ComponentPlatformInterface {
     func updateViewHeight(viewId: Int64) throws
+    func submitComponent(viewId: Int64) throws
     func onPaymentsResult(componentId: String, paymentsResult: PaymentEventDTO) throws
     func onPaymentsDetailsResult(componentId: String, paymentsDetailsResult: PaymentEventDTO) throws
     func isInstantPaymentSupportedByPlatform(instantPaymentConfigurationDTO: InstantPaymentConfigurationDTO, paymentMethodResponse: String, componentId: String, completion: @escaping (Result<InstantPaymentSetupResultDTO, Error>) -> Void)
@@ -2799,6 +2806,21 @@ class ComponentPlatformInterfaceSetup {
             }
         } else {
             updateViewHeightChannel.setMessageHandler(nil)
+        }
+        let submitComponentChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.adyen_checkout.ComponentPlatformInterface.submitComponent\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+        if let api {
+            submitComponentChannel.setMessageHandler { message, reply in
+                let args = message as! [Any?]
+                let viewIdArg = args[0] is Int64 ? args[0] as! Int64 : Int64(args[0] as! Int32)
+                do {
+                    try api.submitComponent(viewId: viewIdArg)
+                    reply(wrapResult(nil))
+                } catch {
+                    reply(wrapError(error))
+                }
+            }
+        } else {
+            submitComponentChannel.setMessageHandler(nil)
         }
         let onPaymentsResultChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.adyen_checkout.ComponentPlatformInterface.onPaymentsResult\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
         if let api {

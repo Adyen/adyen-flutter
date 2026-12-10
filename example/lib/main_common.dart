@@ -19,6 +19,7 @@ import 'package:adyen_checkout_example/screens/component/blik/blik_navigation_sc
 import 'package:adyen_checkout_example/screens/component/blik/blik_session_component_screen.dart';
 import 'package:adyen_checkout_example/screens/component/card/card_advanced_component_screen.dart';
 import 'package:adyen_checkout_example/screens/component/card/card_bottom_sheet_screen.dart';
+import 'package:adyen_checkout_example/screens/component/card/card_custom_pay_button_screen.dart';
 import 'package:adyen_checkout_example/screens/component/card/card_navigation_screen.dart';
 import 'package:adyen_checkout_example/screens/component/card/card_session_component_screen.dart';
 import 'package:adyen_checkout_example/screens/component/google_pay/google_pay_advanced_component_screen.dart';
@@ -110,6 +111,9 @@ void mainCommon(Service service) {
                 repository: adyenCardComponentRepository,
               ),
           '/cardBottomSheetScreen': (context) => CardBottomSheetScreen(
+                repository: adyenCardComponentRepository,
+              ),
+          '/cardCustomPayButtonScreen': (context) => CardCustomPayButtonScreen(
                 repository: adyenCardComponentRepository,
               ),
           '/blikComponentNavigation': (context) => const BlikNavigationScreen(),

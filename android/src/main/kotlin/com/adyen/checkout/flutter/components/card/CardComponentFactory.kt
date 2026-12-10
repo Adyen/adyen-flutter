@@ -2,6 +2,7 @@ package com.adyen.checkout.flutter.components.card
 
 import android.content.Context
 import androidx.fragment.app.FragmentActivity
+import com.adyen.checkout.flutter.components.ComponentSubmitRegistry
 import com.adyen.checkout.flutter.generated.ComponentFlutterInterface
 import com.adyen.checkout.flutter.session.SessionHolder
 import io.flutter.plugin.platform.PlatformView
@@ -13,6 +14,8 @@ internal class CardComponentFactory(
     private val viewTypeId: String,
     private val onDispose: (String) -> Unit,
     private val setCurrentCardComponent: (BaseCardComponent) -> Unit,
+    private val componentSubmitRegistry: ComponentSubmitRegistry,
+    private val onUnregisterView: (Long) -> Unit,
     private val sessionHolder: SessionHolder? = null,
 ) : PlatformViewFactory(ComponentFlutterInterface.codec) {
     companion object {
@@ -32,6 +35,8 @@ internal class CardComponentFactory(
                     creationParams,
                     activity,
                     componentFlutterApi,
+                    viewId,
+                    onUnregisterView,
                     onDispose,
                     setCurrentCardComponent,
                     sessionHolder
@@ -41,10 +46,13 @@ internal class CardComponentFactory(
                     creationParams,
                     activity,
                     componentFlutterApi,
+                    viewId,
+                    onUnregisterView,
                     onDispose,
                     setCurrentCardComponent
                 )
             }
+        componentSubmitRegistry.register(viewId.toLong()) { cardComponent.submit() }
         setCurrentCardComponent(cardComponent)
         return cardComponent
     }

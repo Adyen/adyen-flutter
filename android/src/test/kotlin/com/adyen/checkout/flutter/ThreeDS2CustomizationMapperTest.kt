@@ -48,6 +48,7 @@ class ThreeDS2CustomizationMapperTest {
                 supportedCardTypes = emptyList()
             ),
             threeDS2ConfigurationDTO = threeDS2ConfigurationDTO,
+            showSubmitButton = true,
         )
     }
 

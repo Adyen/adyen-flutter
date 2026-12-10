@@ -9,7 +9,6 @@ import androidx.activity.ComponentActivity
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
-import androidx.core.view.postDelayed
 import com.adyen.checkout.components.core.internal.ButtonComponent
 import com.adyen.checkout.components.core.internal.Component
 import com.adyen.checkout.flutter.generated.ComponentCommunicationModel
@@ -19,6 +18,7 @@ import com.adyen.checkout.ui.core.AdyenComponentView
 import com.adyen.checkout.ui.core.internal.ui.ViewableComponent
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputLayout
+import kotlin.math.ceil
 
 class DynamicComponentView
     @JvmOverloads
@@ -31,8 +31,13 @@ class DynamicComponentView
         private var activity: ComponentActivity? = null
         private var componentFlutterApi: ComponentFlutterInterface? = null
         private var componentId: String = ""
-        private var ignoreLayoutChanges = false
         private var interactionBlocked = false
+        private var isSubmitting = false
+        private var buttonComponent: ButtonComponent? = null
+        private var lastReportedViewportHeight: Int? = null
+        private var pendingResizeRunnable: Runnable? = null
+        private var pendingHintAnimationRunnable: Runnable? = null
+        private var pendingInteractionResetRunnable: Runnable? = null
 
         constructor(
             componentActivity: ComponentActivity,
@@ -49,21 +54,18 @@ class DynamicComponentView
             widthMeasureSpec: Int,
             heightMeasureSpec: Int
         ) {
-            val heightSize = MeasureSpec.getSize(heightMeasureSpec)
-            super.onMeasure(widthMeasureSpec, heightSize)
-        }
+            super.onMeasure(
+                widthMeasureSpec,
+                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+            )
 
-        override fun onLayout(
-            changed: Boolean,
-            l: Int,
-            t: Int,
-            r: Int,
-            b: Int
-        ) {
-            super.onLayout(changed, l, t, r, b)
-
-            if (changed && !ignoreLayoutChanges) {
-                resizeFlutterViewport(calculateFlutterViewportHeight())
+            val viewportHeight = calculateFlutterViewportHeight()
+            if (viewportHeight > 0 && viewportHeight != lastReportedViewportHeight) {
+                lastReportedViewportHeight = viewportHeight
+                pendingResizeRunnable?.let { removeCallbacks(it) }
+                val runnable = Runnable { resizeFlutterViewport(viewportHeight) }
+                pendingResizeRunnable = runnable
+                post(runnable)
             }
         }
 
@@ -71,20 +73,58 @@ class DynamicComponentView
             component: T,
             activity: ComponentActivity,
         ) where T : Component, T : ViewableComponent {
+            if (component is ButtonComponent) {
+                buttonComponent = component
+            }
+
             val adyenComponentView =
                 AdyenComponentView(context).apply {
                     onComponentViewGlobalLayout(this, component)
                     attach(component, activity)
                 }
 
-            addView(adyenComponentView)
+            addView(
+                adyenComponentView,
+                LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
+            )
+        }
+
+        // Submits the component programmatically (e.g. from a Flutter-side pay button).
+        // Shares the same logic as the native pay button click.
+        fun submit() {
+            val component = buttonComponent ?: return
+            if (isSubmitting || interactionBlocked) {
+                return
+            }
+            isHintAnimationEnabledOnTextInputFields(this, false)
+            interactionBlocked = true
+            component.submit()
+            resetInteractionBlocked()
+            pendingHintAnimationRunnable?.let { removeCallbacks(it) }
+            val hintAnimationRunnable = Runnable { isHintAnimationEnabledOnTextInputFields(this, true) }
+            pendingHintAnimationRunnable = hintAnimationRunnable
+            postDelayed(hintAnimationRunnable, 500)
+        }
+
+        // Tracks an in-flight payment submission, so repeated submits (multi-tap, Flutter pay button) are ignored.
+        fun setSubmitting(submitting: Boolean) {
+            isSubmitting = submitting
         }
 
         fun onDispose() {
+            pendingResizeRunnable?.let { removeCallbacks(it) }
+            pendingResizeRunnable = null
+            pendingHintAnimationRunnable?.let { removeCallbacks(it) }
+            pendingHintAnimationRunnable = null
+            pendingInteractionResetRunnable?.let { removeCallbacks(it) }
+            pendingInteractionResetRunnable = null
+            removeAllViews()
             activity = null
             componentFlutterApi = null
-            ignoreLayoutChanges = false
+            buttonComponent = null
+            lastReportedViewportHeight = null
             interactionBlocked = false
+            isSubmitting = false
         }
 
         private fun <T> onComponentViewGlobalLayout(
@@ -95,7 +135,7 @@ class DynamicComponentView
                 object : ViewTreeObserver.OnGlobalLayoutListener {
                     override fun onGlobalLayout() {
                         if (component is ButtonComponent) {
-                            overrideSubmit(component)
+                            overrideSubmit()
                         }
 
                         adyenComponentView.getViewTreeObserver()?.removeOnGlobalLayoutListener(this)
@@ -104,29 +144,14 @@ class DynamicComponentView
             )
         }
 
-        private fun overrideSubmit(component: ButtonComponent) {
+        private fun overrideSubmit() {
             val payButton = findViewById<MaterialButton>(com.adyen.checkout.ui.core.R.id.payButton)
             if (android.os.Build.VERSION.SDK_INT <= android.os.Build.VERSION_CODES.O) {
                 disableRippleAnimationOnPayButton()
                 disableRippleAnimationOnStorePaymentMethodSwitch()
             }
 
-            payButton?.setOnClickListener {
-                isHintAnimationEnabledOnTextInputFields(this, false)
-                ignoreLayoutChanges = true
-                if (!interactionBlocked) {
-                    interactionBlocked = true
-                    component.submit()
-                }
-                resetInteractionBlocked()
-                postDelayed(100) {
-                    resizeFlutterViewport(calculateFlutterViewportHeight())
-                }
-                postDelayed(500) {
-                    ignoreLayoutChanges = false
-                    isHintAnimationEnabledOnTextInputFields(this, true)
-                }
-            }
+            payButton?.setOnClickListener { submit() }
         }
 
         // This is necessary because the RippleAnimation leads to an crash on older Android devices: https://github.com/Adyen/adyen-flutter/issues/335
@@ -161,10 +186,7 @@ class DynamicComponentView
             }
         }
 
-        private fun calculateFlutterViewportHeight(): Int {
-            val componentViewHeightScreenDensity = measuredHeight / screenDensity
-            return componentViewHeightScreenDensity.toInt()
-        }
+        private fun calculateFlutterViewportHeight(): Int = ceil(measuredHeight / screenDensity).toInt()
 
         private fun resizeFlutterViewport(viewportHeight: Int) {
             componentFlutterApi?.onComponentCommunication(
@@ -191,8 +213,9 @@ class DynamicComponentView
 
         // TODO - We can use cardComponent.setInteractionBlocked() when the fix for releasing the blocked interaction is available in then native SDK
         private fun resetInteractionBlocked() {
-            postDelayed(1000) {
-                interactionBlocked = false
-            }
+            pendingInteractionResetRunnable?.let { removeCallbacks(it) }
+            val interactionResetRunnable = Runnable { interactionBlocked = false }
+            pendingInteractionResetRunnable = interactionResetRunnable
+            postDelayed(interactionResetRunnable, 1000)
         }
     }

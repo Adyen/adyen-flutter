@@ -445,7 +445,10 @@ extension OrderResponseMapper on OrderResponseDTO {
 }
 
 extension CardComponentConfigurationMapper on CardComponentConfiguration {
-  CardComponentConfigurationDTO toDTO(String sdkVersionNumber) =>
+  CardComponentConfigurationDTO toDTO(
+    String sdkVersionNumber, {
+    bool? showSubmitButton,
+  }) =>
       CardComponentConfigurationDTO(
         environment: environment,
         clientKey: clientKey,
@@ -455,6 +458,7 @@ extension CardComponentConfigurationMapper on CardComponentConfiguration {
         cardConfiguration: cardConfiguration.toDTO(),
         threeDS2ConfigurationDTO: threeDS2Configuration?.toDTO(),
         analyticsOptionsDTO: analyticsOptions.toDTO(sdkVersionNumber),
+        showSubmitButton: showSubmitButton ?? this.showSubmitButton,
       );
 }
 

@@ -36,6 +36,11 @@ class _CardNavigationScreenState extends State<CardNavigationScreen> {
                     Navigator.pushNamed(context, "/cardBottomSheetScreen"),
                 child: const Text("Card component bottom sheet"),
               ),
+              TextButton(
+                onPressed: () =>
+                    Navigator.pushNamed(context, "/cardCustomPayButtonScreen"),
+                child: const Text("Card custom pay button (advanced)"),
+              ),
             ],
           ),
         ),

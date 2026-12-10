@@ -1,0 +1,162 @@
+import 'package:adyen_checkout/adyen_checkout.dart';
+import 'package:adyen_checkout_example/config.dart';
+import 'package:adyen_checkout_example/repositories/adyen_card_component_repository.dart';
+import 'package:adyen_checkout_example/settings/settings.dart';
+import 'package:adyen_checkout_example/settings/settings_notifier.dart';
+import 'package:adyen_checkout_example/utils/dialog_builder.dart';
+import 'package:adyen_checkout_example/utils/provider.dart';
+import 'package:collection/collection.dart';
+import 'package:flutter/material.dart';
+
+class CardCustomPayButtonScreen extends StatefulWidget {
+  const CardCustomPayButtonScreen({
+    required this.repository,
+    super.key,
+  });
+
+  final AdyenCardComponentRepository repository;
+
+  @override
+  State<CardCustomPayButtonScreen> createState() =>
+      _CardCustomPayButtonScreenState();
+}
+
+class _CardCustomPayButtonScreenState extends State<CardCustomPayButtonScreen> {
+  final CheckoutController _controller = CheckoutController();
+  Future<_CustomPayButtonCardData>? _cardDataFuture;
+  bool _isSubmitting = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_cardDataFuture == null) {
+      final settings = Provider.read<SettingsNotifier>(context).value;
+      _cardDataFuture = _loadCardData(settings);
+    }
+  }
+
+  Future<_CustomPayButtonCardData> _loadCardData(Settings settings) async {
+    final cardComponentConfiguration = CardComponentConfiguration(
+      environment: Config.environment,
+      clientKey: Config.clientKey,
+      countryCode: settings.countryCode,
+      shopperLocale: settings.sdkShopperLocale,
+      showSubmitButton: false,
+      cardConfiguration: const CardConfiguration(
+        holderNameRequired: true,
+      ),
+    );
+    final paymentMethods = await widget.repository.fetchPaymentMethods();
+    final paymentMethod = _extractPaymentMethod(paymentMethods);
+    final advancedCheckout = AdvancedCheckout(
+      onSubmit: (data, [extra]) async {
+        if (mounted) {
+          setState(() => _isSubmitting = true);
+        }
+        return widget.repository.onSubmit(data, extra);
+      },
+      onAdditionalDetails: widget.repository.onAdditionalDetails,
+    );
+    return _CustomPayButtonCardData(
+      configuration: cardComponentConfiguration,
+      checkout: advancedCheckout,
+      paymentMethod: paymentMethod,
+    );
+  }
+
+  Map<String, dynamic> _extractPaymentMethod(
+    Map<String, dynamic> paymentMethods,
+  ) {
+    if (paymentMethods.isEmpty) {
+      return <String, dynamic>{};
+    }
+    final paymentMethodList =
+        paymentMethods['paymentMethods'] as List<dynamic>? ?? <dynamic>[];
+    final paymentMethod = paymentMethodList.firstWhereOrNull(
+      (paymentMethod) =>
+          paymentMethod is Map<String, dynamic> &&
+          paymentMethod['type'] == 'scheme',
+    );
+    return paymentMethod as Map<String, dynamic>? ?? <String, dynamic>{};
+  }
+
+  Future<void> _onPayPressed() async {
+    if (_isSubmitting) {
+      return;
+    }
+    await _controller.submit();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Card custom pay button (advanced)')),
+      body: SafeArea(
+        child: FutureBuilder<_CustomPayButtonCardData>(
+          future: _cardDataFuture,
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final data = snapshot.data!;
+            return Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const ClampingScrollPhysics(),
+                    child: AdyenCardComponent(
+                      configuration: data.configuration,
+                      paymentMethod: data.paymentMethod,
+                      checkout: data.checkout,
+                      controller: _controller,
+                      onPaymentResult: (paymentResult) async {
+                        if (!context.mounted) {
+                          return;
+                        }
+                        setState(() => _isSubmitting = false);
+                        Navigator.pop(context);
+                        DialogBuilder.showPaymentResultDialog(
+                          paymentResult,
+                          context,
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      key: const ValueKey('custom_pay_button'),
+                      onPressed: _isSubmitting ? null : _onPayPressed,
+                      child: _isSubmitting
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Text('Pay'),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _CustomPayButtonCardData {
+  const _CustomPayButtonCardData({
+    required this.configuration,
+    required this.checkout,
+    required this.paymentMethod,
+  });
+
+  final CardComponentConfiguration configuration;
+  final AdvancedCheckout checkout;
+  final Map<String, dynamic> paymentMethod;
+}

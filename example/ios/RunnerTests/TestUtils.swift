@@ -1,6 +1,7 @@
 @_spi(AdyenInternal) import Adyen
 @testable import adyen_checkout
 @_spi(AdyenInternal) import AdyenNetworking
+import Flutter
 
 #if canImport(AdyenCard)
     import AdyenCard
@@ -130,4 +131,94 @@ func createActionComponentConfigurationDTO(
         analyticsOptionsDTO: analyticsOptionsDTO,
         threeDS2ConfigurationDTO: threeDS2ConfigurationDTO
     )
+}
+
+func createCardComponentConfigurationDTO(
+    environment: adyen_checkout.Environment = adyen_checkout.Environment.test,
+    clientKey: String = testClientKey,
+    countryCode: String = "NL",
+    amount: AmountDTO? = AmountDTO(currency: "EUR", value: 1000),
+    shopperLocale: String? = nil,
+    cardConfiguration: CardConfigurationDTO = createCardConfigurationDTO(),
+    analyticsOptionsDTO: AnalyticsOptionsDTO = AnalyticsOptionsDTO(enabled: true, version: "1.0.0"),
+    showSubmitButton: Bool = true
+) -> CardComponentConfigurationDTO {
+    CardComponentConfigurationDTO(
+        environment: environment,
+        clientKey: clientKey,
+        countryCode: countryCode,
+        amount: amount,
+        shopperLocale: shopperLocale,
+        cardConfiguration: cardConfiguration,
+        threeDS2ConfigurationDTO: nil,
+        analyticsOptionsDTO: analyticsOptionsDTO,
+        showSubmitButton: showSubmitButton
+    )
+}
+
+let testCardPaymentMethodJSON = #"{"type":"scheme","name":"Card","brands":["visa","mc"]}"#
+
+/// Binary messenger that never delivers messages, used to construct platform view components without a Flutter engine.
+final class FlutterBinaryMessengerStub: NSObject, FlutterBinaryMessenger {
+    func send(onChannel _: String, message _: Data?) {}
+
+    func send(onChannel _: String, message _: Data?, binaryReply _: FlutterBinaryReply?) {}
+
+    func setMessageHandlerOnChannel(
+        _ _: String,
+        binaryMessageHandler _: FlutterBinaryMessageHandler?
+    ) -> FlutterBinaryMessengerConnection {
+        0
+    }
+
+    func cleanUpConnection(_ connection: FlutterBinaryMessengerConnection) {}
+}
+
+func makeComponentFlutterInterface() -> ComponentFlutterInterface {
+    ComponentFlutterInterface(binaryMessenger: FlutterBinaryMessengerStub())
+}
+
+func makeComponentPlatformApi() -> ComponentPlatformApi {
+    ComponentPlatformApi(
+        componentFlutterApi: makeComponentFlutterInterface(),
+        sessionHolder: SessionHolder()
+    )
+}
+
+func makeBaseCardComponentArguments(
+    componentId: String = "CARD_ADVANCED_COMPONENT",
+    showSubmitButton: Bool = true
+) -> NSDictionary {
+    let configuration = createCardComponentConfigurationDTO(showSubmitButton: showSubmitButton)
+    return [
+        "cardComponentConfiguration": configuration,
+        "paymentMethod": testCardPaymentMethodJSON,
+        "componentId": componentId
+    ] as NSDictionary
+}
+
+func makeBaseCardComponent(
+    viewId: Int64 = 1,
+    showSubmitButton: Bool = true
+) -> BaseCardComponent {
+    BaseCardComponent(
+        frame: .zero,
+        viewIdentifier: viewId,
+        arguments: makeBaseCardComponentArguments(showSubmitButton: showSubmitButton),
+        binaryMessenger: FlutterBinaryMessengerStub(),
+        componentFlutterApi: makeComponentFlutterInterface(),
+        componentPlatformApi: makeComponentPlatformApi()
+    )
+}
+
+@MainActor
+func showCardComponent(of baseCardComponent: BaseCardComponent) throws {
+    let cardComponent = try baseCardComponent.buildCardComponent(
+        paymentMethodString: testCardPaymentMethodJSON,
+        isStoredPaymentMethod: false,
+        cardComponentConfiguration: baseCardComponent.cardComponentConfiguration,
+        componentDelegate: nil,
+        cardDelegate: nil
+    )
+    baseCardComponent.showCardComponent(cardComponent: cardComponent)
 }

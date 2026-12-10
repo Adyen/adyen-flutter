@@ -14,9 +14,19 @@ internal class CardAdvancedComponent(
     private val creationParams: Map<*, *>,
     private val activity: FragmentActivity,
     private val componentFlutterApi: ComponentFlutterInterface,
+    viewId: Int,
+    private val onUnregisterView: (Long) -> Unit,
     private val onDispose: (String) -> Unit,
     private val setCurrentCardComponent: (BaseCardComponent) -> Unit
-) : BaseCardComponent(creationParams, activity, componentFlutterApi, onDispose, setCurrentCardComponent) {
+) : BaseCardComponent(
+        creationParams,
+        activity,
+        componentFlutterApi,
+        viewId,
+        onUnregisterView,
+        onDispose,
+        setCurrentCardComponent,
+    ) {
     init {
         cardComponent =
             createCardComponent().apply {
@@ -38,6 +48,8 @@ internal class CardAdvancedComponent(
                             componentFlutterApi,
                             componentId,
                             ::setCurrentCardComponent,
+                            onSubmissionStarted = { setSubmitting(true) },
+                            onSubmissionFinished = { setSubmitting(false) },
                         ),
                     key = UUID.randomUUID().toString()
                 )
@@ -54,6 +66,8 @@ internal class CardAdvancedComponent(
                             componentFlutterApi,
                             componentId,
                             ::setCurrentCardComponent,
+                            onSubmissionStarted = { setSubmitting(true) },
+                            onSubmissionFinished = { setSubmitting(false) },
                         ),
                     key = UUID.randomUUID().toString()
                 )

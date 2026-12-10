@@ -19,10 +19,20 @@ internal class CardSessionComponent(
     private val creationParams: Map<*, *>,
     private val activity: FragmentActivity,
     private val componentFlutterApi: ComponentFlutterInterface,
+    viewId: Int,
+    private val onUnregisterView: (Long) -> Unit,
     private val onDispose: (String) -> Unit,
     private val setCurrentCardComponent: (BaseCardComponent) -> Unit,
     private val sessionHolder: SessionHolder
-) : BaseCardComponent(creationParams, activity, componentFlutterApi, onDispose, setCurrentCardComponent) {
+) : BaseCardComponent(
+        creationParams,
+        activity,
+        componentFlutterApi,
+        viewId,
+        onUnregisterView,
+        onDispose,
+        setCurrentCardComponent,
+    ) {
     init {
         val checkoutSession =
             sessionHolder.toCheckoutSession(

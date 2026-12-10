@@ -141,6 +141,7 @@ You can customize the styling of the user interface and change the wording if re
 guides for each platform:
 
 * [UI customization](/doc/CUSTOMIZATION.md)
+* [Custom pay button](/doc/CUSTOM_PAY_BUTTON.md)
 * [Localization](/doc/LOCALIZATION.md)
 
 ## Support
