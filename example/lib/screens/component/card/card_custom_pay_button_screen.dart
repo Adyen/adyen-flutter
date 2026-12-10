@@ -61,7 +61,16 @@ class _CardCustomPayButtonScreenState extends State<CardCustomPayButtonScreen> {
       configuration: cardComponentConfiguration,
       checkout: advancedCheckout,
       paymentMethod: paymentMethod,
+      amount: settings.amount,
     );
+  }
+
+  String _formatAmount(Amount amount) {
+    const zeroDecimalCurrencies = {'JPY', 'KRW', 'VND'};
+    final formattedValue = zeroDecimalCurrencies.contains(amount.currency)
+        ? amount.value.toString()
+        : (amount.value / 100).toStringAsFixed(2);
+    return '${amount.currency} $formattedValue';
   }
 
   Map<String, dynamic> _extractPaymentMethod(
@@ -123,39 +132,79 @@ class _CardCustomPayButtonScreenState extends State<CardCustomPayButtonScreen> {
                     ),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: FilledButton.icon(
-                      key: const ValueKey('custom_pay_button'),
-                      onPressed: _isSubmitting ? null : _onPayPressed,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: Colors.black,
-                        foregroundColor: Colors.white,
-                        disabledBackgroundColor: Colors.black87,
-                        disabledForegroundColor: Colors.white70,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        textStyle: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.3,
-                        ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surface,
+                    border: Border(
+                      top: BorderSide(
+                        color: Theme.of(context).colorScheme.outlineVariant,
                       ),
-                      icon: _isSubmitting
-                          ? const SizedBox(
-                              height: 18,
-                              width: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Total',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
+                                  ),
+                            ),
+                            Text(
+                              _formatAmount(data.amount),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 52,
+                          child: FilledButton.icon(
+                            key: const ValueKey('custom_pay_button'),
+                            onPressed: _isSubmitting ? null : _onPayPressed,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: Colors.black,
+                              foregroundColor: Colors.white,
+                              disabledBackgroundColor: Colors.black87,
+                              disabledForegroundColor: Colors.white70,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
                               ),
-                            )
-                          : const Icon(Icons.lock_outline, size: 18),
-                      label: Text(_isSubmitting ? 'Processing...' : 'Pay'),
+                              textStyle: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.3,
+                              ),
+                            ),
+                            icon: _isSubmitting
+                                ? const SizedBox(
+                                    height: 18,
+                                    width: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : const Icon(Icons.lock_outline, size: 18),
+                            label:
+                                Text(_isSubmitting ? 'Processing...' : 'Pay'),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -173,9 +222,11 @@ class _CustomPayButtonCardData {
     required this.configuration,
     required this.checkout,
     required this.paymentMethod,
+    required this.amount,
   });
 
   final CardComponentConfiguration configuration;
   final AdvancedCheckout checkout;
   final Map<String, dynamic> paymentMethod;
+  final Amount amount;
 }
