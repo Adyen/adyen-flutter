@@ -86,7 +86,10 @@ class GooglePayComponentManager(
         )
     }
 
-    fun start(configurationDTO: InstantPaymentConfigurationDTO) {
+    fun start(
+        configurationDTO: InstantPaymentConfigurationDTO,
+        componentId: String,
+    ) {
         try {
             val component =
                 if (shouldRecreateComponent(configurationDTO)) {
@@ -99,7 +102,7 @@ class GooglePayComponentManager(
             assignCurrentComponent(component)
             component.submit()
         } catch (exception: Exception) {
-            sendErrorResult(exception)
+            sendErrorResult(componentId, exception)
         }
     }
 
@@ -230,21 +233,18 @@ class GooglePayComponentManager(
         ) {}
     }
 
-    private fun sendErrorResult(exception: Exception) {
-        val currentComponentId = componentId
-        if (currentComponentId == null) {
-            Log.e(Constants.ADYEN_LOG_TAG, "Google Pay start failed: ${exception.message}", exception)
-            return
-        }
-
+    private fun sendErrorResult(
+        componentId: String,
+        exception: Exception,
+    ) {
         componentFlutterInterface.onComponentCommunication(
             ComponentCommunicationModel(
                 type = ComponentCommunicationType.RESULT,
-                componentId = currentComponentId,
+                componentId = componentId,
                 paymentResult =
                     PaymentResultDTO(
                         type = PaymentResultEnum.ERROR,
-                        reason = exception.message
+                        reason = exception.message ?: "Google Pay start failed"
                     )
             )
         ) {}

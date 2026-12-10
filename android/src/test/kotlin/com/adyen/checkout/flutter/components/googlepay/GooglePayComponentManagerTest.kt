@@ -65,7 +65,7 @@ class GooglePayComponentManagerTest {
         val updatedConfig = createConfigurationDTO(amountValue = 2500L)
 
         initializeAndMakeAvailable(manager, Constants.GOOGLE_PAY_ADVANCED_COMPONENT_KEY, initialConfig)
-        manager.start(updatedConfig)
+        manager.start(updatedConfig, Constants.GOOGLE_PAY_ADVANCED_COMPONENT_KEY)
 
         assertEquals(2, createdConfigurations.size)
         assertEquals(1000L, createdConfigurations[0].amount?.value)
@@ -86,7 +86,7 @@ class GooglePayComponentManagerTest {
         val config = createConfigurationDTO(amountValue = 1000L)
 
         initializeAndMakeAvailable(manager, Constants.GOOGLE_PAY_ADVANCED_COMPONENT_KEY, config)
-        manager.start(createConfigurationDTO(amountValue = 1000L))
+        manager.start(createConfigurationDTO(amountValue = 1000L), Constants.GOOGLE_PAY_ADVANCED_COMPONENT_KEY)
 
         assertEquals(1, createCount)
         assertSame(initialComponent, assignedComponents.single())
@@ -105,7 +105,7 @@ class GooglePayComponentManagerTest {
         val updatedConfig = createConfigurationDTO(amountValue = 2500L)
 
         initializeAndMakeAvailable(manager, Constants.GOOGLE_PAY_SESSION_COMPONENT_KEY, initialConfig)
-        manager.start(updatedConfig)
+        manager.start(updatedConfig, Constants.GOOGLE_PAY_SESSION_COMPONENT_KEY)
 
         assertEquals(1, createCount)
         assertSame(initialComponent, assignedComponents.single())
@@ -129,7 +129,7 @@ class GooglePayComponentManagerTest {
         val updatedConfig = createConfigurationDTO(amountValue = 2500L)
 
         initializeAndMakeAvailable(manager, Constants.GOOGLE_PAY_ADVANCED_COMPONENT_KEY, initialConfig)
-        manager.start(updatedConfig)
+        manager.start(updatedConfig, Constants.GOOGLE_PAY_ADVANCED_COMPONENT_KEY)
 
         val events = captureCommunicationModels()
         val errorEvent = events.last()
@@ -139,11 +139,32 @@ class GooglePayComponentManagerTest {
         assertEquals("Recreation failed", errorEvent.paymentResult?.reason)
         assertTrue(assignedComponents.isEmpty())
 
-        manager.start(updatedConfig)
+        manager.start(updatedConfig, Constants.GOOGLE_PAY_ADVANCED_COMPONENT_KEY)
 
         assertEquals(3, createCalls)
         assertSame(recreatedComponent, assignedComponents.single())
         verify(recreatedComponent).submit()
+    }
+
+    @Test
+    fun `when start throws exception without message, then send fallback error reason`() {
+        val initialComponent = mockGooglePayComponent()
+        var createCalls = 0
+        val manager = createManager(componentFactory = { _, _, _ ->
+            createCalls++
+            if (createCalls == 1) initialComponent else throw IllegalStateException()
+        })
+        val initialConfig = createConfigurationDTO(amountValue = 1000L)
+        val updatedConfig = createConfigurationDTO(amountValue = 2500L)
+
+        initializeAndMakeAvailable(manager, Constants.GOOGLE_PAY_ADVANCED_COMPONENT_KEY, initialConfig)
+        manager.start(updatedConfig, Constants.GOOGLE_PAY_ADVANCED_COMPONENT_KEY)
+
+        val errorEvent = captureCommunicationModels().last()
+        assertEquals(ComponentCommunicationType.RESULT, errorEvent.type)
+        assertEquals(Constants.GOOGLE_PAY_ADVANCED_COMPONENT_KEY, errorEvent.componentId)
+        assertEquals(PaymentResultEnum.ERROR, errorEvent.paymentResult?.type)
+        assertEquals("Google Pay start failed", errorEvent.paymentResult?.reason)
     }
 
     @Test
@@ -152,7 +173,7 @@ class GooglePayComponentManagerTest {
         val config = createConfigurationDTO(amountValue = 1000L)
         manager.initialize(googlePayPaymentMethod, Constants.GOOGLE_PAY_ADVANCED_COMPONENT_KEY, config)
 
-        manager.start(config)
+        manager.start(config, Constants.GOOGLE_PAY_ADVANCED_COMPONENT_KEY)
 
         val event = captureCommunicationModels().single()
         assertEquals(ComponentCommunicationType.RESULT, event.type)
@@ -162,18 +183,22 @@ class GooglePayComponentManagerTest {
     }
 
     @Test
-    fun `when start is called after dispose, then do not send communication event`() {
+    fun `when start is called after dispose, then send error result`() {
         val initialComponent = mockGooglePayComponent()
         val manager = createManager(componentFactory = { _, _, _ -> initialComponent })
         val config = createConfigurationDTO(amountValue = 1000L)
 
         initializeAndMakeAvailable(manager, Constants.GOOGLE_PAY_ADVANCED_COMPONENT_KEY, config)
         manager.onDispose(Constants.GOOGLE_PAY_ADVANCED_COMPONENT_KEY)
-        manager.start(config)
+        manager.start(config, Constants.GOOGLE_PAY_ADVANCED_COMPONENT_KEY)
 
         val events = captureCommunicationModels()
-        assertEquals(1, events.size)
-        assertEquals(ComponentCommunicationType.AVAILABILITY, events.single().type)
+        assertEquals(2, events.size)
+        val errorEvent = events.last()
+        assertEquals(ComponentCommunicationType.RESULT, errorEvent.type)
+        assertEquals(Constants.GOOGLE_PAY_ADVANCED_COMPONENT_KEY, errorEvent.componentId)
+        assertEquals(PaymentResultEnum.ERROR, errorEvent.paymentResult?.type)
+        assertEquals("Google Pay component is not initialized or available.", errorEvent.paymentResult?.reason)
         assertTrue(assignedComponents.isEmpty())
     }
 
@@ -183,7 +208,7 @@ class GooglePayComponentManagerTest {
         val config = createConfigurationDTO(amountValue = 1000L)
         manager.initialize(googlePayPaymentMethod, Constants.GOOGLE_PAY_SESSION_COMPONENT_KEY, config)
 
-        manager.start(config)
+        manager.start(config, Constants.GOOGLE_PAY_SESSION_COMPONENT_KEY)
 
         val event = captureCommunicationModels().single()
         assertEquals(ComponentCommunicationType.RESULT, event.type)
@@ -193,18 +218,22 @@ class GooglePayComponentManagerTest {
     }
 
     @Test
-    fun `when session flow is disposed, then do not send communication event on start`() {
+    fun `when session flow is disposed, then send error result on start`() {
         val initialComponent = mockGooglePayComponent()
         val manager = createManager(componentFactory = { _, _, _ -> initialComponent })
         val config = createConfigurationDTO(amountValue = 1000L)
 
         initializeAndMakeAvailable(manager, Constants.GOOGLE_PAY_SESSION_COMPONENT_KEY, config)
         manager.onDispose(Constants.GOOGLE_PAY_SESSION_COMPONENT_KEY)
-        manager.start(config)
+        manager.start(config, Constants.GOOGLE_PAY_SESSION_COMPONENT_KEY)
 
         val events = captureCommunicationModels()
-        assertEquals(1, events.size)
-        assertEquals(ComponentCommunicationType.AVAILABILITY, events.single().type)
+        assertEquals(2, events.size)
+        val errorEvent = events.last()
+        assertEquals(ComponentCommunicationType.RESULT, errorEvent.type)
+        assertEquals(Constants.GOOGLE_PAY_SESSION_COMPONENT_KEY, errorEvent.componentId)
+        assertEquals(PaymentResultEnum.ERROR, errorEvent.paymentResult?.type)
+        assertEquals("Google Pay component is not initialized or available.", errorEvent.paymentResult?.reason)
         assertTrue(assignedComponents.isEmpty())
     }
 
