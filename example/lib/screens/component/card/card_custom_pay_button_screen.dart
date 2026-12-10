@@ -127,16 +127,35 @@ class _CardCustomPayButtonScreenState extends State<CardCustomPayButtonScreen> {
                   padding: const EdgeInsets.all(16),
                   child: SizedBox(
                     width: double.infinity,
-                    child: FilledButton(
+                    height: 52,
+                    child: FilledButton.icon(
                       key: const ValueKey('custom_pay_button'),
                       onPressed: _isSubmitting ? null : _onPayPressed,
-                      child: _isSubmitting
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.black,
+                        foregroundColor: Colors.white,
+                        disabledBackgroundColor: Colors.black87,
+                        disabledForegroundColor: Colors.white70,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        textStyle: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.3,
+                        ),
+                      ),
+                      icon: _isSubmitting
                           ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
+                              height: 18,
+                              width: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
                             )
-                          : const Text('Pay'),
+                          : const Icon(Icons.lock_outline, size: 18),
+                      label: Text(_isSubmitting ? 'Processing...' : 'Pay'),
                     ),
                   ),
                 ),
