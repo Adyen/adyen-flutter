@@ -201,8 +201,8 @@ class _CardCustomPayButtonScreenState extends State<CardCustomPayButtonScreen> {
                                   )
                                 : const Icon(Icons.credit_card_outlined,
                                     size: 20),
-                            label:
-                                Text(_isSubmitting ? 'Processing...' : 'Pay'),
+                            label: Text(
+                                _isSubmitting ? 'Processing...' : 'Secure pay'),
                           ),
                         ),
                       ],
