@@ -52,9 +52,9 @@ jobs:
       - name: Unit tests with code coverage reporting
         run: ./gradlew :adyen_checkout:jacocoTestReport
 
-      - name: Cache android reports
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: save-android-reports
+      - name: Upload android reports
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: android-reports
           path: example/build/adyen_checkout/reports
-          key: android-reports
+          retention-days: 1
