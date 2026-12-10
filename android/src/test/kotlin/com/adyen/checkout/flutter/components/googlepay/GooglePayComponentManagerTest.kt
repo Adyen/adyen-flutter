@@ -178,6 +178,37 @@ class GooglePayComponentManagerTest {
     }
 
     @Test
+    fun `when session flow start is called without initialized component, then send error result`() {
+        val manager = createManager()
+        val config = createConfigurationDTO(amountValue = 1000L)
+        manager.initialize(googlePayPaymentMethod, Constants.GOOGLE_PAY_SESSION_COMPONENT_KEY, config)
+
+        manager.start(config)
+
+        val event = captureCommunicationModels().single()
+        assertEquals(ComponentCommunicationType.RESULT, event.type)
+        assertEquals(Constants.GOOGLE_PAY_SESSION_COMPONENT_KEY, event.componentId)
+        assertEquals(PaymentResultEnum.ERROR, event.paymentResult?.type)
+        assertEquals("Google Pay component is not initialized or available.", event.paymentResult?.reason)
+    }
+
+    @Test
+    fun `when session flow is disposed, then do not send communication event on start`() {
+        val initialComponent = mockGooglePayComponent()
+        val manager = createManager(componentFactory = { _, _, _ -> initialComponent })
+        val config = createConfigurationDTO(amountValue = 1000L)
+
+        initializeAndMakeAvailable(manager, Constants.GOOGLE_PAY_SESSION_COMPONENT_KEY, config)
+        manager.onDispose(Constants.GOOGLE_PAY_SESSION_COMPONENT_KEY)
+        manager.start(config)
+
+        val events = captureCommunicationModels()
+        assertEquals(1, events.size)
+        assertEquals(ComponentCommunicationType.AVAILABILITY, events.single().type)
+        assertTrue(assignedComponents.isEmpty())
+    }
+
+    @Test
     fun `when onAvailabilityResult succeeds, then send available result with button parameters`() {
         val component = mockGooglePayComponent(allowedPaymentMethods = "[{\"type\":\"CARD\"}]")
         val manager = createManager(componentFactory = { _, _, _ -> component })

@@ -8,7 +8,10 @@ import 'package:pay/pay.dart' as pay_sdk;
 
 import 'utils/component_channel_mock.dart';
 
-const _componentId = 'GOOGLE_PAY_ADVANCED_COMPONENT';
+const _advancedComponentId = 'GOOGLE_PAY_ADVANCED_COMPONENT';
+const _sessionComponentId = 'GOOGLE_PAY_SESSION_COMPONENT';
+const _clearSessionChannel =
+    'dev.flutter.pigeon.adyen_checkout.CheckoutPlatformInterface.clearSession';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -28,6 +31,14 @@ void main() {
     unmockPigeonChannel(ComponentChannels.paymentsResult);
     unmockPigeonChannel(ComponentChannels.dispose);
     unmockPigeonChannel(ComponentChannels.instantPaymentPressed);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockDecodedMessageHandler<Object?>(
+      const BasicMessageChannel<Object?>(
+        _clearSessionChannel,
+        CheckoutPlatformInterface.pigeonChannelCodec,
+      ),
+      null,
+    );
   });
 
   testWidgets('sends the latest configuration when the button is pressed', (
@@ -53,6 +64,120 @@ void main() {
         pressedMessages.single[0]! as InstantPaymentConfigurationDTO;
     expect(configuration.amount?.value, 2500);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets(
+      'session flow checks availability and presses with session componentId', (
+    tester,
+  ) async {
+    final availabilityMessages = <List<Object?>>[];
+    final pressedMessages = <List<Object?>>[];
+    mockPigeonChannel(
+      ComponentChannels.availability,
+      capturedMessages: availabilityMessages,
+      respond: (_) => <Object?>[_availabilityResult],
+    );
+    mockPigeonChannel(
+      ComponentChannels.instantPaymentPressed,
+      capturedMessages: pressedMessages,
+    );
+
+    await _pumpAvailableComponent(
+      tester,
+      amount: 1000,
+      checkout: _sessionCheckout(),
+      componentId: _sessionComponentId,
+    );
+
+    _pressButton(tester);
+    await tester.pumpAndSettle();
+
+    expect(availabilityMessages, hasLength(1));
+    expect(availabilityMessages.single[2], _sessionComponentId);
+    expect(pressedMessages, hasLength(1));
+    expect(pressedMessages.single[2], _sessionComponentId);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets(
+      'session flow emits PaymentSessionFinished and clears session on finished result',
+      (tester) async {
+    var clearSessionCalls = 0;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockDecodedMessageHandler<Object?>(
+      const BasicMessageChannel<Object?>(
+        _clearSessionChannel,
+        CheckoutPlatformInterface.pigeonChannelCodec,
+      ),
+      (_) async {
+        clearSessionCalls++;
+        return <Object?>[null];
+      },
+    );
+    final results = <PaymentResult>[];
+
+    await _pumpAvailableComponent(
+      tester,
+      amount: 1000,
+      checkout: _sessionCheckout(),
+      componentId: _sessionComponentId,
+      onPaymentResult: results.add,
+    );
+
+    ComponentFlutterApi.instance.onComponentCommunication(
+      ComponentCommunicationModel(
+        type: ComponentCommunicationType.result,
+        componentId: _sessionComponentId,
+        paymentResult: PaymentResultDTO(
+          type: PaymentResultEnum.finished,
+          result: PaymentResultModelDTO(
+            sessionId: 'session_123',
+            sessionData: 'session_data_abc',
+            sessionResult: 'session_result_xyz',
+            resultCode: 'Authorised',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(clearSessionCalls, 1);
+    final result = results.single as PaymentSessionFinished;
+    expect(result.sessionId, 'session_123');
+    expect(result.sessionData, 'session_data_abc');
+    expect(result.sessionResult, 'session_result_xyz');
+    expect(result.resultCode, ResultCode.authorised);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets('session flow emits PaymentError on error result', (
+    tester,
+  ) async {
+    final results = <PaymentResult>[];
+
+    await _pumpAvailableComponent(
+      tester,
+      amount: 1000,
+      checkout: _sessionCheckout(),
+      componentId: _sessionComponentId,
+      onPaymentResult: results.add,
+    );
+
+    ComponentFlutterApi.instance.onComponentCommunication(
+      ComponentCommunicationModel(
+        type: ComponentCommunicationType.result,
+        componentId: _sessionComponentId,
+        paymentResult: PaymentResultDTO(
+          type: PaymentResultEnum.error,
+          reason: 'Google Pay component is not initialized or available.',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final result = results.single as PaymentError;
+    expect(
+      result.reason,
+      'Google Pay component is not initialized or available.',
+    );
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }
 
 final _availabilityResult = InstantPaymentSetupResultDTO(
@@ -64,12 +189,21 @@ final _availabilityResult = InstantPaymentSetupResultDTO(
 Future<void> _pumpAvailableComponent(
   WidgetTester tester, {
   required int amount,
+  Checkout? checkout,
+  String componentId = _advancedComponentId,
+  Function(PaymentResult)? onPaymentResult,
 }) async {
-  await tester.pumpWidget(_app(amount: amount));
+  await tester.pumpWidget(
+    _app(
+      amount: amount,
+      checkout: checkout,
+      onPaymentResult: onPaymentResult,
+    ),
+  );
   ComponentFlutterApi.instance.onComponentCommunication(
     ComponentCommunicationModel(
       type: ComponentCommunicationType.availability,
-      componentId: _componentId,
+      componentId: componentId,
       data: _availabilityResult,
     ),
   );
@@ -82,7 +216,18 @@ void _pressButton(WidgetTester tester) => tester
     .onPressed!
     .call();
 
-Widget _app({required int amount}) => MaterialApp(
+SessionCheckout _sessionCheckout() => SessionCheckout(
+      id: 'session_123',
+      sessionData: 'session_data_abc',
+      paymentMethods: const <String, dynamic>{},
+    );
+
+Widget _app({
+  required int amount,
+  Checkout? checkout,
+  Function(PaymentResult)? onPaymentResult,
+}) =>
+    MaterialApp(
       home: Scaffold(
         body: AdyenGooglePayComponent(
           configuration: GooglePayComponentConfiguration(
@@ -95,13 +240,14 @@ Widget _app({required int amount}) => MaterialApp(
             ),
           ),
           paymentMethod: const <String, dynamic>{'type': 'googlepay'},
-          checkout: AdvancedCheckout(
-            onSubmit: (data, [extra]) async =>
-                Finished(resultCode: 'Authorised'),
-            onAdditionalDetails: (_) async =>
-                Finished(resultCode: 'Authorised'),
-          ),
-          onPaymentResult: (_) {},
+          checkout: checkout ??
+              AdvancedCheckout(
+                onSubmit: (data, [extra]) async =>
+                    Finished(resultCode: 'Authorised'),
+                onAdditionalDetails: (_) async =>
+                    Finished(resultCode: 'Authorised'),
+              ),
+          onPaymentResult: onPaymentResult ?? (_) {},
           loadingIndicator: const Text('loading'),
         ),
       ),
