@@ -5,6 +5,7 @@ import 'package:adyen_checkout/src/components/card/card_advanced_component.dart'
 import 'package:adyen_checkout/src/components/card/card_session_component.dart';
 import 'package:adyen_checkout/src/components/platform/component_container.dart';
 import 'package:adyen_checkout/src/util/dto_mapper.dart';
+import 'package:adyen_checkout/src/util/sdk_version_number_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,12 +17,15 @@ void main() {
 
   late List<List<Object?>> submitMessages;
   late List<List<Object?>> updateViewHeightMessages;
+  late List<List<Object?>> disposeMessages;
   late bool completePlatformViewCreation;
 
   setUp(() {
     rootBundle.clear();
+    SdkVersionNumberProvider.instance.resetCache();
     submitMessages = <List<Object?>>[];
     updateViewHeightMessages = <List<Object?>>[];
+    disposeMessages = <List<Object?>>[];
     completePlatformViewCreation = true;
 
     mockPigeonChannel(
@@ -32,7 +36,10 @@ void main() {
       ComponentChannels.updateViewHeight,
       capturedMessages: updateViewHeightMessages,
     );
-    mockPigeonChannel(ComponentChannels.dispose);
+    mockPigeonChannel(
+      ComponentChannels.dispose,
+      capturedMessages: disposeMessages,
+    );
 
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
@@ -346,6 +353,54 @@ void main() {
 
         expect(submitMessages, hasLength(1));
         expect(submitMessages.single, <Object?>[secondViewId]);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
+    testWidgets(
+      'preserves platform view across parent rebuild after cold SDK version load',
+      (tester) async {
+        final controller = CheckoutController();
+        final rebuildNotifier = ValueNotifier<bool>(false);
+        addTearDown(rebuildNotifier.dispose);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: ValueListenableBuilder<bool>(
+              valueListenable: rebuildNotifier,
+              builder: (context, isSubmitting, _) => Column(
+                children: [
+                  AdyenCardComponent(
+                    configuration: _cardConfig(showSubmitButton: false),
+                    paymentMethod: _newCardPaymentMethod,
+                    checkout: _advancedCheckout(),
+                    onPaymentResult: (_) async {},
+                    controller: controller,
+                  ),
+                  Text(isSubmitting ? 'submitting' : 'idle'),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(updateViewHeightMessages, hasLength(1));
+        expect(disposeMessages, isEmpty);
+        final originalViewId = updateViewHeightMessages.single.single as int;
+
+        // Simulate setState(() => _isSubmitting = true) inside AdvancedCheckout.onSubmit
+        // after the SDK version has been cached on the first build.
+        rebuildNotifier.value = true;
+        await tester.pumpAndSettle();
+
+        expect(find.text('submitting'), findsOneWidget);
+        expect(disposeMessages, isEmpty);
+        expect(updateViewHeightMessages, hasLength(1));
+
+        await controller.submit();
+        expect(submitMessages, hasLength(1));
+        expect(submitMessages.single, <Object?>[originalViewId]);
       },
       variant: TargetPlatformVariant.only(TargetPlatform.iOS),
     );

@@ -74,12 +74,8 @@ class AdyenCardComponent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cachedVersion = _sdkVersionNumberProvider.cachedSdkVersion;
-    if (cachedVersion != null) {
-      return _buildCardFlowWidget(cachedVersion);
-    }
-
-    return FutureBuilder(
+    return FutureBuilder<String>(
+      initialData: _sdkVersionNumberProvider.cachedSdkVersion,
       future: _sdkVersionNumberProvider.getSdkVersionNumber(),
       builder: (BuildContext context, AsyncSnapshot<String> snapshot) {
         if (snapshot.data != null) {

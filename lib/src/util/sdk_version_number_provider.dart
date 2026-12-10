@@ -1,4 +1,5 @@
 import 'package:adyen_checkout/src/logging/adyen_logger.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 class SdkVersionNumberProvider {
@@ -13,6 +14,12 @@ class SdkVersionNumberProvider {
   String? _cachedSdkVersion;
 
   String? get cachedSdkVersion => _cachedSdkVersion;
+
+  @visibleForTesting
+  void resetCache() {
+    _inFlightFuture = null;
+    _cachedSdkVersion = null;
+  }
 
   Future<String> getSdkVersionNumber() {
     final cached = _cachedSdkVersion;
