@@ -29,14 +29,7 @@ class GooglePaySessionComponent extends BaseGooglePayComponent {
   });
 
   @override
-  void handleComponentCommunication(ComponentCommunicationModel event) {
-    isButtonClickable.value = true;
-    if (event.type case ComponentCommunicationType.loading) {
-      onLoading();
-    } else if (event.type case ComponentCommunicationType.result) {
-      onResult(event);
-    }
-  }
+  void handleComponentCommunication(ComponentCommunicationModel event) {}
 
   @override
   void onFinished(PaymentResultDTO paymentResultDTO) {

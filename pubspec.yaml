@@ -26,6 +26,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: 4.0.0
+  leak_tracker_flutter_testing: ^3.0.10
   pigeon: 21.1.0
 
 flutter:
