@@ -8,6 +8,12 @@
 - **Breaking:** The minimum supported Dart SDK is raised from 3.2.0 to 3.6.0, the Dart version
   bundled with Flutter 3.27.
 
+### Improved
+
+- On Android: In the advanced flow, `AdyenGooglePayComponent` now uses the latest
+  `GooglePayComponentConfiguration` when pressed instead of keeping the configuration from
+  initialization.
+
 
 ## 1.15.1
 
