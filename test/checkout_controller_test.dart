@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:adyen_checkout/adyen_checkout.dart';
 import 'package:adyen_checkout/src/components/card/card_advanced_component.dart';
 import 'package:adyen_checkout/src/components/card/card_session_component.dart';
+import 'package:adyen_checkout/src/components/component_flutter_api.dart';
 import 'package:adyen_checkout/src/components/platform/component_container.dart';
+import 'package:adyen_checkout/src/generated/platform_api.g.dart';
 import 'package:adyen_checkout/src/util/dto_mapper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -366,7 +368,7 @@ void main() {
           MaterialApp(
             home: ValueListenableBuilder<bool>(
               valueListenable: rebuildNotifier,
-              builder: (context, isSubmitting, _) => Column(
+              builder: (context, isLoading, _) => Column(
                 children: [
                   AdyenCardComponent(
                     configuration: _cardConfig(showSubmitButton: false),
@@ -375,7 +377,7 @@ void main() {
                     onPaymentResult: (_) async {},
                     controller: controller,
                   ),
-                  Text(isSubmitting ? 'submitting' : 'idle'),
+                  Text(isLoading ? 'submitting' : 'idle'),
                 ],
               ),
             ),
@@ -387,7 +389,7 @@ void main() {
         expect(disposeMessages, isEmpty);
         final originalViewId = updateViewHeightMessages.single.single as int;
 
-        // Simulate setState(() => _isSubmitting = true) inside AdvancedCheckout.onSubmit
+        // Simulate setState(() => _isLoading = true) inside AdvancedCheckout.onSubmit
         // after the SDK version has been cached on the first build.
         rebuildNotifier.value = true;
         await tester.pumpAndSettle();
@@ -404,7 +406,7 @@ void main() {
     );
   });
 
-  group('Unsupported flows (stored card & Sessions)', () {
+  group('Unsupported flows (stored card)', () {
     testWidgets(
       'stored card ignores controller, keeps showSubmitButton true, and submit throws StateError',
       (tester) async {
@@ -437,7 +439,39 @@ void main() {
     );
 
     testWidgets(
-      'Sessions flow ignores controller, keeps showSubmitButton true, and submit throws StateError',
+      'stored card in Sessions flow ignores controller and keeps showSubmitButton true',
+      (tester) async {
+        final controller = CheckoutController();
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: AdyenCardComponent(
+              configuration: _cardConfig(showSubmitButton: false),
+              paymentMethod: _storedCardPaymentMethod,
+              checkout: _sessionCheckout(),
+              onPaymentResult: (_) async {},
+              controller: controller,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final cardWidget = tester.widget<CardSessionComponent>(
+          find.byType(CardSessionComponent),
+        );
+        expect(cardWidget.cardComponentConfiguration.showSubmitButton, true);
+        expect(cardWidget.controller, isNull);
+
+        await expectLater(controller.submit(), throwsStateError);
+        expect(submitMessages, isEmpty);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+  });
+
+  group('Sessions flow custom pay button', () {
+    testWidgets(
+      'attaches the controller, hides the SDK pay button and submits with the created viewId',
       (tester) async {
         final controller = CheckoutController();
 
@@ -457,11 +491,191 @@ void main() {
         final cardWidget = tester.widget<CardSessionComponent>(
           find.byType(CardSessionComponent),
         );
-        expect(cardWidget.cardComponentConfiguration.showSubmitButton, true);
-        expect(cardWidget.controller, isNull);
+        expect(cardWidget.cardComponentConfiguration.showSubmitButton, false);
+        expect(cardWidget.controller, same(controller));
 
-        await expectLater(controller.submit(), throwsStateError);
-        expect(submitMessages, isEmpty);
+        final createdViewId = updateViewHeightMessages.single.single as int;
+        await controller.submit();
+
+        expect(submitMessages, hasLength(1));
+        expect(submitMessages.single, <Object?>[createdViewId]);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
+    test(
+        'throws ArgumentError when showSubmitButton is false without controller',
+        () {
+      expect(
+        () => AdyenCardComponent(
+          configuration: _cardConfig(showSubmitButton: false),
+          paymentMethod: _newCardPaymentMethod,
+          checkout: _sessionCheckout(),
+          onPaymentResult: (_) async {},
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
+
+  group('onPaymentStarted', () {
+    setUp(() {
+      mockPigeonChannel(ComponentChannels.paymentsResult);
+    });
+
+    tearDown(() {
+      unmockPigeonChannel(ComponentChannels.paymentsResult);
+    });
+
+    testWidgets(
+      'is called on paymentStarted and does not trigger on onSubmit alone in Advanced flow',
+      (tester) async {
+        final calls = <String>[];
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: AdyenCardComponent(
+              configuration: _cardConfig(),
+              paymentMethod: _newCardPaymentMethod,
+              checkout: AdvancedCheckout(
+                onSubmit: (_, [__]) async {
+                  calls.add('AdvancedCheckout.onSubmit');
+                  return Finished(resultCode: 'Authorised');
+                },
+                onAdditionalDetails: (_) async =>
+                    Finished(resultCode: 'Authorised'),
+              ),
+              onPaymentResult: (_) async {},
+              onPaymentStarted: () => calls.add('onPaymentStarted'),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        ComponentFlutterApi.instance.onComponentCommunication(
+          ComponentCommunicationModel(
+            type: ComponentCommunicationType.paymentStarted,
+            componentId: 'CARD_ADVANCED_COMPONENT',
+          ),
+        );
+        ComponentFlutterApi.instance.onComponentCommunication(
+          ComponentCommunicationModel(
+            type: ComponentCommunicationType.onSubmit,
+            componentId: 'CARD_ADVANCED_COMPONENT',
+            data: '{}',
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        expect(
+            calls, <String>['onPaymentStarted', 'AdvancedCheckout.onSubmit']);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
+    testWidgets(
+      'is called when the native Sessions component emits paymentStarted',
+      (tester) async {
+        var onPaymentStartedCount = 0;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: AdyenCardComponent(
+              configuration: _cardConfig(),
+              paymentMethod: _newCardPaymentMethod,
+              checkout: _sessionCheckout(),
+              onPaymentResult: (_) async {},
+              onPaymentStarted: () => onPaymentStartedCount++,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        ComponentFlutterApi.instance.onComponentCommunication(
+          ComponentCommunicationModel(
+            type: ComponentCommunicationType.paymentStarted,
+            componentId: 'CARD_SESSION_COMPONENT',
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        expect(onPaymentStartedCount, 1);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
+    testWidgets(
+      'is not called for events of other components',
+      (tester) async {
+        var onPaymentStartedCount = 0;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: AdyenCardComponent(
+              configuration: _cardConfig(),
+              paymentMethod: _newCardPaymentMethod,
+              checkout: _sessionCheckout(),
+              onPaymentResult: (_) async {},
+              onPaymentStarted: () => onPaymentStartedCount++,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        ComponentFlutterApi.instance.onComponentCommunication(
+          ComponentCommunicationModel(
+            type: ComponentCommunicationType.paymentStarted,
+            componentId: 'CARD_ADVANCED_COMPONENT',
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        expect(onPaymentStartedCount, 0);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
+    testWidgets(
+      'is not called when only onSubmit arrives without paymentStarted',
+      (tester) async {
+        var onPaymentStartedCount = 0;
+        var onSubmitCount = 0;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: AdyenCardComponent(
+              configuration: _cardConfig(),
+              paymentMethod: _newCardPaymentMethod,
+              checkout: AdvancedCheckout(
+                onSubmit: (_, [__]) async {
+                  onSubmitCount++;
+                  return Finished(resultCode: 'Authorised');
+                },
+                onAdditionalDetails: (_) async =>
+                    Finished(resultCode: 'Authorised'),
+              ),
+              onPaymentResult: (_) async {},
+              onPaymentStarted: () => onPaymentStartedCount++,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        ComponentFlutterApi.instance.onComponentCommunication(
+          ComponentCommunicationModel(
+            type: ComponentCommunicationType.onSubmit,
+            componentId: 'CARD_ADVANCED_COMPONENT',
+            data: '{}',
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        expect(onPaymentStartedCount, 0);
+        expect(onSubmitCount, 1);
       },
       variant: TargetPlatformVariant.only(TargetPlatform.iOS),
     );

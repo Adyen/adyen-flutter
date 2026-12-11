@@ -1283,6 +1283,15 @@ class ConfigurationMapperTest {
         }
 
         @Test
+        fun `when isSubmitButtonVisibleOverride is true, then override showSubmitButton false`() {
+            val checkoutConfiguration =
+                createCardComponentConfigurationDTO(showSubmitButton = false)
+                    .toCheckoutConfiguration(isSubmitButtonVisibleOverride = true)
+
+            assertEquals(true, checkoutConfiguration.isSubmitButtonVisible)
+        }
+
+        @Test
         fun `when dropin configuration is provided, then isSubmitButtonVisible is null`() {
             val dropInConfigurationDTO = DropInConfigurationDTO(
                 environment = Environment.TEST,

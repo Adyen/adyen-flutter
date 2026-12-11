@@ -1,5 +1,5 @@
 /// Controller for programmatically submitting an Adyen card component in the
-/// Advanced flow (for example, when rendering a custom pay button).
+/// Advanced or Sessions flow (for example, when rendering a custom pay button).
 class CheckoutController {
   Object? _owner;
   Future<void> Function()? _submit;
@@ -14,7 +14,7 @@ class CheckoutController {
   ///
   /// Throws a [StateError] when the controller is not attached to a mounted
   /// component (never attached, widget already disposed, or passed to an
-  /// unsupported component such as a stored card or Sessions flow) or when the
+  /// unsupported component such as a stored card) or when the
   /// underlying platform view has not been created yet.
   Future<void> submit() async {
     if (_owner == null) {

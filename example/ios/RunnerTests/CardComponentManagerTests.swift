@@ -1,7 +1,14 @@
+@_spi(AdyenInternal) import Adyen
 @testable import adyen_checkout
 import Flutter
 import UIKit
 import XCTest
+#if canImport(AdyenCard)
+    import AdyenCard
+#endif
+#if canImport(AdyenComponents)
+    import AdyenComponents
+#endif
 
 @MainActor
 final class CardComponentManagerTests: XCTestCase {
@@ -288,6 +295,93 @@ final class CardComponentManagerTests: XCTestCase {
         XCTAssertFalse(sut.isSubmitting)
     }
 
+    func test_advancedFlowDelegate_didSubmit_shouldSendPaymentStartedBeforeOnSubmit() throws {
+        let messenger = ComponentCommunicationRecordingMessenger()
+        let sut = makeRecordingBaseCardComponent(messenger: messenger, showSubmitButton: false)
+        try showCardComponent(of: sut)
+        let paymentComponent = try XCTUnwrap(sut.cardComponent)
+        messenger.reset()
+        let flutterApi = ComponentFlutterInterface(binaryMessenger: messenger)
+        let delegate = AdvancedFlowDelegate(
+            componentFlutterApi: flutterApi,
+            componentId: CardComponentManager.Constants.cardAdvancedComponentId,
+            onSubmitStarted: { sut.notifyPaymentStarted() }
+        )
+        let paymentData = PaymentComponentData(
+            paymentMethodDetails: InstantPaymentDetails(type: .other("scheme")),
+            amount: nil,
+            order: nil
+        )
+
+        delegate.didSubmit(paymentData, from: paymentComponent)
+
+        let eventTypes = messenger.recordedCommunications.map(\.type)
+        XCTAssertEqual(eventTypes, [.paymentStarted, .onSubmit])
+    }
+
+    func test_sessionFlowHandler_handlePaymentStart_forCardComponent_shouldEmitPaymentStarted() throws {
+        let messenger = ComponentCommunicationRecordingMessenger()
+        let flutterApi = ComponentFlutterInterface(binaryMessenger: messenger)
+        let handler = ComponentSessionFlowHandler(componentFlutterApi: flutterApi)
+        let sut = makeBaseCardComponent()
+        try showCardComponent(of: sut)
+        let paymentComponent = try XCTUnwrap(sut.cardComponent)
+
+        handler.handlePaymentStart(in: paymentComponent)
+
+        XCTAssertEqual(messenger.recordedCommunications.count, 1)
+        XCTAssertEqual(messenger.recordedCommunications.first?.type, .paymentStarted)
+        XCTAssertEqual(
+            messenger.recordedCommunications.first?.componentId,
+            CardComponentManager.Constants.cardSessionComponentId
+        )
+    }
+
+    func test_sessionFlowHandler_handlePaymentStart_forNonCardComponent_shouldNotEmitPaymentStarted() throws {
+        let messenger = ComponentCommunicationRecordingMessenger()
+        let flutterApi = ComponentFlutterInterface(binaryMessenger: messenger)
+        let handler = ComponentSessionFlowHandler(componentFlutterApi: flutterApi)
+        let blikMethod = try JSONDecoder().decode(
+            BLIKPaymentMethod.self,
+            from: Data(#"{"type":"blik","name":"BLIK"}"#.utf8)
+        )
+        let blikComponent = try BLIKComponent(
+            paymentMethod: blikMethod,
+            context: createCardComponentConfigurationDTO().createAdyenContext()
+        )
+
+        handler.handlePaymentStart(in: blikComponent)
+
+        XCTAssertTrue(messenger.recordedCommunications.isEmpty)
+    }
+
+    func test_sessionFlowHandler_handleFailureBeforePaymentStart_shouldFallbackToRegisteredComponent() throws {
+        let messenger = ComponentCommunicationRecordingMessenger()
+        let flutterApi = ComponentFlutterInterface(binaryMessenger: messenger)
+        let handler = ComponentSessionFlowHandler(componentFlutterApi: flutterApi)
+        var finalizedWithSuccess: Bool?
+        handler.register(
+            componentId: CardComponentManager.Constants.cardSessionComponentId,
+            finalizeCallback: { success, completion in
+                finalizedWithSuccess = success
+                completion()
+            }
+        )
+        let sut = makeBaseCardComponent()
+        try showCardComponent(of: sut)
+        let paymentComponent = try XCTUnwrap(sut.cardComponent)
+
+        handler.handleFailure(
+            with: PlatformError(errorDescription: "Public key fetch failed"),
+            from: paymentComponent
+        )
+
+        XCTAssertEqual(finalizedWithSuccess, false)
+        XCTAssertEqual(messenger.recordedCommunications.count, 1)
+        XCTAssertEqual(messenger.recordedCommunications.first?.type, .result)
+        XCTAssertEqual(messenger.recordedCommunications.first?.paymentResult?.type, .error)
+    }
+
     private func makeRecordingBaseCardComponent(
         messenger: ComponentCommunicationRecordingMessenger,
         showSubmitButton: Bool
@@ -314,15 +408,27 @@ final class CardComponentManagerTests: XCTestCase {
     }
 }
 
-/// Binary messenger that counts `onComponentCommunication` messages, used to assert resize event delivery.
+/// Binary messenger that records `onComponentCommunication` messages, used to assert event delivery.
 private final class ComponentCommunicationRecordingMessenger: NSObject, FlutterBinaryMessenger {
     private(set) var componentCommunicationCount = 0
+    private(set) var recordedCommunications: [ComponentCommunicationModel] = []
+
+    func reset() {
+        componentCommunicationCount = 0
+        recordedCommunications.removeAll()
+    }
 
     func send(onChannel _: String, message _: Data?) {}
 
-    func send(onChannel channel: String, message _: Data?, binaryReply _: FlutterBinaryReply?) {
+    func send(onChannel channel: String, message: Data?, binaryReply _: FlutterBinaryReply?) {
         if channel.contains("ComponentFlutterInterface.onComponentCommunication") {
             componentCommunicationCount += 1
+            if let message,
+               let args = PlatformApiPigeonCodec.shared.decode(message) as? [Any?],
+               let model = args.first as? ComponentCommunicationModel
+            {
+                recordedCommunications.append(model)
+            }
         }
     }
 
@@ -333,7 +439,7 @@ private final class ComponentCommunicationRecordingMessenger: NSObject, FlutterB
         0
     }
 
-    func cleanUpConnection(_ connection: FlutterBinaryMessengerConnection) {}
+    func cleanUpConnection(_: FlutterBinaryMessengerConnection) {}
 }
 
 private struct WeakSpyCardComponent {

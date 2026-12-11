@@ -43,14 +43,7 @@ internal class CardAdvancedComponent(
                     activity = activity,
                     storedPaymentMethod = storedPaymentMethod,
                     checkoutConfiguration = checkoutConfiguration,
-                    callback =
-                        ComponentAdvancedCallback<CardComponentState>(
-                            componentFlutterApi,
-                            componentId,
-                            ::setCurrentCardComponent,
-                            onSubmissionStarted = { setSubmitting(true) },
-                            onSubmissionFinished = { setSubmitting(false) },
-                        ),
+                    callback = createAdvancedCallback(),
                     key = UUID.randomUUID().toString()
                 )
             }
@@ -61,17 +54,19 @@ internal class CardAdvancedComponent(
                     activity = activity,
                     paymentMethod = paymentMethod,
                     checkoutConfiguration = checkoutConfiguration,
-                    callback =
-                        ComponentAdvancedCallback<CardComponentState>(
-                            componentFlutterApi,
-                            componentId,
-                            ::setCurrentCardComponent,
-                            onSubmissionStarted = { setSubmitting(true) },
-                            onSubmissionFinished = { setSubmitting(false) },
-                        ),
+                    callback = createAdvancedCallback(),
                     key = UUID.randomUUID().toString()
                 )
             }
         }
     }
+
+    private fun createAdvancedCallback() =
+        ComponentAdvancedCallback<CardComponentState>(
+            componentFlutterApi,
+            componentId,
+            ::setCurrentCardComponent,
+            onSubmissionStarted = ::onSubmissionStarted,
+            onSubmissionFinished = { setSubmitting(false) },
+        )
 }

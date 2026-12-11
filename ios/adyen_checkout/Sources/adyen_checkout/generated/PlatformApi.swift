@@ -133,6 +133,7 @@ enum ComponentCommunicationType: Int {
     case binLookup = 5
     case binValue = 6
     case availability = 7
+    case paymentStarted = 8
 }
 
 enum PaymentEventType: Int {

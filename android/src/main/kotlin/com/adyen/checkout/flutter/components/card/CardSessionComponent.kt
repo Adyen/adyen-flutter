@@ -55,13 +55,7 @@ internal class CardSessionComponent(
                     checkoutSession = checkoutSession,
                     storedPaymentMethod = storedPaymentMethod,
                     checkoutConfiguration = checkoutConfiguration,
-                    componentCallback =
-                        ComponentSessionCallback<CardComponentState>(
-                            componentFlutterApi,
-                            componentId,
-                            ::onAction,
-                            ::setCurrentCardComponent,
-                        ),
+                    componentCallback = createSessionCallback(),
                     key = UUID.randomUUID().toString()
                 )
             }
@@ -73,18 +67,22 @@ internal class CardSessionComponent(
                     checkoutSession = checkoutSession,
                     paymentMethod = paymentMethod,
                     checkoutConfiguration = checkoutConfiguration,
-                    componentCallback =
-                        ComponentSessionCallback<CardComponentState>(
-                            componentFlutterApi,
-                            componentId,
-                            ::onAction,
-                            ::setCurrentCardComponent,
-                        ),
+                    componentCallback = createSessionCallback(),
                     key = UUID.randomUUID().toString()
                 )
             }
         }
     }
+
+    private fun createSessionCallback() =
+        ComponentSessionCallback<CardComponentState>(
+            componentFlutterApi,
+            componentId,
+            ::onAction,
+            ::setCurrentCardComponent,
+            onSubmissionStarted = ::onSubmissionStarted,
+            onSubmissionFinished = { setSubmitting(false) },
+        )
 
     private fun onAction(action: Action) = cardComponent?.handleAction(action, activity)
 

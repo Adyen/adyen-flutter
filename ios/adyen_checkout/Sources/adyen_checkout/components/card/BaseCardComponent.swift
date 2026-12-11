@@ -155,6 +155,17 @@ class BaseCardComponent: BasePlatformViewComponent {
         isSubmitting = false
     }
 
+    func notifyPaymentStarted() {
+        let componentCommunicationModel = ComponentCommunicationModel(
+            type: ComponentCommunicationType.paymentStarted,
+            componentId: componentId
+        )
+        componentFlutterApi.onComponentCommunication(
+            componentCommunicationModel: componentCommunicationModel,
+            completion: { _ in }
+        )
+    }
+
     func finalizeAndDismiss(
         success: Bool,
         completion: @escaping (() -> Void)

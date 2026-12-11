@@ -12,6 +12,7 @@ abstract class BaseCardComponent extends BasePlatformViewComponent {
   final Set<Factory<OneSequenceGestureRecognizer>>? gestureRecognizers;
   final void Function(List<BinLookupData>)? onBinLookup;
   final void Function(String)? onBinValue;
+  final VoidCallback? onPaymentStarted;
 
   BaseCardComponent({
     super.key,
@@ -24,6 +25,7 @@ abstract class BaseCardComponent extends BasePlatformViewComponent {
     this.gestureRecognizers,
     this.onBinLookup,
     this.onBinValue,
+    this.onPaymentStarted,
     super.adyenLogger,
   });
 
@@ -33,6 +35,8 @@ abstract class BaseCardComponent extends BasePlatformViewComponent {
       _handleOnBinLookup(event);
     } else if (event.type case ComponentCommunicationType.binValue) {
       _handleOnBinValue(event);
+    } else if (event.type case ComponentCommunicationType.paymentStarted) {
+      onPaymentStarted?.call();
     } else {
       handleComponentCommunication(event);
     }

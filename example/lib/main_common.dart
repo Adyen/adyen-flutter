@@ -116,6 +116,11 @@ void mainCommon(Service service) {
           '/cardCustomPayButtonScreen': (context) => CardCustomPayButtonScreen(
                 repository: adyenCardComponentRepository,
               ),
+          '/cardCustomPayButtonSessionScreen': (context) =>
+              CardCustomPayButtonScreen(
+                repository: adyenCardComponentRepository,
+                useSessions: true,
+              ),
           '/blikComponentNavigation': (context) => const BlikNavigationScreen(),
           '/blikSessionComponentScreen': (context) =>
               BlikSessionComponentScreen(

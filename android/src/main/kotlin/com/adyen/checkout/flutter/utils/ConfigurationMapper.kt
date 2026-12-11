@@ -103,7 +103,9 @@ object ConfigurationMapper {
             }
         }
 
-    fun CardComponentConfigurationDTO.toCheckoutConfiguration(): CheckoutConfiguration =
+    fun CardComponentConfigurationDTO.toCheckoutConfiguration(
+        isSubmitButtonVisibleOverride: Boolean? = null,
+    ): CheckoutConfiguration =
         toCheckoutConfiguration(
             environment = environment,
             clientKey = clientKey,
@@ -113,7 +115,7 @@ object ConfigurationMapper {
             countryCode = countryCode,
             cardConfigurationDTO = cardConfiguration,
             threeDS2ConfigurationDTO = threeDS2ConfigurationDTO,
-            isSubmitButtonVisible = showSubmitButton,
+            isSubmitButtonVisible = isSubmitButtonVisibleOverride ?: showSubmitButton,
         )
 
     fun BlikComponentConfigurationDTO.toCheckoutConfiguration(): CheckoutConfiguration =

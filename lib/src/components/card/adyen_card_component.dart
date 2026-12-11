@@ -21,6 +21,13 @@ class AdyenCardComponent extends StatelessWidget {
   final Future<void> Function(PaymentResult) onPaymentResult;
   final Set<Factory<OneSequenceGestureRecognizer>>? gestureRecognizers;
   final CheckoutController? controller;
+
+  /// Called once the card form is valid and the payment is being submitted.
+  ///
+  /// Notification only. In the Advanced flow the payment itself is still made
+  /// in [AdvancedCheckout.onSubmit], which is called right after this callback.
+  /// In the Sessions flow the SDK makes the payment request internally.
+  final VoidCallback? onPaymentStarted;
   final _isStoredPaymentMethodIndicator =
       Constants.isStoredPaymentMethodIndicator;
   final SdkVersionNumberProvider _sdkVersionNumberProvider =
@@ -35,6 +42,7 @@ class AdyenCardComponent extends StatelessWidget {
     required this.onPaymentResult,
     this.gestureRecognizers,
     this.controller,
+    this.onPaymentStarted,
   }) {
     if (!configuration.showSubmitButton && controller == null) {
       throw ArgumentError(
@@ -46,10 +54,7 @@ class AdyenCardComponent extends StatelessWidget {
   bool get _isStoredPaymentMethod =>
       paymentMethod.containsKey(_isStoredPaymentMethodIndicator);
 
-  bool get _isSessionFlow => checkout is SessionCheckout;
-
-  bool get _isCustomPayButtonSupported =>
-      !_isStoredPaymentMethod && !_isSessionFlow;
+  bool get _isCustomPayButtonSupported => !_isStoredPaymentMethod;
 
   bool get _effectiveShowSubmitButton =>
       _isCustomPayButtonSupported ? configuration.showSubmitButton : true;
@@ -61,11 +66,7 @@ class AdyenCardComponent extends StatelessWidget {
     if (controller == null && configuration.showSubmitButton) {
       return;
     }
-    if (_isSessionFlow) {
-      _adyenLogger.print(
-        'Custom pay button (CheckoutController and showSubmitButton: false) is not supported for the Sessions flow. The SDK pay button will remain visible and the controller will not be attached.',
-      );
-    } else if (_isStoredPaymentMethod) {
+    if (_isStoredPaymentMethod) {
       _adyenLogger.print(
         'Custom pay button (CheckoutController and showSubmitButton: false) is not supported for stored card components. The SDK pay button will remain visible and the controller will not be attached.',
       );
@@ -108,15 +109,18 @@ class AdyenCardComponent extends StatelessWidget {
     return CardSessionComponent(
       cardComponentConfiguration: configuration.toDTO(
         sdkVersionNumber,
-        showSubmitButton: true,
+        showSubmitButton: _effectiveShowSubmitButton,
       ),
       paymentMethod: encodedPaymentMethod,
       session: sessionCheckout.toDTO(),
       onPaymentResult: onPaymentResult,
       initialViewHeight: initialHeight,
       isStoredPaymentMethod: _isStoredPaymentMethod,
+      controller: _effectiveController,
+      gestureRecognizers: gestureRecognizers,
       onBinLookup: configuration.cardConfiguration.onBinLookup,
       onBinValue: configuration.cardConfiguration.onBinValue,
+      onPaymentStarted: onPaymentStarted,
     );
   }
 
@@ -143,6 +147,7 @@ class AdyenCardComponent extends StatelessWidget {
       gestureRecognizers: gestureRecognizers,
       onBinLookup: configuration.cardConfiguration.onBinLookup,
       onBinValue: configuration.cardConfiguration.onBinValue,
+      onPaymentStarted: onPaymentStarted,
     );
   }
 

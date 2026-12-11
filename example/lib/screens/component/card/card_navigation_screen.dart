@@ -24,22 +24,27 @@ class _CardNavigationScreenState extends State<CardNavigationScreen> {
               TextButton(
                 onPressed: () =>
                     Navigator.pushNamed(context, "/cardSessionComponentScreen"),
-                child: const Text("Card component session"),
+                child: const Text("Card component (session)"),
               ),
               TextButton(
                 onPressed: () => Navigator.pushNamed(
                     context, "/cardAdvancedComponentScreen"),
-                child: const Text("Card component advanced"),
+                child: const Text("Card component (advanced)"),
               ),
               TextButton(
-                onPressed: () =>
-                    Navigator.pushNamed(context, "/cardBottomSheetScreen"),
-                child: const Text("Card component bottom sheet"),
+                onPressed: () => Navigator.pushNamed(
+                    context, "/cardCustomPayButtonSessionScreen"),
+                child: const Text("Card custom pay button (sessions)"),
               ),
               TextButton(
                 onPressed: () =>
                     Navigator.pushNamed(context, "/cardCustomPayButtonScreen"),
                 child: const Text("Card custom pay button (advanced)"),
+              ),
+              TextButton(
+                onPressed: () =>
+                    Navigator.pushNamed(context, "/cardBottomSheetScreen"),
+                child: const Text("Card component bottom sheet"),
               ),
             ],
           ),

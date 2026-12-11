@@ -23,14 +23,16 @@ abstract class BaseCardComponent(
     private val setCurrentCardComponent: (BaseCardComponent) -> Unit,
 ) : PlatformView {
     internal var cardComponent: CardComponent? = null
+    internal val isStoredPaymentMethod = creationParams[IS_STORED_PAYMENT_METHOD_KEY] as Boolean? ?: false
     internal val checkoutConfiguration =
         (creationParams[Constants.CARD_COMPONENT_CONFIGURATION_KEY] as CardComponentConfigurationDTO)
-            .toCheckoutConfiguration()
+            .toCheckoutConfiguration(
+                isSubmitButtonVisibleOverride = if (isStoredPaymentMethod) true else null,
+            )
     internal val paymentMethodString =
         creationParams[Constants.PAYMENT_METHOD_KEY] as String
     internal val componentId =
         creationParams[Constants.COMPONENT_ID_KEY] as String
-    internal val isStoredPaymentMethod = creationParams[IS_STORED_PAYMENT_METHOD_KEY] as Boolean? ?: false
     private val dynamicComponentView = DynamicComponentView(activity, componentFlutterApi, componentId)
 
     override fun getView(): View = dynamicComponentView
@@ -51,6 +53,13 @@ abstract class BaseCardComponent(
     fun submit() = dynamicComponentView.submit()
 
     fun setSubmitting(submitting: Boolean) = dynamicComponentView.setSubmitting(submitting)
+
+    internal fun onSubmissionStarted() {
+        setSubmitting(true)
+        componentFlutterApi.onComponentCommunication(
+            ComponentCommunicationModel(ComponentCommunicationType.PAYMENT_STARTED, componentId)
+        ) {}
+    }
 
     fun setCurrentCardComponent() = setCurrentCardComponent(this)
 
