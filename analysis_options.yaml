@@ -5,3 +5,6 @@ analyzer:
     deprecated_member_use_from_same_package: ignore
   exclude:
     - lib/src/generated/platform_api.g.dart
+    - build/**
+    - android/**
+    - ios/**
