@@ -15,6 +15,8 @@ import com.adyen.checkout.flutter.generated.ComponentFlutterInterface
 import com.adyen.checkout.flutter.generated.InstantPaymentConfigurationDTO
 import com.adyen.checkout.flutter.generated.InstantPaymentSetupResultDTO
 import com.adyen.checkout.flutter.generated.InstantPaymentType
+import com.adyen.checkout.flutter.generated.PaymentResultDTO
+import com.adyen.checkout.flutter.generated.PaymentResultEnum
 import com.adyen.checkout.flutter.session.SessionHolder
 import com.adyen.checkout.flutter.utils.ConfigurationMapper.toCheckoutConfiguration
 import com.adyen.checkout.flutter.utils.Constants
@@ -29,9 +31,13 @@ class GooglePayComponentManager(
     private val sessionHolder: SessionHolder,
     private val componentFlutterInterface: ComponentFlutterInterface,
     private val assignCurrentComponent: (ActionHandlingComponent?) -> Unit,
+    private val checkAvailability: ((PaymentMethod, CheckoutConfiguration, ComponentAvailableCallback) -> Unit)? = null,
+    private val componentFactory: ((String, CheckoutConfiguration, PaymentMethod) -> GooglePayComponent)? = null,
+    private val componentViewFactory: ((GooglePayComponent) -> AdyenComponentView)? = null,
 ) : ComponentAvailableCallback {
     private var componentId: String? = null
-    private var checkoutConfiguration: CheckoutConfiguration? = null
+    private var currentConfigurationDTO: InstantPaymentConfigurationDTO? = null
+    private var paymentMethod: PaymentMethod? = null
     private var googlePayComponent: GooglePayComponent? = null
     private var adyenComponentView: AdyenComponentView? = null
 
@@ -44,35 +50,34 @@ class GooglePayComponentManager(
             return
         }
 
-        val googlePayComponent = createGooglePayComponent(paymentMethod)
-        if (googlePayComponent == null) {
+        try {
+            val configurationDTO = checkNotNull(currentConfigurationDTO)
+            val component = setupComponent(paymentMethod, configurationDTO)
+            sendAvailabilityResult(true, component.getGooglePayButtonParameters().allowedPaymentMethods)
+        } catch (exception: Exception) {
+            Log.e(Constants.ADYEN_LOG_TAG, "Google Pay setup failed", exception)
             sendAvailabilityResult(false, "Google Pay setup failed")
-            return
         }
-
-        this.googlePayComponent = googlePayComponent
-        this.adyenComponentView =
-            AdyenComponentView(activity).apply {
-                attach(googlePayComponent, activity)
-            }
-
-        val allowedPaymentMethods = googlePayComponent.getGooglePayButtonParameters().allowedPaymentMethods
-        sendAvailabilityResult(true, allowedPaymentMethods)
     }
 
     fun initialize(
         paymentMethod: PaymentMethod,
         componentId: String,
-        instantPaymentComponentConfigurationDTO: InstantPaymentConfigurationDTO,
+        configurationDTO: InstantPaymentConfigurationDTO,
     ) {
         if (!GooglePayComponent.PROVIDER.isPaymentMethodSupported(paymentMethod)) {
             sendAvailabilityResult(false)
             return
         }
 
-        val checkoutConfiguration = instantPaymentComponentConfigurationDTO.toCheckoutConfiguration()
+        val checkoutConfiguration = configurationDTO.toCheckoutConfiguration()
+        this.paymentMethod = paymentMethod
         this.componentId = componentId
-        this.checkoutConfiguration = checkoutConfiguration
+        currentConfigurationDTO = configurationDTO
+        if (checkAvailability != null) {
+            checkAvailability.invoke(paymentMethod, checkoutConfiguration, this)
+            return
+        }
         GooglePayComponent.PROVIDER.isAvailable(
             activity.application,
             paymentMethod,
@@ -81,14 +86,41 @@ class GooglePayComponentManager(
         )
     }
 
-    fun start() {
-        val component = googlePayComponent
-        if (component != null) {
+    fun start(
+        configurationDTO: InstantPaymentConfigurationDTO,
+        componentId: String,
+    ) {
+        try {
+            val component =
+                if (shouldRecreateComponent(configurationDTO)) {
+                    val currentPaymentMethod =
+                        checkNotNull(paymentMethod) { "Google Pay payment method is not available." }
+                    setupComponent(currentPaymentMethod, configurationDTO)
+                } else {
+                    checkNotNull(googlePayComponent) { "Google Pay component is not initialized or available." }
+                }
             assignCurrentComponent(component)
             component.submit()
-        } else {
-            Log.e(Constants.ADYEN_LOG_TAG, "Google Pay component is not initialized or available.")
+        } catch (exception: Exception) {
+            sendErrorResult(componentId, exception)
         }
+    }
+
+    private fun shouldRecreateComponent(configurationDTO: InstantPaymentConfigurationDTO): Boolean =
+        componentId == Constants.GOOGLE_PAY_ADVANCED_COMPONENT_KEY &&
+            configurationDTO != currentConfigurationDTO
+
+    private fun setupComponent(
+        paymentMethod: PaymentMethod,
+        configurationDTO: InstantPaymentConfigurationDTO,
+    ): GooglePayComponent {
+        val checkoutConfiguration = configurationDTO.toCheckoutConfiguration()
+        val component = createGooglePayComponent(checkoutConfiguration, paymentMethod)
+        val componentView = createComponentView(component)
+        googlePayComponent = component
+        adyenComponentView = componentView
+        currentConfigurationDTO = configurationDTO
+        return component
     }
 
     fun onDispose(componentId: String) {
@@ -96,31 +128,32 @@ class GooglePayComponentManager(
             componentId == Constants.GOOGLE_PAY_SESSION_COMPONENT_KEY
         ) {
             this.componentId = null
-            checkoutConfiguration = null
+            currentConfigurationDTO = null
+            paymentMethod = null
             googlePayComponent = null
             adyenComponentView = null
         }
     }
 
-    private fun createGooglePayComponent(paymentMethod: PaymentMethod): GooglePayComponent? {
-        val checkoutConfiguration = checkoutConfiguration ?: return null
-        val componentId = componentId ?: return null
-        return when (componentId) {
+    private fun createComponentView(component: GooglePayComponent) =
+        componentViewFactory?.invoke(component)
+            ?: AdyenComponentView(activity).apply { attach(component, activity) }
+
+    private fun createGooglePayComponent(
+        checkoutConfiguration: CheckoutConfiguration,
+        paymentMethod: PaymentMethod,
+    ): GooglePayComponent {
+        val currentComponentId = checkNotNull(componentId) { "Google Pay component id is not set." }
+        return when (currentComponentId) {
             Constants.GOOGLE_PAY_SESSION_COMPONENT_KEY ->
-                createGooglePaySessionComponent(
-                    checkoutConfiguration,
-                    componentId,
-                    paymentMethod
-                )
+                componentFactory?.invoke(currentComponentId, checkoutConfiguration, paymentMethod)
+                    ?: createGooglePaySessionComponent(checkoutConfiguration, currentComponentId, paymentMethod)
 
             Constants.GOOGLE_PAY_ADVANCED_COMPONENT_KEY ->
-                createGooglePayAdvancedComponent(
-                    checkoutConfiguration,
-                    componentId,
-                    paymentMethod
-                )
+                componentFactory?.invoke(currentComponentId, checkoutConfiguration, paymentMethod)
+                    ?: createGooglePayAdvancedComponent(checkoutConfiguration, currentComponentId, paymentMethod)
 
-            else -> null
+            else -> throw IllegalStateException("Unknown Google Pay component id: $currentComponentId")
         }
     }
 
@@ -195,6 +228,23 @@ class GooglePayComponentManager(
                         InstantPaymentType.GOOGLE_PAY,
                         isAvailable,
                         resultData
+                    )
+            )
+        ) {}
+    }
+
+    private fun sendErrorResult(
+        componentId: String,
+        exception: Exception,
+    ) {
+        componentFlutterInterface.onComponentCommunication(
+            ComponentCommunicationModel(
+                type = ComponentCommunicationType.RESULT,
+                componentId = componentId,
+                paymentResult =
+                    PaymentResultDTO(
+                        type = PaymentResultEnum.ERROR,
+                        reason = exception.message ?: "Google Pay start failed"
                     )
             )
         ) {}

@@ -141,7 +141,11 @@ class ComponentPlatformApi internal constructor(
         componentId: String,
     ) {
         when (instantPaymentConfigurationDTO.instantPaymentType) {
-            InstantPaymentType.GOOGLE_PAY -> googlePayComponentManager.start()
+            InstantPaymentType.GOOGLE_PAY ->
+                googlePayComponentManager.start(
+                    instantPaymentConfigurationDTO,
+                    componentId,
+                )
             InstantPaymentType.APPLE_PAY -> return
             InstantPaymentType.INSTANT ->
                 instantComponentManager.start(
