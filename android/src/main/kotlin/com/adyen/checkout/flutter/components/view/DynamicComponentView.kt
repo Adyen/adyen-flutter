@@ -35,6 +35,7 @@ class DynamicComponentView
         private var isSubmitting = false
         private var buttonComponent: ButtonComponent? = null
         private var lastReportedViewportHeight: Int? = null
+        private var pendingViewportHeight: Int? = null
         private var pendingResizeRunnable: Runnable? = null
         private var pendingHintAnimationRunnable: Runnable? = null
         private var pendingInteractionResetRunnable: Runnable? = null
@@ -58,15 +59,18 @@ class DynamicComponentView
                 widthMeasureSpec,
                 MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
             )
+        }
 
-            val viewportHeight = calculateFlutterViewportHeight()
-            if (viewportHeight > 0 && viewportHeight != lastReportedViewportHeight) {
-                lastReportedViewportHeight = viewportHeight
-                pendingResizeRunnable?.let { removeCallbacks(it) }
-                val runnable = Runnable { resizeFlutterViewport(viewportHeight) }
-                pendingResizeRunnable = runnable
-                post(runnable)
-            }
+        override fun onLayout(
+            changed: Boolean,
+            l: Int,
+            t: Int,
+            r: Int,
+            b: Int
+        ) {
+            super.onLayout(changed, l, t, r, b)
+
+            scheduleResizeFlutterViewport()
         }
 
         fun <T> addComponent(
@@ -101,9 +105,13 @@ class DynamicComponentView
             component.submit()
             resetInteractionBlocked()
             pendingHintAnimationRunnable?.let { removeCallbacks(it) }
-            val hintAnimationRunnable = Runnable { isHintAnimationEnabledOnTextInputFields(this, true) }
+            val hintAnimationRunnable =
+                Runnable {
+                    pendingHintAnimationRunnable = null
+                    isHintAnimationEnabledOnTextInputFields(this, true)
+                }
             pendingHintAnimationRunnable = hintAnimationRunnable
-            postDelayed(hintAnimationRunnable, 500)
+            postDelayed(hintAnimationRunnable, HINT_ANIMATION_RESET_DELAY_MS)
         }
 
         // Tracks an in-flight payment submission, so repeated submits (multi-tap, Flutter pay button) are ignored.
@@ -112,8 +120,7 @@ class DynamicComponentView
         }
 
         fun onDispose() {
-            pendingResizeRunnable?.let { removeCallbacks(it) }
-            pendingResizeRunnable = null
+            cancelPendingResize()
             pendingHintAnimationRunnable?.let { removeCallbacks(it) }
             pendingHintAnimationRunnable = null
             pendingInteractionResetRunnable?.let { removeCallbacks(it) }
@@ -186,6 +193,40 @@ class DynamicComponentView
             }
         }
 
+        private fun scheduleResizeFlutterViewport() {
+            val viewportHeight = calculateFlutterViewportHeight()
+            if (viewportHeight <= 0) {
+                return
+            }
+            if (viewportHeight == lastReportedViewportHeight) {
+                cancelPendingResize()
+                return
+            }
+            if (viewportHeight == pendingViewportHeight) {
+                return
+            }
+            cancelPendingResize()
+            pendingViewportHeight = viewportHeight
+            val runnable =
+                Runnable {
+                    pendingResizeRunnable = null
+                    pendingViewportHeight = null
+                    val settledHeight = calculateFlutterViewportHeight()
+                    if (settledHeight > 0 && settledHeight != lastReportedViewportHeight) {
+                        lastReportedViewportHeight = settledHeight
+                        resizeFlutterViewport(settledHeight)
+                    }
+                }
+            pendingResizeRunnable = runnable
+            post(runnable)
+        }
+
+        private fun cancelPendingResize() {
+            pendingResizeRunnable?.let { removeCallbacks(it) }
+            pendingResizeRunnable = null
+            pendingViewportHeight = null
+        }
+
         private fun calculateFlutterViewportHeight(): Int = ceil(measuredHeight / screenDensity).toInt()
 
         private fun resizeFlutterViewport(viewportHeight: Int) {
@@ -217,5 +258,9 @@ class DynamicComponentView
             val interactionResetRunnable = Runnable { interactionBlocked = false }
             pendingInteractionResetRunnable = interactionResetRunnable
             postDelayed(interactionResetRunnable, 1000)
+        }
+
+        private companion object {
+            const val HINT_ANIMATION_RESET_DELAY_MS = 500L
         }
     }
