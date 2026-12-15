@@ -1,6 +1,7 @@
 import 'package:adyen_checkout/adyen_checkout.dart';
 import 'package:adyen_checkout_example/config.dart';
 import 'package:adyen_checkout_example/network/service.dart';
+import 'package:adyen_checkout_example/settings/settings_notifier.dart';
 import 'package:flutter/foundation.dart';
 
 /// Backs the API-only (custom card / CSE) screen: it calls the payments
@@ -8,8 +9,12 @@ import 'package:flutter/foundation.dart';
 /// [AdyenCheckout.instance.handleAction].
 class ApiOnlyCheckoutRepository {
   final Service service;
+  final SettingsNotifier settingsNotifier;
 
-  ApiOnlyCheckoutRepository({required this.service});
+  ApiOnlyCheckoutRepository({
+    required this.service,
+    required this.settingsNotifier,
+  });
 
   String get channel =>
       defaultTargetPlatform == TargetPlatform.iOS ? 'iOS' : 'Android';
@@ -21,41 +26,45 @@ class ApiOnlyCheckoutRepository {
     return Config.iosReturnUrl;
   }
 
-  CheckoutConfiguration buildConfiguration() => CheckoutConfiguration(
-        environment: Config.environment,
-        clientKey: Config.clientKey,
-        cardConfiguration: const CardConfiguration(
-          showCardholderName: true,
-          showStorePaymentMethod: false,
-          showSupportedCardBrandLogos: true,
-        ),
-        googlePayConfiguration: defaultTargetPlatform == TargetPlatform.android
-            ? const GooglePayConfiguration(
-                googlePayEnvironment: Config.googlePayEnvironment,
-                countryCode: Config.countryCode,
-                emailRequired: true,
-              )
-            : null,
-        applePayConfiguration: defaultTargetPlatform == TargetPlatform.iOS &&
-                Config.merchantId.isNotEmpty
-            ? const ApplePayConfiguration(
-                merchantId: Config.merchantId,
-                merchantName: Config.merchantName,
-                amount: Config.amount,
-                countryCode: Config.countryCode,
-                applePaySummaryItems: [
-                  ApplePaySummaryItem(
-                    label: Config.merchantName,
-                    amount: Config.amount,
-                    type: ApplePaySummaryItemType.definite,
-                  ),
-                ],
-                buttonStyle: ApplePayButtonStyle(type: ApplePayButtonType.buy),
-                buttonWidth: 200,
-                buttonHeight: 48,
-              )
-            : null,
-      );
+  CheckoutConfiguration buildConfiguration() {
+    final settings = settingsNotifier.value;
+    return CheckoutConfiguration(
+      environment: Config.environment,
+      clientKey: Config.clientKey,
+      cardConfiguration: const CardConfiguration(
+        showCardholderName: true,
+        showStorePaymentMethod: false,
+        showSupportedCardBrandLogos: true,
+      ),
+      googlePayConfiguration: defaultTargetPlatform == TargetPlatform.android
+          ? GooglePayConfiguration(
+              googlePayEnvironment: Config.googlePayEnvironment,
+              countryCode: settings.countryCode,
+              emailRequired: true,
+            )
+          : null,
+      applePayConfiguration: defaultTargetPlatform == TargetPlatform.iOS &&
+              Config.merchantId.isNotEmpty
+          ? ApplePayConfiguration(
+              merchantId: Config.merchantId,
+              merchantName: Config.merchantName,
+              amount: settings.amount,
+              countryCode: settings.countryCode,
+              applePaySummaryItems: [
+                ApplePaySummaryItem(
+                  label: Config.merchantName,
+                  amount: settings.amount,
+                  type: ApplePaySummaryItemType.definite,
+                ),
+              ],
+              buttonStyle:
+                  const ApplePayButtonStyle(type: ApplePayButtonType.buy),
+              buttonWidth: 200,
+              buttonHeight: 48,
+            )
+          : null,
+    );
+  }
 
   Future<AdditionalDetailsResult> onAdditionalDetails(
     ActionComponentData data,

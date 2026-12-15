@@ -37,7 +37,9 @@ class Config {
 
   //Example data
   static const Amount amount = Amount(currency: "EUR", value: 11295);
-  static List<Map<String, dynamic>> get lineItems => [
+  static List<Map<String, dynamic>> get lineItems => lineItemsFor(amount);
+
+  static List<Map<String, dynamic>> lineItemsFor(Amount amount) => [
         {
           "quantity": 1,
           "amountExcludingTax": amount.value,

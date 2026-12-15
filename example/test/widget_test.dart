@@ -12,6 +12,7 @@ import 'package:adyen_checkout_example/screens/component/instant/instant_compone
 import 'package:adyen_checkout_example/screens/component/instant/instant_payment_methods.dart';
 import 'package:adyen_checkout_example/screens/component/instant/instant_session_component_screen.dart';
 import 'package:adyen_checkout_example/screens/component/session_component_screen.dart';
+import 'package:adyen_checkout_example/settings/settings_notifier.dart';
 import 'package:adyen_checkout_example/utils/dialog_builder.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -21,7 +22,8 @@ class CapturingSessionCheckoutRepository extends SessionCheckoutRepository {
   final Completer<Checkout> _setupCompleter = Completer<Checkout>();
   late CheckoutCallbacks callbacks;
 
-  CapturingSessionCheckoutRepository() : super(service: FakeService());
+  CapturingSessionCheckoutRepository()
+      : super(service: FakeService(), settingsNotifier: SettingsNotifier());
 
   @override
   Future<Checkout> setupCheckout({
@@ -76,8 +78,9 @@ class FakeService implements Service {
 
 void main() {
   test('session repository builds configuration directly from Config', () {
-    final sessionConfiguration =
-        SessionCheckoutRepository(service: FakeService()).buildConfiguration();
+    final sessionConfiguration = SessionCheckoutRepository(
+            service: FakeService(), settingsNotifier: SettingsNotifier())
+        .buildConfiguration();
 
     final applePay = sessionConfiguration.applePayConfiguration;
     expect(applePay?.amount.currency, Config.amount.currency);
@@ -94,8 +97,9 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
 
-    final configuration =
-        ApiOnlyCheckoutRepository(service: FakeService()).buildConfiguration();
+    final configuration = ApiOnlyCheckoutRepository(
+            service: FakeService(), settingsNotifier: SettingsNotifier())
+        .buildConfiguration();
 
     expect(
       configuration.googlePayConfiguration?.countryCode,
@@ -120,8 +124,10 @@ void main() {
   });
 
   test('repositories use the registered platform return URLs', () {
-    final sessionRepository = SessionCheckoutRepository(service: FakeService());
-    final apiOnlyRepository = ApiOnlyCheckoutRepository(service: FakeService());
+    final sessionRepository = SessionCheckoutRepository(
+        service: FakeService(), settingsNotifier: SettingsNotifier());
+    final apiOnlyRepository = ApiOnlyCheckoutRepository(
+        service: FakeService(), settingsNotifier: SettingsNotifier());
 
     expect(
       sessionRepository.determineReturnUrl(platform: TargetPlatform.android),
@@ -143,7 +149,8 @@ void main() {
 
   test('session requests include the shared line items', () async {
     final service = RecordingService();
-    final sessionRepository = SessionCheckoutRepository(service: service);
+    final sessionRepository = SessionCheckoutRepository(
+        service: service, settingsNotifier: SettingsNotifier());
 
     await sessionRepository.createSessionResponse();
 
@@ -197,7 +204,8 @@ void main() {
   testWidgets(
       'shows the checkout integration choices and navigates to card navigation',
       (tester) async {
-    await tester.pumpWidget(CheckoutExample(service: FakeService()));
+    await tester.pumpWidget(CheckoutExample(
+        service: FakeService(), settingsNotifier: SettingsNotifier()));
     expect(find.text('Card component'), findsOneWidget);
     expect(find.text('Multi component'), findsOneWidget);
 
@@ -210,7 +218,8 @@ void main() {
   });
 
   testWidgets('navigates to the instant flow choices', (tester) async {
-    await tester.pumpWidget(CheckoutExample(service: FakeService()));
+    await tester.pumpWidget(CheckoutExample(
+        service: FakeService(), settingsNotifier: SettingsNotifier()));
 
     expect(find.text('Instant component'), findsOneWidget);
     await tester.tap(find.text('Instant component'));
@@ -225,7 +234,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: ComponentNavigationScreen(
-          sessionRepository: SessionCheckoutRepository(service: FakeService()),
+          sessionRepository: SessionCheckoutRepository(
+              service: FakeService(), settingsNotifier: SettingsNotifier()),
           title: 'BLIK',
           txVariant: 'blik',
         ),
@@ -251,7 +261,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: InstantComponentNavigationScreen(
-          sessionRepository: SessionCheckoutRepository(service: FakeService()),
+          sessionRepository: SessionCheckoutRepository(
+              service: FakeService(), settingsNotifier: SettingsNotifier()),
         ),
       ),
     );
@@ -268,7 +279,8 @@ void main() {
   });
 
   testWidgets('navigates to multi component navigation', (tester) async {
-    await tester.pumpWidget(CheckoutExample(service: FakeService()));
+    await tester.pumpWidget(CheckoutExample(
+        service: FakeService(), settingsNotifier: SettingsNotifier()));
 
     await tester.tap(find.text('Multi component'));
     await tester.pumpAndSettle();
@@ -278,7 +290,8 @@ void main() {
   });
 
   testWidgets('navigates to custom card screen', (tester) async {
-    await tester.pumpWidget(CheckoutExample(service: FakeService()));
+    await tester.pumpWidget(CheckoutExample(
+        service: FakeService(), settingsNotifier: SettingsNotifier()));
 
     expect(find.text('Custom card (CSE)'), findsOneWidget);
     await tester.tap(find.text('Custom card (CSE)'));

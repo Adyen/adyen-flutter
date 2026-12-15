@@ -40,6 +40,26 @@ not part of this alpha.
   Kotlin is not supported yet. Make sure `android/gradle.properties` contains
   `android.builtInKotlin=false` and `android.newDsl=false`; Flutter adds them automatically when
   creating or migrating a project. See the [example app](example/android/gradle.properties).
+- Android `compileSdk` 37 or later.
+- [Kotlin 2.3.21](https://kotlinlang.org/docs/releases.html) or later. For Kotlin DSL builds,
+  migrate legacy `android.kotlinOptions` to
+  [`kotlin.compilerOptions`](https://kotlinlang.org/docs/gradle-compiler-options.html).
+- [AGP 9.4.1](https://developer.android.com/build/releases/gradle-plugin) or later with Gradle
+  9.6.0 or later. Older versions can bundle an R8 version that breaks native 3D Secure 2
+  payments in release builds with optimization enabled.
+- With AGP 8, pin R8 9.4.18 or later to support native 3D Secure 2 payments in release builds
+  with optimization enabled. Add the following to your `android/settings.gradle`, after the
+  `pluginManagement` block:
+  ```groovy
+  buildscript {
+      repositories {
+          google()
+      }
+      dependencies {
+          classpath "com.android.tools:r8:9.4.18"
+      }
+  }
+  ```
 
 Configure your backend return URL and forward incoming native returns to the native Checkout API:
 

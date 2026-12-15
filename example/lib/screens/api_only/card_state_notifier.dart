@@ -4,15 +4,20 @@ import 'package:adyen_checkout/adyen_checkout.dart';
 import 'package:adyen_checkout_example/config.dart';
 import 'package:adyen_checkout_example/repositories/api_only_checkout_repository.dart';
 import 'package:adyen_checkout_example/screens/api_only/card_state.dart';
+import 'package:adyen_checkout_example/settings/settings_notifier.dart';
 import 'package:flutter/material.dart';
 
 class CardStateNotifier extends ValueNotifier<CardState> {
   final ApiOnlyCheckoutRepository repository;
+  final SettingsNotifier settingsNotifier;
   final formKey = GlobalKey<FormState>();
   final cardDetailsTriggerThreshold = 6;
   Timer? _throttleTimer;
 
-  CardStateNotifier({required this.repository}) : super(CardState());
+  CardStateNotifier({
+    required this.repository,
+    required this.settingsNotifier,
+  }) : super(CardState());
 
   Future<void> updateCardNumber(String cardNumber) async {
     final trimmed = cardNumber.replaceAll(' ', '').trim();
@@ -109,6 +114,7 @@ class CardStateNotifier extends ValueNotifier<CardState> {
 
     value = value.copyWith(loading: true);
     try {
+      final settings = settingsNotifier.value;
       final encryptedCard = await _createEncryptedCard();
       final threeDS2SdkVersion =
           await AdyenCheckout.instance.getThreeDS2SdkVersion();
@@ -118,8 +124,8 @@ class CardStateNotifier extends ValueNotifier<CardState> {
         'reference':
             'flutter-custom-card_${DateTime.now().millisecondsSinceEpoch}',
         'returnUrl': repository.determineReturnUrl(),
-        'amount': Config.amount.toJson(),
-        'countryCode': Config.countryCode,
+        'amount': settings.amount.toJson(),
+        'countryCode': settings.countryCode,
         'channel': repository.channel,
         'recurringProcessingModel': 'CardOnFile',
         'shopperInteraction': 'Ecommerce',

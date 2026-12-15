@@ -1,8 +1,9 @@
 import 'package:adyen_checkout/adyen_checkout.dart';
-import 'package:adyen_checkout_example/config.dart';
 import 'package:adyen_checkout_example/repositories/session_checkout_repository.dart';
 import 'package:adyen_checkout_example/screens/component/multi_component/multi_component_view.dart';
+import 'package:adyen_checkout_example/settings/settings_notifier.dart';
 import 'package:adyen_checkout_example/utils/dialog_builder.dart';
+import 'package:adyen_checkout_example/utils/provider.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 
@@ -126,8 +127,9 @@ class _MultiComponentSessionScreenState
       return const Center(child: Text('Checkout not available'));
     }
 
+    final settings = Provider.of<SettingsNotifier>(context).value;
     final isBlikSupported =
-        Config.countryCode == 'PL' && Config.amount.currency == 'PLN';
+        settings.countryCode == 'PL' && settings.currency == 'PLN';
 
     final cardMethod = checkout.paymentMethods.firstWhereOrNull(
       (m) => m.type == 'scheme',
