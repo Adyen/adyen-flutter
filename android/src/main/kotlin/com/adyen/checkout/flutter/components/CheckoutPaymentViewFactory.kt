@@ -4,9 +4,8 @@ import android.content.Context
 import androidx.fragment.app.FragmentActivity
 import androidx.compose.runtime.mutableStateOf
 import com.adyen.checkout.core.action.data.ActionData
-import com.adyen.checkout.core.components.data.model.paymentmethod.PaymentMethod
-import com.adyen.checkout.core.components.data.model.paymentmethod.PaymentMethodResponse
-import com.adyen.checkout.core.components.data.model.paymentmethod.StoredPaymentMethod
+import com.adyen.checkout.core.common.CheckoutContext
+import com.adyen.checkout.core.components.paymentmethod.PaymentMethod
 import com.adyen.checkout.flutter.generated.AdyenPigeonError
 import com.adyen.checkout.flutter.generated.CheckoutCallbacksFlutterApi
 import com.adyen.checkout.flutter.generated.CheckoutPaymentViewParamsDTO
@@ -38,7 +37,12 @@ internal class CheckoutPaymentViewFactory(
             val checkoutContext =
                 checkoutHolder.get(params.checkoutId)
                     ?: throw AdyenPigeonError(ErrorCodes.CHECKOUT_NOT_FOUND, "Checkout is no longer active.")
-            val paymentMethod = deserializePaymentMethod(params.paymentMethodJson, params.isStoredPaymentMethod)
+            val paymentMethod =
+                resolvePaymentMethod(
+                    checkoutContext = checkoutContext,
+                    json = params.paymentMethodJson,
+                    isStoredPaymentMethod = params.isStoredPaymentMethod,
+                )
             val actionData = mutableStateOf<ActionData?>(null)
             val callbacks =
                 callbacksBridge.createCallbacks(
@@ -67,15 +71,33 @@ internal class CheckoutPaymentViewFactory(
         }
     }
 
-    private fun deserializePaymentMethod(
+    private fun resolvePaymentMethod(
+        checkoutContext: CheckoutContext,
         json: String,
         isStoredPaymentMethod: Boolean,
-    ): PaymentMethodResponse {
+    ): PaymentMethod {
         val jsonObject = JSONObject(json)
+        val id = jsonObject.optString("id").takeIf { it.isNotEmpty() }
+        val type = jsonObject.optString("type").takeIf { it.isNotEmpty() }
         return if (isStoredPaymentMethod) {
-            StoredPaymentMethod.SERIALIZER.deserialize(jsonObject)
+            checkoutContext.paymentMethods.stored.firstOrNull { it.id == id }
+                ?: throw AdyenPigeonError(
+                    ErrorCodes.PAYMENT_METHOD_FAILURE,
+                    "Stored payment method not found in active checkout.",
+                )
         } else {
-            PaymentMethod.SERIALIZER.deserialize(jsonObject)
+            val regular = checkoutContext.paymentMethods.regular
+            val match =
+                if (id != null) {
+                    regular.firstOrNull { it.id == id }
+                } else {
+                    regular.firstOrNull { it.type == type }
+                }
+            match
+                ?: throw AdyenPigeonError(
+                    ErrorCodes.PAYMENT_METHOD_FAILURE,
+                    "Payment method not found in active checkout.",
+                )
         }
     }
 }

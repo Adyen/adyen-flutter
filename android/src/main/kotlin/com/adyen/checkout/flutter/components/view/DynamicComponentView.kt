@@ -16,10 +16,8 @@ import com.adyen.checkout.core.components.CheckoutAction
 import com.adyen.checkout.core.components.CheckoutCallbacks
 import com.adyen.checkout.core.components.CheckoutController
 import com.adyen.checkout.core.components.CheckoutPaymentMethod
-import com.adyen.checkout.core.components.CheckoutTarget
 import com.adyen.checkout.core.components.SessionCheckoutCallbacks
-import com.adyen.checkout.core.components.data.model.paymentmethod.PaymentMethodResponse
-import com.adyen.checkout.core.components.data.model.paymentmethod.StoredPaymentMethod
+import com.adyen.checkout.core.components.paymentmethod.PaymentMethod
 import com.adyen.checkout.flutter.components.CheckoutComponentRegistry
 import com.adyen.checkout.flutter.components.ComponentPlatformEventHandler
 import com.adyen.checkout.flutter.generated.CheckoutEventDTO
@@ -68,29 +66,23 @@ internal class DynamicComponentView
 
         fun addV6Component(
             activity: ComponentActivity,
-            paymentMethod: PaymentMethodResponse,
+            paymentMethod: PaymentMethod,
             checkoutContext: CheckoutContext,
             callbacks: CheckoutCallbacks,
             actionData: MutableState<ActionData?>,
         ) {
-            val target =
-                when (paymentMethod) {
-                    is StoredPaymentMethod -> CheckoutTarget.StoredPaymentMethod(paymentMethod.id)
-                    else -> CheckoutTarget.PaymentMethod(paymentMethod.type.orEmpty())
-                }
-
             val view =
                 ComposeView(activity).apply {
                     setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
                     setContent {
                         val coroutineScope = rememberCoroutineScope()
                         val controller =
-                            remember(target, checkoutContext, callbacks) {
+                            remember(paymentMethod, checkoutContext, callbacks) {
                                 when {
                                     checkoutContext is CheckoutContext.Sessions &&
                                         callbacks is SessionCheckoutCallbacks ->
                                         CheckoutController(
-                                            target = target,
+                                            paymentMethod = paymentMethod,
                                             context = checkoutContext,
                                             callbacks = callbacks,
                                             coroutineScope = coroutineScope,

@@ -130,7 +130,7 @@ extension BillingAddressModeDTO {
 }
 
 extension FieldVisibilityDTO {
-    func toNativeFieldVisibility() -> AdyenCard.CardConfiguration.FieldVisibility {
+    func toNativeFieldVisibility() -> Adyen.CheckoutFieldVisibility {
         switch self {
         case .show: return .show
         case .hide: return .hide

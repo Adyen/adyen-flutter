@@ -17,6 +17,10 @@ import com.adyen.checkout.core.components.CheckoutController
 import com.adyen.checkout.core.components.CheckoutLogLevel
 import com.adyen.checkout.core.common.CheckoutResultCode
 import com.adyen.checkout.core.components.CheckoutAction
+import com.adyen.checkout.core.components.paymentmethod.CardPaymentMethod
+import com.adyen.checkout.core.components.paymentmethod.RegularPaymentMethod
+import com.adyen.checkout.core.components.paymentmethod.StoredCardPaymentMethod
+import com.adyen.checkout.core.components.paymentmethod.StoredPaymentMethod
 import com.adyen.checkout.core.error.CheckoutError
 import com.adyen.checkout.dropin.DropIn
 import com.adyen.checkout.dropin.DropInLauncher
@@ -370,38 +374,47 @@ internal class CheckoutPlatformApi(
         com.adyen.checkout.core.sessions
             .SessionResponse(id, sessionData)
 
-    private fun CheckoutContext.Sessions.toSessionSetupResult(checkoutId: String): CheckoutSetupResultDTO {
-        val methods = checkoutSession.sessionSetupResponse.paymentMethods
-        return CheckoutSetupResultDTO(
+    private fun CheckoutContext.Sessions.toSessionSetupResult(checkoutId: String): CheckoutSetupResultDTO =
+        CheckoutSetupResultDTO(
             checkoutId = checkoutId,
-            regularPaymentMethodsJson = serializeMethods(methods?.paymentMethods.orEmpty()),
-            storedPaymentMethodsJson = serializeStoredMethods(methods?.storedPaymentMethods.orEmpty()),
+            regularPaymentMethodsJson = serializeRegularMethods(paymentMethods.regular),
+            storedPaymentMethodsJson = serializeStoredMethods(paymentMethods.stored),
         )
-    }
 
-    private fun serializeMethods(
-        methods: List<com.adyen.checkout.core.components.data.model.paymentmethod.PaymentMethod>,
-    ): String {
+    private fun serializeRegularMethods(methods: List<RegularPaymentMethod>): String {
         val array = JSONArray()
         methods.forEach { method ->
-            array.put(
-                com.adyen.checkout.core.components.data.model.paymentmethod.PaymentMethod.SERIALIZER
-                    .serialize(method)
-            )
+            val json =
+                JSONObject().apply {
+                    put("id", method.id)
+                    put("type", method.type)
+                    put("name", method.name)
+                    if (method is CardPaymentMethod) {
+                        put("brands", JSONArray(method.brands.map { it.txVariant }))
+                        method.fundingSource?.let { put("fundingSource", it.value) }
+                    }
+                }
+            array.put(json)
         }
         return array.toString()
     }
 
-    private fun serializeStoredMethods(
-        methods: List<com.adyen.checkout.core.components.data.model.paymentmethod.StoredPaymentMethod>,
-    ): String {
+    private fun serializeStoredMethods(methods: List<StoredPaymentMethod>): String {
         val array = JSONArray()
         methods.forEach { method ->
-            array.put(
-                com.adyen.checkout.core.components.data.model.paymentmethod.StoredPaymentMethod.SERIALIZER.serialize(
-                    method
-                )
-            )
+            val json =
+                JSONObject().apply {
+                    put("id", method.id)
+                    put("type", method.type)
+                    put("name", method.name)
+                    if (method is StoredCardPaymentMethod) {
+                        put("brand", method.brand.txVariant)
+                        put("lastFour", method.lastFour)
+                        put("expiryMonth", method.expiryMonth)
+                        put("expiryYear", method.expiryYear)
+                    }
+                }
+            array.put(json)
         }
         return array.toString()
     }

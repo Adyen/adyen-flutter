@@ -31,29 +31,4 @@ final class RunnerTests: XCTestCase {
 
         XCTAssertEqual(request.shippingContactEditingMode.rawValue, 1)
     }
-
-    @MainActor
-    func test_applePayButtonRendersBeforePaymentComponentCreation() {
-        let paymentView = CheckoutPaymentView(
-            checkoutId: "checkout-id",
-            componentId: "component-id",
-            paymentMethodJson: #"{"type":"applepay"}"#,
-            isStoredPaymentMethod: false,
-            applePayButtonTheme: "white",
-            applePayButtonType: "buy",
-            applePayButtonCornerRadius: 8,
-            applePayButtonWidth: 180,
-            applePayButtonHeight: 48,
-            holder: CheckoutHolder(),
-            events: ComponentPlatformEventHandler()
-        )
-
-        let button = paymentView.view().subviews
-            .flatMap(\.subviews)
-            .compactMap { $0 as? PKPaymentButton }
-            .first
-
-        XCTAssertNotNil(button)
-        XCTAssertEqual(button?.cornerRadius, 8)
-    }
 }

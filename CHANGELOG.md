@@ -46,11 +46,11 @@
   than collapsing from a large one.
 - `AdyenCheckout.encryptBin` is not supported on iOS and throws an `Unsupported` error, because
   the native iOS SDK no longer exposes BIN encryption publicly. Card encryption on both platforms
-  now uses the native `Encryptor` (Android) and `CheckoutEncryptor` (iOS), which no longer
-  validate the card before encrypting.
+  now uses the native `CheckoutEncryptor` on both platforms, which no longer validate the card
+  before encrypting.
 - Native dependencies now track development builds instead of `6.0.0-alpha.1`: Android resolves the
-  weekly Sunday snapshot (`2026.11.29-SNAPSHOT`) from Central Portal Snapshots, and iOS pins
-  `adyen-ios` `develop` to commit `396ccaa` via Swift Package Manager.
+  weekly Sunday snapshot (`2026.12.13-SNAPSHOT`) from Central Portal Snapshots, and iOS pins
+  `adyen-ios` `develop` to commit `7b1a0bd` via Swift Package Manager.
 - `CheckoutConfiguration.amount` and `CheckoutConfiguration.countryCode` are removed. The amount was
   ignored on Android (the native SDK removed it) and only used for Apple Pay on iOS. They now live
   on the payment methods that need them: `ApplePayConfiguration.amount`/`countryCode` and

@@ -16,7 +16,7 @@ internal struct EncodableActionComponentData: Encodable {
 
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(data.details.encodable, forKey: .details)
+        try container.encode(data.details, forKey: .details)
         try container.encodeIfPresent(data.paymentData, forKey: .paymentData)
     }
 

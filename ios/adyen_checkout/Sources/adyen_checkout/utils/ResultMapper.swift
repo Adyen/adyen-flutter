@@ -4,24 +4,47 @@ import Foundation
 
 extension Checkout {
     func setupResult(checkoutId: String) throws -> CheckoutSetupResultDTO {
-        let methods = PaymentMethods(regular: paymentMethods, stored: storedPaymentMethods)
-        let encoded = try JSONEncoder().encode(methods)
-        guard let object = try JSONSerialization.jsonObject(with: encoded) as? [String: Any],
-              let regular = object["paymentMethods"],
-              let stored = object["storedPaymentMethods"] else {
-            throw AdyenPigeonError(code: ErrorCodes.invalidPaymentMethods, message: "Unable to encode payment methods.", details: nil)
+        let regularObjects: [[String: Any]] = paymentMethods.regular.map { method in
+            var object: [String: Any] = [
+                "id": method.id,
+                "type": method.type.rawValue,
+                "name": method.name
+            ]
+            if let card = method as? CardPaymentMethod {
+                object["brands"] = card.brands.map(\.rawValue)
+                if let fundingSource = card.fundingSource {
+                    object["fundingSource"] = fundingSource.rawValue
+                }
+            }
+            return object
         }
-        let regularData = try JSONSerialization.data(withJSONObject: regular)
-        let storedData = try JSONSerialization.data(withJSONObject: stored)
-        guard let regularJson = String(data: regularData, encoding: .utf8),
-              let storedJson = String(data: storedData, encoding: .utf8) else {
-            throw AdyenPigeonError(code: ErrorCodes.invalidPaymentMethods, message: "Unable to encode payment methods.", details: nil)
+        let storedObjects: [[String: Any]] = paymentMethods.stored.map { method in
+            var object: [String: Any] = [
+                "id": method.id,
+                "type": method.type.rawValue,
+                "name": method.name
+            ]
+            if let card = method as? StoredCardPaymentMethod {
+                object["brand"] = card.brand.rawValue
+                object["lastFour"] = card.lastFour
+                object["expiryMonth"] = card.expiryMonth
+                object["expiryYear"] = card.expiryYear
+            }
+            return object
         }
         return CheckoutSetupResultDTO(
             checkoutId: checkoutId,
-            regularPaymentMethodsJson: regularJson,
-            storedPaymentMethodsJson: storedJson
+            regularPaymentMethodsJson: try encodeJsonArray(regularObjects),
+            storedPaymentMethodsJson: try encodeJsonArray(storedObjects)
         )
+    }
+
+    private func encodeJsonArray(_ objects: [[String: Any]]) throws -> String {
+        let data = try JSONSerialization.data(withJSONObject: objects)
+        guard let json = String(data: data, encoding: .utf8) else {
+            throw AdyenPigeonError(code: ErrorCodes.invalidPaymentMethods, message: "Unable to encode payment methods.", details: nil)
+        }
+        return json
     }
 }
 

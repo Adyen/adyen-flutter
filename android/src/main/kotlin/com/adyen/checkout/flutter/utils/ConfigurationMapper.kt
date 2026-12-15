@@ -1,11 +1,11 @@
 package com.adyen.checkout.flutter.utils
 
 import com.adyen.checkout.card.BillingAddressMode
-import com.adyen.checkout.card.FieldVisibility as SdkFieldVisibility
 import com.adyen.checkout.card.InstallmentConfiguration
 import com.adyen.checkout.card.InstallmentOptions
 import com.adyen.checkout.card.card
 import com.adyen.checkout.core.common.CardBrand
+import com.adyen.checkout.core.common.CheckoutFieldVisibility as SdkFieldVisibility
 import com.adyen.checkout.core.common.Environment as SdkEnvironment
 import com.adyen.checkout.core.components.AnalyticsConfiguration
 import com.adyen.checkout.core.components.AnalyticsLevel

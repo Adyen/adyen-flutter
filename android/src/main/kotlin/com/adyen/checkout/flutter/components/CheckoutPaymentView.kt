@@ -7,7 +7,7 @@ import androidx.fragment.app.FragmentActivity
 import com.adyen.checkout.core.action.data.ActionData
 import com.adyen.checkout.core.common.CheckoutContext
 import com.adyen.checkout.core.components.CheckoutCallbacks
-import com.adyen.checkout.core.components.data.model.paymentmethod.PaymentMethodResponse
+import com.adyen.checkout.core.components.paymentmethod.PaymentMethod
 import com.adyen.checkout.flutter.components.view.DynamicComponentView
 import io.flutter.plugin.platform.PlatformView
 
@@ -16,7 +16,7 @@ internal class CheckoutPaymentView(
     context: Context,
     checkoutId: String,
     componentId: String,
-    paymentMethod: PaymentMethodResponse,
+    paymentMethod: PaymentMethod,
     checkoutContext: CheckoutContext,
     callbacks: CheckoutCallbacks,
     actionData: MutableState<ActionData?>,

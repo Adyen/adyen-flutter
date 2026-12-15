@@ -231,9 +231,10 @@ CheckoutPaymentComponent (lib/src/components/checkout_payment_component.dart)
 ### Adding a New Payment Method with Native UI
 
 **Do not create per-payment-method factories.** The generic `CheckoutPaymentViewFactory` /
-`CheckoutPaymentView` pair renders any payment method type: `paymentMethod.type` is passed
-straight to the native v6 SDK (`CheckoutTarget.PaymentMethod(...)` on Android,
-`checkout.createPaymentComponent(for:)` on iOS), which resolves the concrete component.
+`CheckoutPaymentView` pair renders any payment method type. It resolves the typed `PaymentMethod`
+from the checkout's `paymentMethods` (by `id`; regular methods fall back to `type` only when no
+`id` is provided) and passes it to `CheckoutController(paymentMethod:...)` on Android or
+`checkout.createPaymentComponent(for:)` on iOS, which resolves the concrete component.
 
 Before adding anything, check whether the native v6 SDK (adyen-android/adyen-ios) already
 registers a component for the payment method's `txVariant` in its own registry (Android:
