@@ -1,5 +1,10 @@
 ## 1.16.0 (in development)
 
+### New
+
+- Payment method disclaimers returned by `/paymentMethods` are now displayed in Drop-in and can be
+  displayed in your own payment method list when you use components.
+
 ### Changed
 
 - **Breaking (iOS):** The plugin is now integrated with Swift Package Manager only. CocoaPods is no
