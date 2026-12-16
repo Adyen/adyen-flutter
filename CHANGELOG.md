@@ -7,6 +7,10 @@
 - **Breaking:** The minimum supported Flutter version is raised from 3.16.0 to 3.27.0.
 - **Breaking:** The minimum supported Dart SDK is raised from 3.2.0 to 3.6.0, the Dart version
   bundled with Flutter 3.27.
+- Dependency versions:
+  | Name | Version |
+  |---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------|
+  | [Android Drop-in/Components](https://docs.adyen.com/online-payments/release-notes/?title%5B0%5D=Android+Components%2FDrop-in&version%5B0%5D=5.23.0) | 5.22.0 -> **5.23.0** |
 
 ### Improved
 
