@@ -1,6 +1,6 @@
 name: adyen_checkout
 description: Adyen checkout library for Flutter. Accept payments with cards, wallets and local payment methods in your app using our Drop-in and Components.
-version: 1.13.0
+version: 1.16.0
 repository: https://github.com/Adyen/adyen-flutter
 issue_tracker: https://github.com/Adyen/adyen-flutter/issues
 documentation: https://docs.adyen.com/online-payments/build-your-integration
@@ -13,8 +13,8 @@ topics:
   - ecommerce
 
 environment:
-  sdk: ^3.2.0
-  flutter: ">=3.16.0"
+  sdk: ^3.6.0
+  flutter: ">=3.27.0"
 
 dependencies:
   flutter:
@@ -25,8 +25,8 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: 4.0.0
-  leak_tracker_flutter_testing: ^3.0.10
+  flutter_lints: 5.0.0
+  leak_tracker_flutter_testing: ^3.0.8
   pigeon: 21.1.0
 
 flutter:

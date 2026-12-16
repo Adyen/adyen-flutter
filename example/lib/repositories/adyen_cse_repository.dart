@@ -3,7 +3,10 @@ import 'package:adyen_checkout_example/config.dart';
 import 'package:adyen_checkout_example/repositories/adyen_base_repository.dart';
 
 class AdyenCseRepository extends AdyenBaseRepository {
-  AdyenCseRepository({required super.service});
+  AdyenCseRepository({
+    required super.service,
+    required super.settingsNotifier,
+  });
 
   Future<Map<String, dynamic>> payments({
     required EncryptedCard encryptedCard,
@@ -12,7 +15,11 @@ class AdyenCseRepository extends AdyenBaseRepository {
     String returnUrl = await determineBaseReturnUrl();
     returnUrl += "/adyenPayment";
     final requestBody = <String, Object>{
-      "amount": {"currency": "EUR", "value": 10000},
+      "amount": {
+        "currency": settings.currency,
+        "value": settings.amountMinorUnits
+      },
+      "countryCode": settings.countryCode,
       "reference": "flutter-test_${DateTime.now().millisecondsSinceEpoch}",
       "paymentMethod": {
         "type": "scheme",

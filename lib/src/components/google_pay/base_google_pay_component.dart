@@ -46,7 +46,7 @@ abstract class BaseGooglePayComponent extends StatefulWidget {
     AdyenLogger? adyenLogger,
   }) : adyenLogger = adyenLogger ?? AdyenLogger.instance;
 
-  void handleComponentCommunication(ComponentCommunicationModel event);
+  void handleComponentCommunication(ComponentCommunicationModel event) {}
 
   void onFinished(PaymentResultDTO paymentResultDTO);
 

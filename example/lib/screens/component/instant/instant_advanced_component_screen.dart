@@ -3,7 +3,9 @@
 import 'package:adyen_checkout/adyen_checkout.dart';
 import 'package:adyen_checkout_example/config.dart';
 import 'package:adyen_checkout_example/repositories/adyen_instant_component_repository.dart';
+import 'package:adyen_checkout_example/settings/settings_notifier.dart';
 import 'package:adyen_checkout_example/utils/dialog_builder.dart';
+import 'package:adyen_checkout_example/utils/provider.dart';
 import 'package:flutter/material.dart';
 
 class InstantAdvancedComponentScreen extends StatelessWidget {
@@ -41,11 +43,12 @@ class InstantAdvancedComponentScreen extends StatelessWidget {
             onAdditionalDetails: repository.onAdditionalDetails,
           );
 
+          final settings = Provider.read<SettingsNotifier>(context).value;
           final InstantComponentConfiguration instantComponentConfiguration =
               InstantComponentConfiguration(
             environment: Config.environment,
             clientKey: Config.clientKey,
-            countryCode: Config.countryCode,
+            countryCode: settings.countryCode,
           );
 
           final payPalPaymentMethodResponse =

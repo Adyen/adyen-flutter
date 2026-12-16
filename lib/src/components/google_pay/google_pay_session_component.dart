@@ -29,9 +29,6 @@ class GooglePaySessionComponent extends BaseGooglePayComponent {
   });
 
   @override
-  void handleComponentCommunication(ComponentCommunicationModel event) {}
-
-  @override
   void onFinished(PaymentResultDTO paymentResultDTO) {
     final ResultCode resultCode =
         paymentResultDTO.result?.toResultCode() ?? ResultCode.unknown;

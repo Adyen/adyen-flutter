@@ -68,7 +68,7 @@ localization [documentation](https://adyen.github.io/adyen-ios/5.17.0/documentat
 | Korean                 | ko-KR       |          |
 | Latvian                | lv-LV       |          |
 | Lithuanian             | lt-LT       |          |
-| Norwegian              | no-NO       |          |
+| Norwegian              | nb-NO       |          |
 | Polish                 | pl-PL       |          |
 | Portuguese - Brazil    | pt-BR       |          |
 | Portuguese - Portugal  | pt-PT       |          |

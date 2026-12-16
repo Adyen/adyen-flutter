@@ -3,7 +3,10 @@
 import 'package:adyen_checkout/adyen_checkout.dart';
 import 'package:adyen_checkout_example/config.dart';
 import 'package:adyen_checkout_example/repositories/adyen_apple_pay_component_repository.dart';
+import 'package:adyen_checkout_example/settings/settings.dart';
+import 'package:adyen_checkout_example/settings/settings_notifier.dart';
 import 'package:adyen_checkout_example/utils/dialog_builder.dart';
+import 'package:adyen_checkout_example/utils/provider.dart';
 import 'package:flutter/material.dart';
 
 class ApplePaySessionComponentScreen extends StatelessWidget {
@@ -16,6 +19,7 @@ class ApplePaySessionComponentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = Provider.read<SettingsNotifier>(context).value;
     return Scaffold(
       appBar: AppBar(title: const Text('Adyen Apple Pay component')),
       body: SafeArea(
@@ -24,7 +28,7 @@ class ApplePaySessionComponentScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 40),
-              _buildAdyenApplePaySessionComponent()
+              _buildAdyenApplePaySessionComponent(settings)
             ],
           ),
         ),
@@ -32,13 +36,13 @@ class ApplePaySessionComponentScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAdyenApplePaySessionComponent() {
+  Widget _buildAdyenApplePaySessionComponent(Settings settings) {
     final ApplePayComponentConfiguration applePayComponentConfiguration =
         ApplePayComponentConfiguration(
       environment: Config.environment,
       clientKey: Config.clientKey,
-      countryCode: Config.countryCode,
-      applePayConfiguration: _createApplePayConfiguration(),
+      countryCode: settings.countryCode,
+      applePayConfiguration: _createApplePayConfiguration(settings),
     );
 
     return FutureBuilder<SessionCheckout>(
@@ -78,16 +82,16 @@ class ApplePaySessionComponentScreen extends StatelessWidget {
     );
   }
 
-  ApplePayConfiguration _createApplePayConfiguration() {
+  ApplePayConfiguration _createApplePayConfiguration(Settings settings) {
     return ApplePayConfiguration(
       merchantId: Config.merchantId,
       merchantName: Config.merchantName,
       allowOnboarding: true,
-      applePaySummaryItems: _buildApplePaySummaryItems(),
+      applePaySummaryItems: _buildApplePaySummaryItems(settings),
       applePayShippingType: ApplePayShippingType.shipping,
       supportsCouponCode:
           false, //The amount cannot be changed in a session flow.
-      shippingMethods: _buildShippingMethods(),
+      shippingMethods: _buildShippingMethods(settings),
       onSelectShippingMethod: _onSelectShippingMethod,
       onAuthorize: _onAuthorize,
     );
@@ -113,7 +117,7 @@ class ApplePaySessionComponentScreen extends StatelessWidget {
     return const ApplePayAuthorizationResult.success();
   }
 
-  List<ApplePaySummaryItem> _buildApplePaySummaryItems() {
+  List<ApplePaySummaryItem> _buildApplePaySummaryItems(Settings settings) {
     const productAAmount = 8000;
     const productBAmount = 2295;
     const shippingAmount = 1000;
@@ -121,29 +125,29 @@ class ApplePaySessionComponentScreen extends StatelessWidget {
     return [
       ApplePaySummaryItem(
         label: "Product A",
-        amount: Amount(value: productAAmount, currency: Config.amount.currency),
+        amount: Amount(value: productAAmount, currency: settings.currency),
         type: ApplePaySummaryItemType.definite,
       ),
       ApplePaySummaryItem(
         label: "Product B",
-        amount: Amount(value: productBAmount, currency: Config.amount.currency),
+        amount: Amount(value: productBAmount, currency: settings.currency),
         type: ApplePaySummaryItemType.definite,
       ),
       ApplePaySummaryItem(
         label: "Shipping",
-        amount: Amount(value: shippingAmount, currency: Config.amount.currency),
+        amount: Amount(value: shippingAmount, currency: settings.currency),
         type: ApplePaySummaryItemType.definite,
       ),
       ApplePaySummaryItem(
         label: "Total",
-        amount: Config.amount, //In sessions, the amount cannot be changed
+        amount: settings.amount, //In sessions, the amount cannot be changed
         type: ApplePaySummaryItemType.definite,
       ),
     ];
   }
 
   // Session flow uses a fixed amount, so shipping methods must not change the total amount.
-  List<ApplePayShippingMethod> _buildShippingMethods() {
+  List<ApplePayShippingMethod> _buildShippingMethods(Settings settings) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
 
@@ -151,7 +155,7 @@ class ApplePaySessionComponentScreen extends StatelessWidget {
       ApplePayShippingMethod(
         label: "Standard shipping",
         detail: "DHL",
-        amount: Amount(value: 0, currency: Config.amount.currency),
+        amount: Amount(value: 0, currency: settings.currency),
         identifier: "identifier 1",
         startDate: today.add(const Duration(days: 2)),
         endDate: today.add(const Duration(days: 5)),
@@ -159,7 +163,7 @@ class ApplePaySessionComponentScreen extends StatelessWidget {
       ApplePayShippingMethod(
         label: "Store pick up",
         detail: "Weekdays, from 9:00 am to 6:00 pm",
-        amount: Amount(value: 0, currency: Config.amount.currency),
+        amount: Amount(value: 0, currency: settings.currency),
         identifier: "identifier 2",
       ),
     ];
