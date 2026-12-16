@@ -50,16 +50,22 @@ class CheckoutPlatformApi(
     ) {
         activity.lifecycleScope.launch(Dispatchers.IO) {
             val sessionModel = SessionModel(sessionId, sessionData)
-            determineSessionConfiguration(configuration)?.let { sessionConfiguration ->
-                when (val sessionResult = CheckoutSessionProvider.createSession(sessionModel, sessionConfiguration)) {
-                    is CheckoutSessionResult.Error -> callback(Result.failure(sessionResult.exception))
-                    is CheckoutSessionResult.Success ->
-                        onSessionSuccessfullyCreated(
-                            sessionResult,
-                            sessionModel,
-                            callback
-                        )
+            val sessionConfiguration =
+                try {
+                    determineSessionConfiguration(configuration)
+                        ?: throw IllegalArgumentException("Configuration is not valid")
+                } catch (exception: Exception) {
+                    callback(Result.failure(exception))
+                    return@launch
                 }
+            when (val sessionResult = CheckoutSessionProvider.createSession(sessionModel, sessionConfiguration)) {
+                is CheckoutSessionResult.Error -> callback(Result.failure(sessionResult.exception))
+                is CheckoutSessionResult.Success ->
+                    onSessionSuccessfullyCreated(
+                        sessionResult,
+                        sessionModel,
+                        callback
+                    )
             }
         }
     }
