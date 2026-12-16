@@ -22,11 +22,8 @@
 - On Android: In the advanced flow, `AdyenGooglePayComponent` now uses the latest
   `GooglePayComponentConfiguration` when pressed instead of keeping the configuration from
   initialization.
-
-### Fixed
-
-- On Android: `AdyenCheckout.session.create` no longer crashes the app when the configuration is
-  invalid, for example because of an invalid client key. It now completes with a
+- On Android: Improved error handling of `AdyenCheckout.session.create`. When the configuration is
+  invalid, for example because of an invalid client key, it now completes with a
   `PlatformException` that you can catch.
 
 
