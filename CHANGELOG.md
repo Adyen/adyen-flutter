@@ -29,7 +29,7 @@
 - Dependency versions:
 
   | Dependency | Version |
-       |------------|---------|
+  |------------|---------|
   | [Android Drop-in/Components](https://docs.adyen.com/online-payments/release-notes/?title%5B0%5D=Android+Components%2FDrop-in&version%5B0%5D=5.23.0) | 5.22.0 -> **5.23.0** |
   | [iOS Drop-in/Components](https://docs.adyen.com/online-payments/release-notes/?title%5B0%5D=iOS+Components%2FDrop-in&version%5B0%5D=5.28.0) | 5.27.0 -> **5.28.0** |
 
