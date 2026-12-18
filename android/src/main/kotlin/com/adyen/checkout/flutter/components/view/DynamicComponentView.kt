@@ -19,7 +19,6 @@ import com.adyen.checkout.ui.core.AdyenComponentView
 import com.adyen.checkout.ui.core.internal.ui.ViewableComponent
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputLayout
-import kotlin.math.ceil
 
 class DynamicComponentView
     @JvmOverloads
@@ -28,7 +27,7 @@ class DynamicComponentView
         attrs: AttributeSet? = null,
         defStyle: Int = 0,
     ) : FrameLayout(context) {
-        private val screenDensity = resources.displayMetrics.density
+        private val viewportHeightReporter = ViewportHeightReporter(::resizeFlutterViewport)
         private var activity: ComponentActivity? = null
         private var componentFlutterApi: ComponentFlutterInterface? = null
         private var componentId: String = ""
@@ -61,9 +60,7 @@ class DynamicComponentView
         ) {
             super.onLayout(changed, l, t, r, b)
 
-            if (changed && measuredHeight > 0) {
-                resizeFlutterViewport(ceil(measuredHeight / screenDensity).toInt())
-            }
+            viewportHeightReporter.report(measuredHeight, resources.displayMetrics.density)
         }
 
         fun <T> addComponent(
@@ -80,6 +77,7 @@ class DynamicComponentView
         }
 
         fun onDispose() {
+            viewportHeightReporter.reset()
             activity = null
             componentFlutterApi = null
             interactionBlocked = false

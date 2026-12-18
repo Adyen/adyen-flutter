@@ -1,9 +1,14 @@
+import 'package:adyen_checkout/adyen_checkout.dart';
+import 'package:adyen_checkout/src/components/blik/blik_session_component.dart';
+import 'package:adyen_checkout/src/components/card/card_session_component.dart';
 import 'package:adyen_checkout/src/components/component_flutter_api.dart';
 import 'package:adyen_checkout/src/components/platform/android_platform_view.dart';
 import 'package:adyen_checkout/src/components/platform/base_platform_view_component.dart';
 import 'package:adyen_checkout/src/components/platform/component_container.dart';
+import 'package:adyen_checkout/src/components/platform/ios_platform_view.dart';
 import 'package:adyen_checkout/src/generated/platform_api.g.dart';
-import 'package:adyen_checkout/src/util/constants.dart';
+import 'package:adyen_checkout/src/util/dto_mapper.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,8 +16,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'utils/component_channel_mock.dart';
 
 void main() {
-  testWidgets('validation resizes the viewport without stretching the card',
-      (tester) async {
+  Future<void> checkLayout(
+      WidgetTester tester, BasePlatformViewComponent component,
+      {required bool reserveSpace, int firstHeight = 290}) async {
     const update =
         'dev.flutter.pigeon.adyen_checkout.ComponentPlatformInterface.updateViewHeight';
     mockPigeonChannel(update);
@@ -24,19 +30,19 @@ void main() {
       unmockPigeonChannel(ComponentChannels.dispose);
     });
 
-    final card = _CardView();
     await tester.pumpWidget(Directionality(
       textDirection: TextDirection.ltr,
-      child: SingleChildScrollView(child: card),
+      child: SingleChildScrollView(child: component),
     ));
-    final surface = find.byType(AndroidPlatformView);
-    final initialSize = tester.getSize(surface);
+    final surface = find.byType(defaultTargetPlatform == TargetPlatform.android
+        ? AndroidPlatformView
+        : IosPlatformView);
     final origin = tester.getTopLeft(surface);
 
-    Future<void> resize(int height) async {
+    Future<void> resize(int height, double expectedSurface) async {
       ComponentFlutterApi.instance.onComponentCommunication(
         ComponentCommunicationModel(
-          componentId: card.componentId,
+          componentId: component.componentId,
           type: ComponentCommunicationType.resize,
           data: height,
         ),
@@ -45,34 +51,59 @@ void main() {
       expect(
           tester.getSize(find.byType(ComponentContainer)).height, height + 8);
       expect(tester.getTopLeft(surface), origin);
-      expect(tester.getSize(surface).height, greaterThanOrEqualTo(height));
+      expect(tester.getSize(surface).height,
+          reserveSpace ? expectedSurface : height + 8);
     }
 
-    await resize(290);
-    expect(tester.getSize(surface), initialSize);
-    await resize(350);
-    expect(tester.getSize(surface), initialSize);
-    await resize(290);
-    expect(tester.getSize(surface), initialSize);
-    await resize(520);
-    await resize(290);
+    final reserved = firstHeight > 294 ? firstHeight + 96.0 : 390.0;
+    await resize(firstHeight, reserved);
+    await resize(firstHeight + 60, reserved);
+    await resize(firstHeight, reserved);
+    await resize(520, 520);
+    await resize(firstHeight, 520);
+  }
+
+  final session =
+      SessionDTO(id: 'id', sessionData: 'data', paymentMethodsJson: '{}');
+  CardSessionComponent card() => CardSessionComponent(
+        session: session,
+        cardComponentConfiguration: CardComponentConfiguration(
+          environment: Environment.test,
+          clientKey: 'test_key',
+          countryCode: 'NL',
+        ).toDTO('1.0.0'),
+        isStoredPaymentMethod: false,
+        paymentMethod: 'scheme',
+        onPaymentResult: (_) async {},
+        initialViewHeight: 294,
+      );
+
+  testWidgets(
+      'card reserves validation space only on Android',
+      (tester) => checkLayout(tester, card(),
+          reserveSpace: defaultTargetPlatform == TargetPlatform.android),
+      variant: TargetPlatformVariant(
+          <TargetPlatform>{TargetPlatform.android, TargetPlatform.iOS}));
+
+  testWidgets(
+      'taller initial measurement keeps the full validation reserve',
+      (tester) =>
+          checkLayout(tester, card(), reserveSpace: true, firstHeight: 370),
+      variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets('BLIK follows the viewport without reserving space',
+      (tester) async {
+    final blik = BlikSessionComponent(
+      session: session,
+      blikComponentConfiguration: BlikComponentConfiguration(
+        environment: Environment.test,
+        clientKey: 'test_key',
+        countryCode: 'PL',
+      ).toDTO('1.0.0'),
+      paymentMethod: 'blik',
+      onPaymentResult: (_) async {},
+      initialViewHeight: 294,
+    );
+    await checkLayout(tester, blik, reserveSpace: false);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
-}
-
-class _CardView extends BasePlatformViewComponent {
-  _CardView()
-      : super(
-          paymentMethod: 'scheme',
-          onPaymentResult: (_) async {},
-          initialViewHeight: 294,
-        );
-
-  @override
-  final String componentId = 'test-card';
-  @override
-  final String viewType = Constants.cardComponentAdvancedKey;
-  @override
-  final Map<String, dynamic> creationParams = {};
-  @override
-  void onFinished(PaymentResultDTO? paymentResultDTO) {}
 }

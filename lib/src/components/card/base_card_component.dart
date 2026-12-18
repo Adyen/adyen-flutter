@@ -6,6 +6,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 
 abstract class BaseCardComponent extends BasePlatformViewComponent {
+  // Allow four 24 dp validation rows without resizing the Android texture.
+  static const double _validationSpace = 4 * 24;
+
+  @override
+  double get androidSurfaceHeightReserve => _validationSpace;
+
   final CardComponentConfigurationDTO cardComponentConfiguration;
   final bool isStoredPaymentMethod;
   @override
