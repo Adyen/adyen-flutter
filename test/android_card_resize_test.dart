@@ -72,6 +72,11 @@ void main() {
     if (defaultTargetPlatform == TargetPlatform.android) {
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       expect(tester.renderObject(surface).debugNeedsPaint, isFalse);
+    } else {
+      expect(tester.getSize(surface).height, component.initialViewHeight);
+      expect(
+          tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
+          0);
     }
 
     Future<void> resize(int height, double expectedSurface) async {
@@ -125,6 +130,24 @@ void main() {
         onPaymentResult: (_) async {},
         initialViewHeight: 294,
       );
+
+  testWidgets(
+    'iOS keeps the native view at its initial height in a taller parent',
+    (tester) async {
+      const key = Key('native-view');
+      await tester.pumpWidget(const Directionality(
+        textDirection: TextDirection.ltr,
+        child: ComponentContainer(
+          viewportHeight: null,
+          initialViewPortHeight: 294,
+          componentWidgetKey: key,
+          componentWidget: SizedBox.expand(),
+        ),
+      ));
+      expect(tester.getSize(find.byKey(key)).height, 294);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
 
   testWidgets(
     'Android paints the platform view layer before the first height arrives',

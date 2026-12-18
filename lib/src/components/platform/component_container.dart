@@ -18,40 +18,33 @@ class ComponentContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLoading = viewportHeight == null;
+    final isAndroid = defaultTargetPlatform == TargetPlatform.android;
     final view = SizedBox(
       key: componentWidgetKey,
       height: _determineHeight(viewportHeight),
       child: componentWidget,
     );
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      // HCPP needs a painted platform view before it can report its height.
-      return Stack(
-        children: [
-          view,
-          if (viewportHeight == null)
-            Positioned.fill(
-              child: ColoredBox(
-                color: Theme.of(context).scaffoldBackgroundColor,
-                child: const Center(child: CircularProgressIndicator()),
-              ),
-            ),
-        ],
-      );
-    }
 
     return Stack(
       children: [
-        AnimatedOpacity(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.fastOutSlowIn,
-          opacity: viewportHeight != null ? 1 : 0,
-          child: view,
-        ),
-        if (viewportHeight == null)
-          SizedBox(
-            height: initialViewPortHeight,
-            child: const Center(child: SizedBox.shrink()),
-          )
+        // HCPP needs a painted platform view before it can report its height.
+        if (isAndroid)
+          view
+        else
+          AnimatedOpacity(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.fastOutSlowIn,
+            opacity: isLoading ? 0 : 1,
+            child: view,
+          ),
+        if (isAndroid && isLoading)
+          Positioned.fill(
+            child: ColoredBox(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              child: const Center(child: CircularProgressIndicator()),
+            ),
+          ),
       ],
     );
   }
