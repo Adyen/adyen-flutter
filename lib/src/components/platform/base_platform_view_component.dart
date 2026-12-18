@@ -8,10 +8,11 @@ import 'package:adyen_checkout/src/components/platform/component_container.dart'
 import 'package:adyen_checkout/src/components/platform/ios_platform_view.dart';
 import 'package:adyen_checkout/src/generated/platform_api.g.dart';
 import 'package:adyen_checkout/src/logging/adyen_logger.dart';
+import 'package:adyen_checkout/src/util/constants.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 abstract class BasePlatformViewComponent extends StatefulWidget {
   final String paymentMethod;
@@ -80,7 +81,7 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
   final ComponentFlutterApi _componentFlutterApi = ComponentFlutterApi.instance;
   late StreamSubscription<ComponentCommunicationModel>
       _componentCommunicationStream;
-  int? previousViewportHeight;
+  double? _cardSurfaceHeight;
   int? viewportHeight;
 
   @override
@@ -88,6 +89,13 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
     super.initState();
 
     _platformWidget = _buildPlatformWidget();
+    if (defaultTargetPlatform == TargetPlatform.android &&
+        (widget.viewType == Constants.cardComponentAdvancedKey ||
+            widget.viewType == Constants.cardComponentSessionKey)) {
+      // Reserve four validation lines so showing errors does not resize
+      // the Android texture while it still contains the previous frame.
+      _cardSurfaceHeight = widget.initialViewHeight + 4 * 24;
+    }
     _componentCommunicationStream = _componentFlutterApi
         .componentCommunicationStream.stream
         .where((communicationModel) =>
@@ -101,7 +109,17 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
       componentWidgetKey: _widgetKey,
       initialViewPortHeight: widget.initialViewHeight,
       viewportHeight: viewportHeight,
-      componentWidget: _platformWidget,
+      componentWidget: switch (_cardSurfaceHeight) {
+        final height? => ClipRect(
+            child: OverflowBox(
+              alignment: Alignment.topLeft,
+              minHeight: height,
+              maxHeight: height,
+              child: _platformWidget,
+            ),
+          ),
+        null => _platformWidget,
+      },
     );
   }
 
@@ -151,10 +169,14 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
 
   void _resizeViewport(ComponentCommunicationModel event) {
     final int? newViewportHeight = event.data is int ? event.data as int : null;
-    if (newViewportHeight != previousViewportHeight &&
-        newViewportHeight != null) {
+    if (newViewportHeight != null &&
+        newViewportHeight > 0 &&
+        newViewportHeight != viewportHeight) {
       setState(() {
-        previousViewportHeight = viewportHeight;
+        final surfaceHeight = _cardSurfaceHeight;
+        if (surfaceHeight != null && newViewportHeight > surfaceHeight) {
+          _cardSurfaceHeight = newViewportHeight.toDouble();
+        }
         viewportHeight = newViewportHeight;
       });
     }
