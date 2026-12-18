@@ -26,6 +26,6 @@ jobs:
 
   sonar_cloud:
     name: Sonar cloud
-    needs: [ test_android, test_ios ]
+    needs: [ test_flutter, test_android, test_ios ]
     uses: ./.github/workflows/sonar_cloud.yml
     secrets: inherit
