@@ -27,11 +27,10 @@ class DynamicComponentView
         attrs: AttributeSet? = null,
         defStyle: Int = 0,
     ) : FrameLayout(context) {
-        private val screenDensity = resources.displayMetrics.density
+        private val viewportHeightReporter = ViewportHeightReporter(::resizeFlutterViewport)
         private var activity: ComponentActivity? = null
         private var componentFlutterApi: ComponentFlutterInterface? = null
         private var componentId: String = ""
-        private var ignoreLayoutChanges = false
         private var interactionBlocked = false
 
         constructor(
@@ -49,8 +48,7 @@ class DynamicComponentView
             widthMeasureSpec: Int,
             heightMeasureSpec: Int
         ) {
-            val heightSize = MeasureSpec.getSize(heightMeasureSpec)
-            super.onMeasure(widthMeasureSpec, heightSize)
+            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
         }
 
         override fun onLayout(
@@ -62,9 +60,7 @@ class DynamicComponentView
         ) {
             super.onLayout(changed, l, t, r, b)
 
-            if (changed && !ignoreLayoutChanges) {
-                resizeFlutterViewport(calculateFlutterViewportHeight())
-            }
+            viewportHeightReporter.report(measuredHeight, resources.displayMetrics.density)
         }
 
         fun <T> addComponent(
@@ -81,9 +77,9 @@ class DynamicComponentView
         }
 
         fun onDispose() {
+            viewportHeightReporter.reset()
             activity = null
             componentFlutterApi = null
-            ignoreLayoutChanges = false
             interactionBlocked = false
         }
 
@@ -113,17 +109,12 @@ class DynamicComponentView
 
             payButton?.setOnClickListener {
                 isHintAnimationEnabledOnTextInputFields(this, false)
-                ignoreLayoutChanges = true
                 if (!interactionBlocked) {
                     interactionBlocked = true
                     component.submit()
                 }
                 resetInteractionBlocked()
-                postDelayed(100) {
-                    resizeFlutterViewport(calculateFlutterViewportHeight())
-                }
                 postDelayed(500) {
-                    ignoreLayoutChanges = false
                     isHintAnimationEnabledOnTextInputFields(this, true)
                 }
             }
@@ -159,11 +150,6 @@ class DynamicComponentView
                         com.adyen.checkout.flutter.R.drawable.adyen_legacy_switch_background
                     )
             }
-        }
-
-        private fun calculateFlutterViewportHeight(): Int {
-            val componentViewHeightScreenDensity = measuredHeight / screenDensity
-            return componentViewHeightScreenDensity.toInt()
         }
 
         private fun resizeFlutterViewport(viewportHeight: Int) {

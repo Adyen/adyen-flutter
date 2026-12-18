@@ -10,8 +10,8 @@ import 'package:adyen_checkout/src/generated/platform_api.g.dart';
 import 'package:adyen_checkout/src/logging/adyen_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 abstract class BasePlatformViewComponent extends StatefulWidget {
   final String paymentMethod;
@@ -60,6 +60,9 @@ abstract class BasePlatformViewComponent extends StatefulWidget {
   /// Defaults to null (no extra recognizers).
   Set<Factory<OneSequenceGestureRecognizer>>? get gestureRecognizers => null;
 
+  /// Extra Android surface height clipped outside the visible component.
+  double get androidSurfaceHeightReserve => 0;
+
   void _onError(PaymentResultDTO? paymentResultDTO) =>
       onPaymentResult(PaymentError(reason: paymentResultDTO?.reason));
 
@@ -80,7 +83,7 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
   final ComponentFlutterApi _componentFlutterApi = ComponentFlutterApi.instance;
   late StreamSubscription<ComponentCommunicationModel>
       _componentCommunicationStream;
-  int? previousViewportHeight;
+  double? _androidSurfaceHeight;
   int? viewportHeight;
 
   @override
@@ -88,6 +91,11 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
     super.initState();
 
     _platformWidget = _buildPlatformWidget();
+    if (defaultTargetPlatform == TargetPlatform.android &&
+        widget.androidSurfaceHeightReserve > 0) {
+      _androidSurfaceHeight =
+          widget.initialViewHeight + widget.androidSurfaceHeightReserve;
+    }
     _componentCommunicationStream = _componentFlutterApi
         .componentCommunicationStream.stream
         .where((communicationModel) =>
@@ -101,7 +109,17 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
       componentWidgetKey: _widgetKey,
       initialViewPortHeight: widget.initialViewHeight,
       viewportHeight: viewportHeight,
-      componentWidget: _platformWidget,
+      componentWidget: switch (_androidSurfaceHeight) {
+        final height? => ClipRect(
+            child: OverflowBox(
+              alignment: Alignment.topLeft,
+              minHeight: height,
+              maxHeight: height,
+              child: _platformWidget,
+            ),
+          ),
+        null => _platformWidget,
+      },
     );
   }
 
@@ -151,10 +169,20 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
 
   void _resizeViewport(ComponentCommunicationModel event) {
     final int? newViewportHeight = event.data is int ? event.data as int : null;
-    if (newViewportHeight != previousViewportHeight &&
-        newViewportHeight != null) {
+    if (newViewportHeight != null &&
+        newViewportHeight > 0 &&
+        newViewportHeight != viewportHeight) {
       setState(() {
-        previousViewportHeight = viewportHeight;
+        final surfaceHeight = _androidSurfaceHeight;
+        if (surfaceHeight != null &&
+            (viewportHeight == null || newViewportHeight > surfaceHeight)) {
+          // Restore validation space when new fields outgrow the texture.
+          final requiredHeight =
+              newViewportHeight + widget.androidSurfaceHeightReserve;
+          if (requiredHeight > surfaceHeight) {
+            _androidSurfaceHeight = requiredHeight;
+          }
+        }
         viewportHeight = newViewportHeight;
       });
     }
