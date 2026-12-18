@@ -8,6 +8,7 @@ import 'package:adyen_checkout/src/components/platform/component_container.dart'
 import 'package:adyen_checkout/src/components/platform/ios_platform_view.dart';
 import 'package:adyen_checkout/src/generated/platform_api.g.dart';
 import 'package:adyen_checkout/src/logging/adyen_logger.dart';
+import 'package:adyen_checkout/src/util/constants.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -74,6 +75,11 @@ abstract class BasePlatformViewComponent extends StatefulWidget {
 }
 
 class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
+  // Payment IDs identify flows, but each Android view measures independently.
+  static int _nextResizeId = 0;
+  late final String _resizeId = defaultTargetPlatform == TargetPlatform.android
+      ? '${widget.componentId}:resize:${_nextResizeId++}'
+      : widget.componentId;
   final MessageCodec<Object?> _codec =
       ComponentFlutterInterface.pigeonChannelCodec;
   final ComponentPlatformApi _componentPlatformApi =
@@ -98,8 +104,11 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
     }
     _componentCommunicationStream = _componentFlutterApi
         .componentCommunicationStream.stream
-        .where((communicationModel) =>
-            communicationModel.componentId == widget.componentId)
+        .where((event) =>
+            event.componentId ==
+            (event.type == ComponentCommunicationType.resize
+                ? _resizeId
+                : widget.componentId))
         .listen(_onComponentCommunication);
   }
 
@@ -138,7 +147,10 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
           key: UniqueKey(),
           viewType: widget.viewType,
           codec: _codec,
-          creationParams: widget.creationParams,
+          creationParams: {
+            ...widget.creationParams,
+            Constants.resizeIdKey: _resizeId
+          },
           gestureRecognizers: widget.gestureRecognizers,
           onPlatformViewCreated: _componentPlatformApi.updateViewHeight,
         );
@@ -174,12 +186,11 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
         newViewportHeight != viewportHeight) {
       setState(() {
         final surfaceHeight = _androidSurfaceHeight;
-        if (surfaceHeight != null) {
-          // Correct the estimate once. Keep the largest surface so repeated
-          // validation cycles only change the clip, not the texture size.
-          final requiredHeight = viewportHeight == null
-              ? newViewportHeight + widget.androidSurfaceHeightReserve
-              : newViewportHeight.toDouble();
+        if (surfaceHeight != null &&
+            (viewportHeight == null || newViewportHeight > surfaceHeight)) {
+          // Restore validation space when new fields outgrow the texture.
+          final requiredHeight =
+              newViewportHeight + widget.androidSurfaceHeightReserve;
           if (requiredHeight > surfaceHeight) {
             _androidSurfaceHeight = requiredHeight;
           }

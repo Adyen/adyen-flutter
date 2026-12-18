@@ -13,6 +13,7 @@ class Constants {
   static const String blikComponentAdvancedKey = "blikComponentAdvanced";
   static const String isStoredPaymentMethodIndicator = "id";
   static const String componentIdKey = "componentId";
+  static const String resizeIdKey = "resizeId";
   static const String submitDataKey = "data";
   static const String submitExtraKey = "extra";
   static const String amountKey = "amount";

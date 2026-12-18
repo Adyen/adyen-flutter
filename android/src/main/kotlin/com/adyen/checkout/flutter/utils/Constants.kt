@@ -15,6 +15,7 @@ class Constants {
         const val ADVANCED_EXTRA_DATA_KEY = "extra"
         const val PAYMENT_METHOD_KEY = "paymentMethod"
         const val COMPONENT_ID_KEY = "componentId"
+        const val RESIZE_ID_KEY = "resizeId"
         const val ORDER_KEY = "order"
         const val SHOULD_UPDATE_PAYMENT_METHODS_KEY = "shouldUpdatePaymentMethods"
         const val UPDATED_PAYMENT_METHODS_KEY = "updatedPaymentMethods"
