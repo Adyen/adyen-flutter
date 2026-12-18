@@ -23,8 +23,15 @@ void main() {
         'dev.flutter.pigeon.adyen_checkout.ComponentPlatformInterface.updateViewHeight';
     mockPigeonChannel(update);
     mockPigeonChannel(ComponentChannels.dispose);
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.platform_views, (_) async => null);
+    final hybridRequests = <bool>[];
+    tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform_views, (call) async {
+      if (defaultTargetPlatform == TargetPlatform.android &&
+          call.method == 'create') {
+        hybridRequests.add(call.arguments['hybrid'] == true);
+      }
+      return null;
+    });
     addTearDown(() {
       unmockPigeonChannel(update);
       unmockPigeonChannel(ComponentChannels.dispose);
@@ -61,6 +68,10 @@ void main() {
     await resize(firstHeight, reserved);
     await resize(520, 520);
     await resize(firstHeight, 520);
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      expect(hybridRequests, [false],
+          reason: 'Do not force traditional Hybrid Composition on Android.');
+    }
   }
 
   final session =
