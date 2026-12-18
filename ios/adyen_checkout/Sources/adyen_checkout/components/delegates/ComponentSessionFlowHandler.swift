@@ -40,16 +40,21 @@ class ComponentSessionFlowHandler: AdyenSessionDelegate {
     }
 
     func handlerForPayments(in component: PaymentComponent, session: AdyenSession) -> AdyenSessionPaymentsHandler? {
+        handlePaymentStart(in: component)
+        return nil
+    }
+
+    func handlePaymentStart(in component: PaymentComponent) {
         guard let componentId = sessionComponentId(for: component) else {
             currentFlowRegistration = nil
-            return nil
+            return
         }
         setCurrentFlow(componentId: componentId)
-        return nil
+        notifyPaymentStartedIfNeeded(componentId: componentId)
     }
     
     func didComplete(with result: AdyenSessionResult, component: Component, session: AdyenSession) {
-        guard let registration = currentFlowRegistration else { return }
+        guard let registration = currentFlowRegistration ?? registration(for: component) else { return }
         let resultCode = result.resultCode
         let success = resultCode == .authorised || resultCode == .received || resultCode == .pending
         registration.finalizeCallback(success) { [weak self] in
@@ -75,7 +80,11 @@ class ComponentSessionFlowHandler: AdyenSessionDelegate {
     }
     
     func didFail(with error: Error, from component: Component, session: AdyenSession) {
-        guard let registration = currentFlowRegistration else { return }
+        handleFailure(with: error, from: component)
+    }
+
+    func handleFailure(with error: Error, from component: Component) {
+        guard let registration = currentFlowRegistration ?? registration(for: component) else { return }
         registration.finalizeCallback(false) { [weak self] in
             guard let self else { return }
             let componentCommunicationModel = ComponentCommunicationModel(
@@ -91,6 +100,26 @@ class ComponentSessionFlowHandler: AdyenSessionDelegate {
                 completion: { _ in }
             )
         }
+    }
+
+    private func notifyPaymentStartedIfNeeded(componentId: String) {
+        guard componentId == CardComponentManager.Constants.cardSessionComponentId else { return }
+        let componentCommunicationModel = ComponentCommunicationModel(
+            type: ComponentCommunicationType.paymentStarted,
+            componentId: componentId
+        )
+        componentFlutterApi.onComponentCommunication(
+            componentCommunicationModel: componentCommunicationModel,
+            completion: { _ in }
+        )
+    }
+
+    private func registration(for component: Component) -> ComponentRegistration? {
+        guard let paymentComponent = component as? PaymentComponent,
+              let componentId = sessionComponentId(for: paymentComponent) else {
+            return nil
+        }
+        return componentRegistrations[componentId]
     }
 
     private func sessionComponentId(for component: PaymentComponent) -> String? {

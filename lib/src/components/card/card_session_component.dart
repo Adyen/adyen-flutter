@@ -21,10 +21,12 @@ class CardSessionComponent extends BaseCardComponent
     required super.onPaymentResult,
     required super.initialViewHeight,
     required super.isStoredPaymentMethod,
+    super.controller,
     super.gestureRecognizers,
     super.adyenLogger,
     super.onBinLookup,
     super.onBinValue,
+    super.onPaymentStarted,
   });
 
   @override

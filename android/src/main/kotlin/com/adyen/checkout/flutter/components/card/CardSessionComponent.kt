@@ -19,10 +19,20 @@ internal class CardSessionComponent(
     private val creationParams: Map<*, *>,
     private val activity: FragmentActivity,
     private val componentFlutterApi: ComponentFlutterInterface,
+    viewId: Int,
+    private val onUnregisterView: (Long) -> Unit,
     private val onDispose: (String) -> Unit,
     private val setCurrentCardComponent: (BaseCardComponent) -> Unit,
     private val sessionHolder: SessionHolder
-) : BaseCardComponent(creationParams, activity, componentFlutterApi, onDispose, setCurrentCardComponent) {
+) : BaseCardComponent(
+        creationParams,
+        activity,
+        componentFlutterApi,
+        viewId,
+        onUnregisterView,
+        onDispose,
+        setCurrentCardComponent,
+    ) {
     init {
         val checkoutSession =
             sessionHolder.toCheckoutSession(
@@ -45,13 +55,7 @@ internal class CardSessionComponent(
                     checkoutSession = checkoutSession,
                     storedPaymentMethod = storedPaymentMethod,
                     checkoutConfiguration = checkoutConfiguration,
-                    componentCallback =
-                        ComponentSessionCallback<CardComponentState>(
-                            componentFlutterApi,
-                            componentId,
-                            ::onAction,
-                            ::setCurrentCardComponent,
-                        ),
+                    componentCallback = createSessionCallback(),
                     key = UUID.randomUUID().toString()
                 )
             }
@@ -63,18 +67,22 @@ internal class CardSessionComponent(
                     checkoutSession = checkoutSession,
                     paymentMethod = paymentMethod,
                     checkoutConfiguration = checkoutConfiguration,
-                    componentCallback =
-                        ComponentSessionCallback<CardComponentState>(
-                            componentFlutterApi,
-                            componentId,
-                            ::onAction,
-                            ::setCurrentCardComponent,
-                        ),
+                    componentCallback = createSessionCallback(),
                     key = UUID.randomUUID().toString()
                 )
             }
         }
     }
+
+    private fun createSessionCallback() =
+        ComponentSessionCallback<CardComponentState>(
+            componentFlutterApi,
+            componentId,
+            ::onAction,
+            ::setCurrentCardComponent,
+            onSubmissionStarted = ::onSubmissionStarted,
+            onSubmissionFinished = { setSubmitting(false) },
+        )
 
     private fun onAction(action: Action) = cardComponent?.handleAction(action, activity)
 

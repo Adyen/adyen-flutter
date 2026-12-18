@@ -14,9 +14,19 @@ internal class CardAdvancedComponent(
     private val creationParams: Map<*, *>,
     private val activity: FragmentActivity,
     private val componentFlutterApi: ComponentFlutterInterface,
+    viewId: Int,
+    private val onUnregisterView: (Long) -> Unit,
     private val onDispose: (String) -> Unit,
     private val setCurrentCardComponent: (BaseCardComponent) -> Unit
-) : BaseCardComponent(creationParams, activity, componentFlutterApi, onDispose, setCurrentCardComponent) {
+) : BaseCardComponent(
+        creationParams,
+        activity,
+        componentFlutterApi,
+        viewId,
+        onUnregisterView,
+        onDispose,
+        setCurrentCardComponent,
+    ) {
     init {
         cardComponent =
             createCardComponent().apply {
@@ -33,12 +43,7 @@ internal class CardAdvancedComponent(
                     activity = activity,
                     storedPaymentMethod = storedPaymentMethod,
                     checkoutConfiguration = checkoutConfiguration,
-                    callback =
-                        ComponentAdvancedCallback<CardComponentState>(
-                            componentFlutterApi,
-                            componentId,
-                            ::setCurrentCardComponent,
-                        ),
+                    callback = createAdvancedCallback(),
                     key = UUID.randomUUID().toString()
                 )
             }
@@ -49,15 +54,19 @@ internal class CardAdvancedComponent(
                     activity = activity,
                     paymentMethod = paymentMethod,
                     checkoutConfiguration = checkoutConfiguration,
-                    callback =
-                        ComponentAdvancedCallback<CardComponentState>(
-                            componentFlutterApi,
-                            componentId,
-                            ::setCurrentCardComponent,
-                        ),
+                    callback = createAdvancedCallback(),
                     key = UUID.randomUUID().toString()
                 )
             }
         }
     }
+
+    private fun createAdvancedCallback() =
+        ComponentAdvancedCallback<CardComponentState>(
+            componentFlutterApi,
+            componentId,
+            ::setCurrentCardComponent,
+            onSubmissionStarted = ::onSubmissionStarted,
+            onSubmissionFinished = { setSubmitting(false) },
+        )
 }

@@ -78,7 +78,8 @@ enum ComponentCommunicationType {
   resize,
   binLookup,
   binValue,
-  availability
+  availability,
+  paymentStarted
 }
 
 enum PaymentEventType {
@@ -768,6 +769,7 @@ class CardComponentConfigurationDTO {
   final CardConfigurationDTO cardConfiguration;
   final ThreeDS2ConfigurationDTO? threeDS2ConfigurationDTO;
   final AnalyticsOptionsDTO analyticsOptionsDTO;
+  final bool showSubmitButton;
 
   CardComponentConfigurationDTO(
     this.environment,
@@ -778,6 +780,7 @@ class CardComponentConfigurationDTO {
     this.cardConfiguration,
     this.threeDS2ConfigurationDTO,
     this.analyticsOptionsDTO,
+    this.showSubmitButton,
   );
 }
 
@@ -978,6 +981,8 @@ abstract class CheckoutFlutterInterface {
 @HostApi()
 abstract class ComponentPlatformInterface {
   void updateViewHeight(int viewId);
+
+  void submitComponent(int viewId);
 
   void onPaymentsResult(
     String componentId,

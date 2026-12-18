@@ -1,15 +1,37 @@
 @_spi(AdyenInternal) import Adyen
 @testable import adyen_checkout
+import UIKit
 import XCTest
 
+/// Spins the main run loop until `condition` holds or `timeout` elapses, so animated UIKit updates can complete.
+@MainActor
+func spinMainRunLoop(timeout: TimeInterval, until condition: () -> Bool) -> Bool {
+    let deadline = Date().addingTimeInterval(timeout)
+    while !condition(), Date() < deadline {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+    }
+    return condition()
+}
+
+/// Hosts a view in a window, as the Flutter platform view is in the app, so UIKit performs layout passes for it.
+/// The returned window must be kept alive for as long as the view is used.
+@MainActor
+func hostInWindow(_ view: UIView) -> UIWindow {
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+    window.addSubview(view)
+    window.isHidden = false
+    return window
+}
+
 #if canImport(AdyenCard)
-    import AdyenCard
+    @testable import AdyenCard
 #endif
 #if canImport(AdyenEncryption)
     @testable import AdyenEncryption
 #endif
 
 extension ConfigurationMapperTests {
+
     // MARK: - UnencryptedCard Mapping Tests
 
     func test_mapToUnencryptedCard_withAllFields_shouldMapCorrectly() {
@@ -134,6 +156,83 @@ extension ConfigurationMapperTests {
         XCTAssertFalse(result.stored.showsSecurityCodeField)
     }
 
+    // MARK: - Submit Button Mapping Tests
+
+    func test_showsSubmitButton_withTrue_shouldBeTrue() {
+        let sut = createCardConfigurationDTO()
+
+        let result = sut.mapToCardComponentConfiguration(shopperLocale: nil, showsSubmitButton: true)
+
+        XCTAssertTrue(result.showsSubmitButton)
+    }
+
+    func test_showsSubmitButton_withFalse_shouldBeFalse() {
+        let sut = createCardConfigurationDTO()
+
+        let result = sut.mapToCardComponentConfiguration(shopperLocale: nil, showsSubmitButton: false)
+
+        XCTAssertFalse(result.showsSubmitButton)
+    }
+
+    func test_showsSubmitButton_withoutExplicitValue_shouldDefaultToTrue() {
+        let sut = createCardConfigurationDTO()
+
+        let result = sut.mapToCardComponentConfiguration(shopperLocale: nil)
+
+        XCTAssertTrue(result.showsSubmitButton)
+    }
+
+    @MainActor
+    func test_componentViewPreferredContentHeight_withSubmitButtonHidden_shouldReturnPositiveHeight() throws {
+        let sut = makeBaseCardComponent(showSubmitButton: false)
+        try showCardComponent(of: sut)
+
+        let height = try XCTUnwrap(sut.componentViewPreferredContentHeight())
+        let scrollView = try XCTUnwrap(sut.componentWrapperView.arrangedSubviews.first as? UIScrollView)
+
+        XCTAssertGreaterThan(height, 0)
+        XCTAssertFalse(scrollView.isScrollEnabled)
+        XCTAssertFalse(scrollView.bounces)
+        XCTAssertFalse(sut.componentWrapperView.isLayoutMarginsRelativeArrangement)
+    }
+
+    @MainActor
+    func test_componentViewPreferredContentHeight_withSubmitButtonShown_shouldReturnPositiveHeight() throws {
+        let sut = makeBaseCardComponent(showSubmitButton: true)
+        try showCardComponent(of: sut)
+
+        let height = try XCTUnwrap(sut.componentViewPreferredContentHeight())
+
+        XCTAssertGreaterThan(height, 0)
+        XCTAssertFalse(sut.componentWrapperView.isLayoutMarginsRelativeArrangement)
+    }
+
+    @MainActor
+    func test_componentViewPreferredContentHeight_afterInvalidSubmitWithButtonHidden_shouldGrowForValidationErrors() throws {
+        let sut = makeBaseCardComponent(showSubmitButton: false)
+        try showCardComponent(of: sut)
+        sut.componentWrapperView.frame = CGRect(x: 0, y: 0, width: 390, height: 100)
+        let window = hostInWindow(sut.componentWrapperView)
+        window.layoutIfNeeded()
+        let initialHeight = try XCTUnwrap(sut.componentViewPreferredContentHeight())
+
+        sut.submit()
+
+        // Validation errors are shown through an animated hide, so the grown layout lands on a later layout pass.
+        let didGrow = spinMainRunLoop(timeout: 2.0) {
+            window.layoutIfNeeded()
+            return (sut.componentViewPreferredContentHeight() ?? 0) > initialHeight
+        }
+        XCTAssertTrue(didGrow)
+    }
+
+    @MainActor
+    func test_componentViewPreferredContentHeight_withoutCardComponent_shouldReturnNil() {
+        let sut = makeBaseCardComponent(showSubmitButton: false)
+
+        XCTAssertNil(sut.componentViewPreferredContentHeight())
+    }
+
     // MARK: - InstallmentConfigurationDTO Mapping Tests
 
     func test_mapToInstallmentConfiguration_withDefaultAndCardBasedOptions_shouldMapCorrectly() {
@@ -148,7 +247,7 @@ extension ConfigurationMapperTests {
                     includesRevolving: false,
                     cardBrand: "visa"
                 ),
-                nil,
+                nil
             ],
             showInstallmentAmount: true
         )
@@ -172,7 +271,7 @@ extension ConfigurationMapperTests {
                     values: [3, 6],
                     includesRevolving: true,
                     cardBrand: "mc"
-                ),
+                )
             ],
             showInstallmentAmount: false
         )
@@ -345,7 +444,7 @@ extension ConfigurationMapperTests {
         expiryYear: String? = "2025",
         cvc: String? = "737"
     ) -> UnencryptedCardDTO {
-        return UnencryptedCardDTO(
+        UnencryptedCardDTO(
             cardNumber: cardNumber,
             expiryMonth: expiryMonth,
             expiryYear: expiryYear,

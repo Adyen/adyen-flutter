@@ -103,7 +103,9 @@ object ConfigurationMapper {
             }
         }
 
-    fun CardComponentConfigurationDTO.toCheckoutConfiguration(): CheckoutConfiguration =
+    fun CardComponentConfigurationDTO.toCheckoutConfiguration(
+        isSubmitButtonVisibleOverride: Boolean? = null,
+    ): CheckoutConfiguration =
         toCheckoutConfiguration(
             environment = environment,
             clientKey = clientKey,
@@ -113,6 +115,7 @@ object ConfigurationMapper {
             countryCode = countryCode,
             cardConfigurationDTO = cardConfiguration,
             threeDS2ConfigurationDTO = threeDS2ConfigurationDTO,
+            isSubmitButtonVisible = isSubmitButtonVisibleOverride ?: showSubmitButton,
         )
 
     fun BlikComponentConfigurationDTO.toCheckoutConfiguration(): CheckoutConfiguration =
@@ -158,6 +161,7 @@ object ConfigurationMapper {
         cashAppPayConfigurationDTO: CashAppPayConfigurationDTO? = null,
         twintConfigurationDTO: TwintConfigurationDTO? = null,
         threeDS2ConfigurationDTO: ThreeDS2ConfigurationDTO? = null,
+        isSubmitButtonVisible: Boolean? = null,
     ): CheckoutConfiguration {
         val sdkEnvironment = environment.mapToEnvironment()
         val sdkAmount = amount?.mapToAmount()
@@ -169,6 +173,7 @@ object ConfigurationMapper {
             shopperLocale = shopperLocale?.let { Locale.forLanguageTag(it) },
             amount = sdkAmount,
             analyticsConfiguration = analyticsConfiguration,
+            isSubmitButtonVisible = isSubmitButtonVisible,
         ).apply {
             cardConfigurationDTO?.let { configurationDTO ->
                 card {
