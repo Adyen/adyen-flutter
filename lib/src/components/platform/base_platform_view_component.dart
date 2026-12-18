@@ -8,7 +8,6 @@ import 'package:adyen_checkout/src/components/platform/component_container.dart'
 import 'package:adyen_checkout/src/components/platform/ios_platform_view.dart';
 import 'package:adyen_checkout/src/generated/platform_api.g.dart';
 import 'package:adyen_checkout/src/logging/adyen_logger.dart';
-import 'package:adyen_checkout/src/util/constants.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -75,11 +74,6 @@ abstract class BasePlatformViewComponent extends StatefulWidget {
 }
 
 class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
-  // Payment IDs identify flows, but each Android view measures independently.
-  static int _nextResizeId = 0;
-  late final String _resizeId = defaultTargetPlatform == TargetPlatform.android
-      ? '${widget.componentId}:resize:${_nextResizeId++}'
-      : widget.componentId;
   final MessageCodec<Object?> _codec =
       ComponentFlutterInterface.pigeonChannelCodec;
   final ComponentPlatformApi _componentPlatformApi =
@@ -104,11 +98,8 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
     }
     _componentCommunicationStream = _componentFlutterApi
         .componentCommunicationStream.stream
-        .where((event) =>
-            event.componentId ==
-            (event.type == ComponentCommunicationType.resize
-                ? _resizeId
-                : widget.componentId))
+        .where((communicationModel) =>
+            communicationModel.componentId == widget.componentId)
         .listen(_onComponentCommunication);
   }
 
@@ -147,10 +138,7 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
           key: UniqueKey(),
           viewType: widget.viewType,
           codec: _codec,
-          creationParams: {
-            ...widget.creationParams,
-            Constants.resizeIdKey: _resizeId
-          },
+          creationParams: widget.creationParams,
           gestureRecognizers: widget.gestureRecognizers,
           onPlatformViewCreated: _componentPlatformApi.updateViewHeight,
         );

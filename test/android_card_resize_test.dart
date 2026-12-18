@@ -7,7 +7,6 @@ import 'package:adyen_checkout/src/components/platform/base_platform_view_compon
 import 'package:adyen_checkout/src/components/platform/component_container.dart';
 import 'package:adyen_checkout/src/components/platform/ios_platform_view.dart';
 import 'package:adyen_checkout/src/generated/platform_api.g.dart';
-import 'package:adyen_checkout/src/util/constants.dart';
 import 'package:adyen_checkout/src/util/dto_mapper.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -67,16 +66,11 @@ void main() {
         ? AndroidPlatformView
         : IosPlatformView);
     final origin = tester.getTopLeft(surface);
-    final resizeId = defaultTargetPlatform == TargetPlatform.android
-        ? tester
-            .widget<AndroidPlatformView>(surface)
-            .creationParams[Constants.resizeIdKey] as String
-        : component.componentId;
 
     Future<void> resize(int height, double expectedSurface) async {
       ComponentFlutterApi.instance.onComponentCommunication(
         ComponentCommunicationModel(
-          componentId: resizeId,
+          componentId: component.componentId,
           type: ComponentCommunicationType.resize,
           data: height,
         ),
@@ -123,33 +117,6 @@ void main() {
         onPaymentResult: (_) async {},
         initialViewHeight: 294,
       );
-
-  testWidgets(
-      'two cards in the same flow receive independent Android measurements',
-      (tester) async {
-    await tester.pumpWidget(Directionality(
-      textDirection: TextDirection.ltr,
-      child: SingleChildScrollView(child: Column(children: [card(), card()])),
-    ));
-    final views = tester
-        .widgetList<AndroidPlatformView>(find.byType(AndroidPlatformView));
-    final ids = views
-        .map((view) => view.creationParams[Constants.resizeIdKey] as String)
-        .toList();
-    expect(ids.toSet(), hasLength(2));
-    for (final (index, id) in ids.indexed) {
-      ComponentFlutterApi.instance.onComponentCommunication(
-        ComponentCommunicationModel(
-            componentId: id,
-            type: ComponentCommunicationType.resize,
-            data: 250 + index * 50),
-      );
-    }
-    await tester.pumpAndSettle();
-    final containers =
-        tester.widgetList<ComponentContainer>(find.byType(ComponentContainer));
-    expect(containers.map((view) => view.viewportHeight), [250, 300]);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   testWidgets(
       'card reserves validation space only on Android',

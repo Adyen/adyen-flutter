@@ -26,12 +26,7 @@ abstract class BaseBlikComponent(
         creationParams[Constants.PAYMENT_METHOD_KEY] as String
     internal val componentId =
         creationParams[Constants.COMPONENT_ID_KEY] as String
-    private val dynamicComponentView =
-        DynamicComponentView(
-            activity,
-            componentFlutterApi,
-            creationParams[Constants.RESIZE_ID_KEY] as? String ?: componentId
-        )
+    private val dynamicComponentView = DynamicComponentView(activity, componentFlutterApi, componentId)
 
     override fun getView(): View = dynamicComponentView
 
