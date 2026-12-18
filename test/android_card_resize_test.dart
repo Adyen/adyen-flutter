@@ -9,6 +9,7 @@ import 'package:adyen_checkout/src/components/platform/ios_platform_view.dart';
 import 'package:adyen_checkout/src/generated/platform_api.g.dart';
 import 'package:adyen_checkout/src/util/dto_mapper.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show CircularProgressIndicator;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,7 +18,9 @@ import 'utils/component_channel_mock.dart';
 
 void main() {
   final textureHeights = <double>[];
+  var usePlatformViewLayer = false;
   setUp(() {
+    usePlatformViewLayer = false;
     textureHeights.clear();
     const update =
         'dev.flutter.pigeon.adyen_checkout.ComponentPlatformInterface.updateViewHeight';
@@ -31,7 +34,7 @@ void main() {
         textureHeights.add(args['height'] as double);
         if (call.method == 'create') {
           expect(args['hybrid'], isNot(true));
-          return args['id'] as int;
+          return usePlatformViewLayer ? null : args['id'] as int;
         }
         return {'width': args['width'], 'height': args['height']};
       }
@@ -66,6 +69,10 @@ void main() {
         ? AndroidPlatformView
         : IosPlatformView);
     final origin = tester.getTopLeft(surface);
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(tester.renderObject(surface).debugNeedsPaint, isFalse);
+    }
 
     Future<void> resize(int height, double expectedSurface) async {
       ComponentFlutterApi.instance.onComponentCommunication(
@@ -76,6 +83,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(
           tester.getSize(find.byType(ComponentContainer)).height, height + 8);
       expect(tester.getTopLeft(surface), origin);
@@ -88,7 +96,7 @@ void main() {
 
     final reserved = firstHeight > 294 ? firstHeight + 96.0 : 390.0;
     await resize(firstHeight, reserved);
-    if (reserveSpace) {
+    if (reserveSpace && !usePlatformViewLayer) {
       expect(textureHeights.last, reserved);
       textureHeights.clear();
     }
@@ -98,7 +106,7 @@ void main() {
     await resize(490, 586);
     await resize(550, 586);
     await resize(firstHeight, 586);
-    if (reserveSpace) {
+    if (reserveSpace && !usePlatformViewLayer) {
       expect(textureHeights, [586.0]);
     }
   }
@@ -117,6 +125,15 @@ void main() {
         onPaymentResult: (_) async {},
         initialViewHeight: 294,
       );
+
+  testWidgets(
+    'Android paints the platform view layer before the first height arrives',
+    (tester) async {
+      usePlatformViewLayer = true;
+      await checkLayout(tester, card(), reserveSpace: true);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
 
   testWidgets(
       'card reserves validation space only on Android',
