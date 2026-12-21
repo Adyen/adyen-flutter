@@ -32,7 +32,7 @@ jobs:
         with:
           flutter-version: ${{ inputs.flutter-version }}
           channel: 'stable'
-          cache: true
+          pub-cache: true
 
       - run: flutter doctor -v
       - run: flutter clean

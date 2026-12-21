@@ -31,7 +31,7 @@ jobs:
         with:
           flutter-version: ${{ matrix.flutter-version }}
           channel: 'stable'
-          cache-key: ${{ matrix.flutter-version }}
+          pub-cache: true
 
       - name: Enable Swift Package Manager
         run: flutter config --enable-swift-package-manager

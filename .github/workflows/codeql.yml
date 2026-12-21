@@ -12,7 +12,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: codeql-${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -58,7 +58,7 @@ jobs:
         with:
           flutter-version: ${{ matrix.flutter-version }}
           channel: 'stable'
-          cache: true
+          pub-cache: true
 
       - name: Enable Swift Package Manager
         if: matrix.language != 'actions'
@@ -76,16 +76,22 @@ jobs:
         if: matrix.language == 'swift'
         working-directory: example
         run: |
-          flutter clean
           flutter pub get
 
       - name: Work around flutter_launch_arguments iOS 12.0 manifest
         if: matrix.language == 'swift'
         run: find ~/.pub-cache/hosted/pub.dev/flutter_launch_arguments-*/ios example/ios/Flutter/ephemeral -name Package.swift -path "*flutter_launch_arguments*" -exec sed -i '' 's/\.iOS("12\.0")/.iOS("13.0")/' {} +
 
+      - name: Resolve Swift packages
+        if: matrix.language == 'swift'
+        working-directory: example/ios
+        run: xcodebuild -resolvePackageDependencies -workspace Runner.xcworkspace -scheme Runner -skipPackagePluginValidation
+
       - name: Setup Gradle
         if: matrix.language == 'java-kotlin'
         uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb
+        with:
+          cache-read-only: true
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@b96794f015dfd88f77b49b1c93e0fa7110f94c63
@@ -116,7 +122,8 @@ jobs:
             COMPILATION_CACHE_ENABLE_CACHING=NO \
             SWIFT_ENABLE_COMPILE_CACHE=NO \
             SWIFT_USE_INTEGRATED_DRIVER=NO \
-            ARCH=arm64
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=YES
 
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@b96794f015dfd88f77b49b1c93e0fa7110f94c63
