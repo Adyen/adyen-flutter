@@ -15,13 +15,6 @@
   smoother interactions. This is optional and requires Flutter 3.44 or later. See
   the [README](https://github.com/Adyen/adyen-flutter/blob/main/README.md#android).
 
-### Fixed
-
-- For the Card Component with Sessions: The `gestureRecognizers` that you pass to
-  `AdyenCardComponent` are now applied. Previously, they were ignored.
-- For the Card and BLIK Components on iOS: Replacing a screen that shows a Component with another one
-  no longer disposes the new Component.
-
 ## 1.16.0
 
 ### Breaking changes
