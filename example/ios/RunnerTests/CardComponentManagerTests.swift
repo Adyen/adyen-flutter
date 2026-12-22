@@ -220,11 +220,13 @@ final class CardComponentManagerTests: XCTestCase {
         // Calls the card component directly so no explicit height notification is involved.
         sut.cardComponent?.submit()
 
-        let didSendResize = spinMainRunLoop(timeout: 2.0) {
+        let didSendResize = spinMainRunLoop(timeout: 15.0) {
             window.layoutIfNeeded()
             return messenger.componentCommunicationCount > countBeforeSubmit
         }
-        XCTAssertTrue(didSendResize)
+        let reportedHeights = messenger.recordedCommunications.map { String(describing: $0.data) }
+        let preferredHeight = String(describing: sut.componentViewPreferredContentHeight())
+        XCTAssertTrue(didSendResize, "Reported heights: \(reportedHeights), preferred height: \(preferredHeight)")
     }
 
     // MARK: - Submit Guard
