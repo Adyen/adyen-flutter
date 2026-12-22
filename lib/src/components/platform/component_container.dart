@@ -18,34 +18,33 @@ class ComponentContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLoading = viewportHeight == null;
+    final isAndroid = defaultTargetPlatform == TargetPlatform.android;
+    // HCPP needs a painted platform view before it can report its height, and
+    // Flutter skips painting at alpha 0.
+    final loadingOpacity = isAndroid ? 1 / 255 : 0.0;
+
     return Stack(
       children: [
         AnimatedOpacity(
           duration: const Duration(milliseconds: 300),
           curve: Curves.fastOutSlowIn,
-          opacity: viewportHeight != null ? 1 : 0,
-          child: SizedBox(
-            key: componentWidgetKey,
-            height: _determineHeight(viewportHeight),
-            child: componentWidget,
+          opacity: isLoading ? loadingOpacity : 1,
+          child: ExcludeSemantics(
+            excluding: isLoading,
+            child: SizedBox(
+              key: componentWidgetKey,
+              height: _determineHeight(viewportHeight),
+              child: componentWidget,
+            ),
           ),
         ),
-        if (viewportHeight == null)
-          SizedBox(
-            height: initialViewPortHeight,
-            child: _buildLoadingWidget(),
-          )
+        if (isAndroid && isLoading)
+          const Positioned.fill(
+            child: Center(child: CircularProgressIndicator()),
+          ),
       ],
     );
-  }
-
-  Widget _buildLoadingWidget() {
-    switch (defaultTargetPlatform) {
-      case TargetPlatform.android:
-        return const Center(child: CircularProgressIndicator());
-      default:
-        return const Center(child: SizedBox.shrink());
-    }
   }
 
   double _determineHeight(int? height) {
