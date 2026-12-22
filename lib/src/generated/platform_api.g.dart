@@ -3286,7 +3286,7 @@ class ComponentPlatformInterface {
     }
   }
 
-  Future<void> onDispose(String componentId) async {
+  Future<void> onDispose(String componentId, int? viewId) async {
     final String __pigeon_channelName =
         'dev.flutter.pigeon.adyen_checkout.ComponentPlatformInterface.onDispose$__pigeon_messageChannelSuffix';
     final BasicMessageChannel<Object?> __pigeon_channel =
@@ -3295,8 +3295,8 @@ class ComponentPlatformInterface {
       pigeonChannelCodec,
       binaryMessenger: __pigeon_binaryMessenger,
     );
-    final List<Object?>? __pigeon_replyList =
-        await __pigeon_channel.send(<Object?>[componentId]) as List<Object?>?;
+    final List<Object?>? __pigeon_replyList = await __pigeon_channel
+        .send(<Object?>[componentId, viewId]) as List<Object?>?;
     if (__pigeon_replyList == null) {
       throw _createConnectionError(__pigeon_channelName);
     } else if (__pigeon_replyList.length > 1) {
