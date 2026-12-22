@@ -60,9 +60,6 @@ abstract class BasePlatformViewComponent extends StatefulWidget {
   /// Defaults to null (no extra recognizers).
   Set<Factory<OneSequenceGestureRecognizer>>? get gestureRecognizers => null;
 
-  /// Extra Android surface height clipped outside the visible component.
-  double get androidSurfaceHeightReserve => 0;
-
   void _onError(PaymentResultDTO? paymentResultDTO) =>
       onPaymentResult(PaymentError(reason: paymentResultDTO?.reason));
 
@@ -83,7 +80,6 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
   final ComponentFlutterApi _componentFlutterApi = ComponentFlutterApi.instance;
   late StreamSubscription<ComponentCommunicationModel>
       _componentCommunicationStream;
-  double? _androidSurfaceHeight;
   int? viewportHeight;
 
   @override
@@ -91,11 +87,6 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
     super.initState();
 
     _platformWidget = _buildPlatformWidget();
-    if (defaultTargetPlatform == TargetPlatform.android &&
-        widget.androidSurfaceHeightReserve > 0) {
-      _androidSurfaceHeight =
-          widget.initialViewHeight + widget.androidSurfaceHeightReserve;
-    }
     _componentCommunicationStream = _componentFlutterApi
         .componentCommunicationStream.stream
         .where((communicationModel) =>
@@ -109,17 +100,7 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
       componentWidgetKey: _widgetKey,
       initialViewPortHeight: widget.initialViewHeight,
       viewportHeight: viewportHeight,
-      componentWidget: switch (_androidSurfaceHeight) {
-        final height? => ClipRect(
-            child: OverflowBox(
-              alignment: Alignment.topLeft,
-              minHeight: height,
-              maxHeight: height,
-              child: _platformWidget,
-            ),
-          ),
-        null => _platformWidget,
-      },
+      componentWidget: _platformWidget,
     );
   }
 
@@ -173,16 +154,6 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
         newViewportHeight > 0 &&
         newViewportHeight != viewportHeight) {
       setState(() {
-        final surfaceHeight = _androidSurfaceHeight;
-        if (surfaceHeight != null &&
-            (viewportHeight == null || newViewportHeight > surfaceHeight)) {
-          // Restore validation space when new fields outgrow the texture.
-          final requiredHeight =
-              newViewportHeight + widget.androidSurfaceHeightReserve;
-          if (requiredHeight > surfaceHeight) {
-            _androidSurfaceHeight = requiredHeight;
-          }
-        }
         viewportHeight = newViewportHeight;
       });
     }

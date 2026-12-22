@@ -17,11 +17,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'utils/component_channel_mock.dart';
 
 void main() {
-  final textureHeights = <double>[];
   var usePlatformViewLayer = false;
   setUp(() {
     usePlatformViewLayer = false;
-    textureHeights.clear();
     const update =
         'dev.flutter.pigeon.adyen_checkout.ComponentPlatformInterface.updateViewHeight';
     mockPigeonChannel(update);
@@ -31,7 +29,6 @@ void main() {
       if (defaultTargetPlatform != TargetPlatform.android) return null;
       if (call.method == 'create' || call.method == 'resize') {
         final args = call.arguments as Map;
-        textureHeights.add(args['height'] as double);
         if (call.method == 'create') {
           expect(args['hybrid'], isNot(true));
           return usePlatformViewLayer ? null : args['id'] as int;
@@ -47,8 +44,7 @@ void main() {
   });
 
   Future<void> checkLayout(
-      WidgetTester tester, BasePlatformViewComponent component,
-      {required bool reserveSpace, int firstHeight = 290}) async {
+      WidgetTester tester, BasePlatformViewComponent component) async {
     var taps = 0;
     const button = Key('below-component');
     await tester.pumpWidget(Directionality(
@@ -69,17 +65,24 @@ void main() {
         ? AndroidPlatformView
         : IosPlatformView);
     final origin = tester.getTopLeft(surface);
+    double opacity() =>
+        tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity;
+    bool excludesSemantics() => tester
+        .widget<ExcludeSemantics>(find
+            .ancestor(of: surface, matching: find.byType(ExcludeSemantics))
+            .first)
+        .excluding;
+    expect(tester.getSize(surface).height, component.initialViewHeight);
+    expect(excludesSemantics(), isTrue);
     if (defaultTargetPlatform == TargetPlatform.android) {
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       expect(tester.renderObject(surface).debugNeedsPaint, isFalse);
+      expect(opacity(), 1 / 255);
     } else {
-      expect(tester.getSize(surface).height, component.initialViewHeight);
-      expect(
-          tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
-          0);
+      expect(opacity(), 0);
     }
 
-    Future<void> resize(int height, double expectedSurface) async {
+    Future<void> resize(int height) async {
       ComponentFlutterApi.instance.onComponentCommunication(
         ComponentCommunicationModel(
           componentId: component.componentId,
@@ -92,28 +95,21 @@ void main() {
       expect(
           tester.getSize(find.byType(ComponentContainer)).height, height + 8);
       expect(tester.getTopLeft(surface), origin);
-      expect(tester.getSize(surface).height,
-          reserveSpace ? expectedSurface : height + 8);
+      expect(tester.getSize(surface).height, height + 8);
+      expect(opacity(), 1);
+      expect(excludesSemantics(), isFalse);
       final previousTaps = taps;
       await tester.tap(find.byKey(button));
       expect(taps, previousTaps + 1);
     }
 
-    final reserved = firstHeight > 294 ? firstHeight + 96.0 : 390.0;
-    await resize(firstHeight, reserved);
-    if (reserveSpace && !usePlatformViewLayer) {
-      expect(textureHeights.last, reserved);
-      textureHeights.clear();
-    }
-    await resize(firstHeight + 60, reserved);
-    await resize(firstHeight, reserved);
+    await resize(290);
+    await resize(350);
+    await resize(290);
     // Dynamic fields expand the form, then validation adds another row.
-    await resize(490, 586);
-    await resize(550, 586);
-    await resize(firstHeight, 586);
-    if (reserveSpace && !usePlatformViewLayer) {
-      expect(textureHeights, [586.0]);
-    }
+    await resize(490);
+    await resize(550);
+    await resize(290);
   }
 
   final session =
@@ -153,26 +149,17 @@ void main() {
     'Android paints the platform view layer before the first height arrives',
     (tester) async {
       usePlatformViewLayer = true;
-      await checkLayout(tester, card(), reserveSpace: true);
+      await checkLayout(tester, card());
     },
     variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
 
-  testWidgets(
-      'card reserves validation space only on Android',
-      (tester) => checkLayout(tester, card(),
-          reserveSpace: defaultTargetPlatform == TargetPlatform.android),
+  testWidgets('card follows the reported height',
+      (tester) => checkLayout(tester, card()),
       variant: TargetPlatformVariant(
           <TargetPlatform>{TargetPlatform.android, TargetPlatform.iOS}));
 
-  testWidgets(
-      'taller initial measurement keeps the full validation reserve',
-      (tester) =>
-          checkLayout(tester, card(), reserveSpace: true, firstHeight: 370),
-      variant: TargetPlatformVariant.only(TargetPlatform.android));
-
-  testWidgets('BLIK follows the viewport without reserving space',
-      (tester) async {
+  testWidgets('BLIK follows the reported height', (tester) async {
     final blik = BlikSessionComponent(
       session: session,
       blikComponentConfiguration: BlikComponentConfiguration(
@@ -184,6 +171,6 @@ void main() {
       onPaymentResult: (_) async {},
       initialViewHeight: 294,
     );
-    await checkLayout(tester, blik, reserveSpace: false);
+    await checkLayout(tester, blik);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }
