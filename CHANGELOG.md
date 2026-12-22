@@ -1,3 +1,11 @@
+## Unreleased
+
+### Improved
+
+- For the Card and BLIK Components on Android: You can now use Hybrid Composition++ (HCPP) for
+  smoother interactions. This is optional and requires Flutter 3.44 or later. See
+  the [README](https://github.com/Adyen/adyen-flutter/blob/main/README.md#android).
+
 ## 1.16.0
 
 ### Breaking changes
