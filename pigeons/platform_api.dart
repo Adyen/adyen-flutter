@@ -1013,7 +1013,10 @@ abstract class ComponentPlatformInterface {
     Map<String?, Object?>? actionResponse,
   );
 
-  void onDispose(String componentId);
+  void onDispose(
+    String componentId,
+    int? viewId,
+  );
 }
 
 @FlutterApi()

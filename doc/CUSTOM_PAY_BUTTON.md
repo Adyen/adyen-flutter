@@ -115,3 +115,4 @@ AdyenCardComponent(
 
 - **Stored cards are not supported:** Only new card components are supported. On iOS, stored card CVC entry is presented in a modal alert whose button cannot be detached. If a `controller` or `showSubmitButton: false` is passed for a stored card, the SDK pay button remains visible, the controller is not attached, and calling `controller.submit()` throws a `StateError`.
 - **Card component only:** Currently supported for `AdyenCardComponent`.
+- **One card component at a time:** Show only one `AdyenCardComponent` on screen at a time. Payment events are not tied to a specific card instance, so several visible card components in the same flow can receive each other's events.

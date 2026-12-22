@@ -153,8 +153,8 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
     if (controller != null) {
       detachCheckoutController(controller, this);
     }
+    _componentPlatformApi.onDispose(widget.componentId, _viewId);
     _viewId = null;
-    _componentPlatformApi.onDispose(widget.componentId);
     _componentCommunicationStream.cancel();
     _componentFlutterApi.dispose();
     super.dispose();

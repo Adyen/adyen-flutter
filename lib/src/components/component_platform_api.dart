@@ -62,8 +62,8 @@ class ComponentPlatformApi implements ComponentPlatformInterface {
       );
 
   @override
-  Future<void> onDispose(String componentId) async =>
-      _componentPlatformInterface.onDispose(componentId);
+  Future<void> onDispose(String componentId, [int? viewId]) async =>
+      _componentPlatformInterface.onDispose(componentId, viewId);
 
   @override
   Future<void> handleAction(

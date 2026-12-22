@@ -74,33 +74,44 @@ final class CardComponentManagerTests: XCTestCase {
         XCTAssertNil(manager.currentBaseComponent)
     }
 
-    func test_onDispose_withTwoRegisteredComponents_shouldDisposeOnlyCurrentComponent() {
+    func test_onDispose_withReplacedComponent_shouldDisposeOnlyMatchingComponent() {
         let manager = CardComponentManager()
-        let firstComponent = makeSpyCardComponent(viewId: 1)
-        let secondComponent = makeSpyCardComponent(viewId: 2)
-        manager.register(baseComponent: firstComponent)
-        manager.register(baseComponent: secondComponent)
+        let replacedComponent = makeSpyCardComponent(viewId: 1)
+        let currentComponent = makeSpyCardComponent(viewId: 2)
+        manager.register(baseComponent: replacedComponent)
+        manager.register(baseComponent: currentComponent)
 
-        manager.onDispose()
-
-        XCTAssertEqual(secondComponent.disposeCount, 1)
-        XCTAssertEqual(firstComponent.disposeCount, 0)
-        XCTAssertNil(manager.currentBaseComponent)
-    }
-
-    func test_onDispose_withTwoRegisteredComponents_shouldKeepSubmitRoutingForOtherComponent() {
-        let manager = CardComponentManager()
-        let firstComponent = makeSpyCardComponent(viewId: 1)
-        let secondComponent = makeSpyCardComponent(viewId: 2)
-        manager.register(baseComponent: firstComponent)
-        manager.register(baseComponent: secondComponent)
-
-        manager.onDispose()
+        manager.onDispose(viewId: 1)
         manager.submitComponent(viewId: 1)
         manager.submitComponent(viewId: 2)
 
-        XCTAssertEqual(firstComponent.submitCount, 1)
-        XCTAssertEqual(secondComponent.submitCount, 0)
+        XCTAssertEqual(replacedComponent.disposeCount, 1)
+        XCTAssertEqual(replacedComponent.submitCount, 0)
+        XCTAssertEqual(currentComponent.disposeCount, 0)
+        XCTAssertEqual(currentComponent.submitCount, 1)
+        XCTAssertTrue(manager.currentBaseComponent === currentComponent)
+    }
+
+    func test_onDispose_withCurrentComponent_shouldDisposeAndClearCurrentBaseComponent() {
+        let manager = CardComponentManager()
+        let component = makeSpyCardComponent(viewId: 1)
+        manager.register(baseComponent: component)
+
+        manager.onDispose(viewId: 1)
+
+        XCTAssertEqual(component.disposeCount, 1)
+        XCTAssertNil(manager.currentBaseComponent)
+    }
+
+    func test_onDispose_withUnknownViewId_shouldKeepCurrentComponent() {
+        let manager = CardComponentManager()
+        let component = makeSpyCardComponent(viewId: 1)
+        manager.register(baseComponent: component)
+
+        manager.onDispose(viewId: 99)
+
+        XCTAssertEqual(component.disposeCount, 0)
+        XCTAssertTrue(manager.currentBaseComponent === component)
     }
 
     func test_submitComponent_afterComponentDeallocated_shouldBeNoOp() {
@@ -150,11 +161,21 @@ final class CardComponentManagerTests: XCTestCase {
         let component = makeSpyCardComponent(viewId: 7)
         api.register(cardBaseComponent: component)
 
-        api.onDispose(componentId: CardComponentManager.Constants.cardAdvancedComponentId)
+        api.onDispose(componentId: CardComponentManager.Constants.cardAdvancedComponentId, viewId: 7)
         api.submitComponent(viewId: 7)
 
         XCTAssertEqual(component.disposeCount, 1)
         XCTAssertEqual(component.submitCount, 0)
+    }
+
+    func test_componentPlatformApi_onDispose_withoutViewId_shouldKeepCardComponent() {
+        let api = makeComponentPlatformApi()
+        let component = makeSpyCardComponent(viewId: 7)
+        api.register(cardBaseComponent: component)
+
+        api.onDispose(componentId: CardComponentManager.Constants.cardAdvancedComponentId, viewId: nil)
+
+        XCTAssertEqual(component.disposeCount, 0)
     }
 
     // MARK: - Submit Button Hidden Layout
@@ -295,6 +316,27 @@ final class CardComponentManagerTests: XCTestCase {
         XCTAssertFalse(sut.isSubmitting)
     }
 
+    func test_handlePaymentEvent_withUndecodableAction_shouldStopLoadingBeforeSendingError() {
+        let messenger = ComponentCommunicationRecordingMessenger()
+        let sut = SpyCardAdvancedComponent(
+            frame: .zero,
+            viewIdentifier: 1,
+            arguments: makeBaseCardComponentArguments(showSubmitButton: false),
+            binaryMessenger: messenger,
+            componentFlutterApi: ComponentFlutterInterface(binaryMessenger: messenger),
+            componentPlatformApi: makeComponentPlatformApi()
+        )
+        messenger.reset()
+
+        sut.handlePaymentEvent(
+            paymentEventDTO: PaymentEventDTO(paymentEventType: .action, data: ["type": "unsupported"])
+        )
+
+        XCTAssertEqual(sut.stopLoadingOnErrorCount, 1)
+        XCTAssertEqual(messenger.recordedCommunications.map(\.type), [.result])
+        XCTAssertEqual(messenger.recordedCommunications.first?.paymentResult?.type, .error)
+    }
+
     func test_advancedFlowDelegate_didSubmit_shouldSendPaymentStartedBeforeOnSubmit() throws {
         let messenger = ComponentCommunicationRecordingMessenger()
         let sut = makeRecordingBaseCardComponent(messenger: messenger, showSubmitButton: false)
@@ -425,8 +467,7 @@ private final class ComponentCommunicationRecordingMessenger: NSObject, FlutterB
             componentCommunicationCount += 1
             if let message,
                let args = PlatformApiPigeonCodec.shared.decode(message) as? [Any?],
-               let model = args.first as? ComponentCommunicationModel
-            {
+               let model = args.first as? ComponentCommunicationModel {
                 recordedCommunications.append(model)
             }
         }
@@ -461,5 +502,14 @@ private final class SpyCardComponent: BaseCardComponent {
 
     override func onDispose() {
         disposeCount += 1
+    }
+}
+
+private final class SpyCardAdvancedComponent: CardAdvancedComponent {
+    private(set) var stopLoadingOnErrorCount = 0
+
+    override func stopLoadingOnError() {
+        stopLoadingOnErrorCount += 1
+        super.stopLoadingOnError()
     }
 }

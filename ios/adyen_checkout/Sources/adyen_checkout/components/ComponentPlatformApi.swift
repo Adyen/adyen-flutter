@@ -99,17 +99,17 @@ class ComponentPlatformApi: ComponentPlatformInterface {
         )
     }
 
-    func onDispose(componentId: String) {
+    func onDispose(componentId: String, viewId: Int64?) {
         if isApplePayComponent(componentId: componentId) {
             applePayComponentManager.onDispose()
         } else if isInstantPaymentComponent(componentId: componentId) {
             instantComponentManager.onDispose()
         } else if isActionComponent(componentId: componentId) {
             actionComponentManager.onDispose()
-        } else if isCardComponent(componentId: componentId) {
-            cardComponentManager.onDispose()
-        } else if isBlikComponent(componentId: componentId) {
-            blikComponentManager.onDispose()
+        } else if let viewId, isCardComponent(componentId: componentId) {
+            cardComponentManager.onDispose(viewId: viewId)
+        } else if let viewId, isBlikComponent(componentId: componentId) {
+            blikComponentManager.onDispose(viewId: viewId)
         }
     }
 

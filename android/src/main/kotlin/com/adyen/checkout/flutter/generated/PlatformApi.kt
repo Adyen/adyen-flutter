@@ -2844,7 +2844,7 @@ interface ComponentPlatformInterface {
   fun isInstantPaymentSupportedByPlatform(instantPaymentConfigurationDTO: InstantPaymentConfigurationDTO, paymentMethodResponse: String, componentId: String, callback: (Result<InstantPaymentSetupResultDTO>) -> Unit)
   fun onInstantPaymentPressed(instantPaymentConfigurationDTO: InstantPaymentConfigurationDTO, encodedPaymentMethod: String, componentId: String)
   fun handleAction(actionComponentConfiguration: ActionComponentConfigurationDTO, componentId: String, actionResponse: Map<String?, Any?>?)
-  fun onDispose(componentId: String)
+  fun onDispose(componentId: String, viewId: Long?)
 
   companion object {
     /** The codec used by ComponentPlatformInterface. */
@@ -2997,8 +2997,9 @@ interface ComponentPlatformInterface {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
             val componentIdArg = args[0] as String
+            val viewIdArg = args[1].let { num -> if (num is Int) num.toLong() else num as Long? }
             val wrapped: List<Any?> = try {
-              api.onDispose(componentIdArg)
+              api.onDispose(componentIdArg, viewIdArg)
               listOf(null)
             } catch (exception: Throwable) {
               wrapError(exception)

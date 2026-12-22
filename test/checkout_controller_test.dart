@@ -317,6 +317,48 @@ void main() {
     );
 
     testWidgets(
+      'disposes only the replaced platform view when a card screen replaces another',
+      (tester) async {
+        final navigatorKey = GlobalKey<NavigatorState>();
+        final controller = CheckoutController();
+        Widget cardScreen(CheckoutController controller) => Scaffold(
+              body: AdyenCardComponent(
+                configuration: _cardConfig(showSubmitButton: false),
+                paymentMethod: _newCardPaymentMethod,
+                checkout: _advancedCheckout(),
+                onPaymentResult: (_) async {},
+                controller: controller,
+              ),
+            );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            navigatorKey: navigatorKey,
+            home: cardScreen(CheckoutController()),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final replacedViewId = updateViewHeightMessages.single.single as int;
+
+        unawaited(
+          navigatorKey.currentState!.pushReplacement(
+            MaterialPageRoute<void>(builder: (_) => cardScreen(controller)),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final currentViewId = updateViewHeightMessages.last.single as int;
+        await controller.submit();
+
+        expect(currentViewId, isNot(replacedViewId));
+        expect(disposeMessages, <List<Object?>>[
+          <Object?>['CARD_ADVANCED_COMPONENT', replacedViewId],
+        ]);
+        expect(submitMessages.single, <Object?>[currentViewId]);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
+    testWidgets(
       'survives widget key replacement without throwing or losing attachment',
       (tester) async {
         final controller = CheckoutController();

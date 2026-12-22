@@ -28,11 +28,10 @@ class BasePlatformViewManager<BaseComponent: BasePlatformViewComponent> {
         componentsByViewId[viewId]?.value?.submit()
     }
 
-    func onDispose() {
-        guard let component = currentBaseComponent else { return }
-        componentsByViewId[component.viewId] = nil
-        currentBaseComponent = nil
-        component.onDispose()
+    func onDispose(viewId: Int64) {
+        let component = componentsByViewId[viewId]?.value
+        unregister(viewId: viewId)
+        component?.onDispose()
     }
 
     private func pruneReleasedComponents() {

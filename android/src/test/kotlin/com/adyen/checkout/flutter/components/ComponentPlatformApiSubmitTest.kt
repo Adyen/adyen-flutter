@@ -136,7 +136,7 @@ class ComponentPlatformApiSubmitTest {
 
         @Test
         fun `when the component is disposed without a tracked card component, then dispose is handled without error`() {
-            componentPlatformApi.onDispose(COMPONENT_ID)
+            componentPlatformApi.onDispose(COMPONENT_ID, null)
         }
     }
 
