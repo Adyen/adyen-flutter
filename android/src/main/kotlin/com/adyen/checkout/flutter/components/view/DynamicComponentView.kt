@@ -18,7 +18,6 @@ import com.adyen.checkout.ui.core.AdyenComponentView
 import com.adyen.checkout.ui.core.internal.ui.ViewableComponent
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputLayout
-import kotlin.math.ceil
 
 class DynamicComponentView
     @JvmOverloads
@@ -27,16 +26,13 @@ class DynamicComponentView
         attrs: AttributeSet? = null,
         defStyle: Int = 0,
     ) : FrameLayout(context) {
-        private val screenDensity = resources.displayMetrics.density
+        private val viewportHeightReporter = ViewportHeightReporter(::resizeFlutterViewport)
         private var activity: ComponentActivity? = null
         private var componentFlutterApi: ComponentFlutterInterface? = null
         private var componentId: String = ""
         private var interactionBlocked = false
         private var isSubmitting = false
         private var buttonComponent: ButtonComponent? = null
-        private var lastReportedViewportHeight: Int? = null
-        private var pendingViewportHeight: Int? = null
-        private var pendingResizeRunnable: Runnable? = null
         private var pendingHintAnimationRunnable: Runnable? = null
         private var pendingInteractionResetRunnable: Runnable? = null
 
@@ -55,10 +51,7 @@ class DynamicComponentView
             widthMeasureSpec: Int,
             heightMeasureSpec: Int
         ) {
-            super.onMeasure(
-                widthMeasureSpec,
-                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-            )
+            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
         }
 
         override fun onLayout(
@@ -70,7 +63,7 @@ class DynamicComponentView
         ) {
             super.onLayout(changed, l, t, r, b)
 
-            scheduleResizeFlutterViewport()
+            viewportHeightReporter.report(measuredHeight, resources.displayMetrics.density)
         }
 
         fun <T> addComponent(
@@ -87,10 +80,7 @@ class DynamicComponentView
                     attach(component, activity)
                 }
 
-            addView(
-                adyenComponentView,
-                LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
-            )
+            addView(adyenComponentView)
         }
 
         // Submits the component programmatically (e.g. from a Flutter-side pay button).
@@ -120,7 +110,7 @@ class DynamicComponentView
         }
 
         fun onDispose() {
-            cancelPendingResize()
+            viewportHeightReporter.reset()
             pendingHintAnimationRunnable?.let { removeCallbacks(it) }
             pendingHintAnimationRunnable = null
             pendingInteractionResetRunnable?.let { removeCallbacks(it) }
@@ -129,7 +119,6 @@ class DynamicComponentView
             activity = null
             componentFlutterApi = null
             buttonComponent = null
-            lastReportedViewportHeight = null
             interactionBlocked = false
             isSubmitting = false
         }
@@ -192,42 +181,6 @@ class DynamicComponentView
                     )
             }
         }
-
-        private fun scheduleResizeFlutterViewport() {
-            val viewportHeight = calculateFlutterViewportHeight()
-            if (viewportHeight <= 0) {
-                return
-            }
-            if (viewportHeight == lastReportedViewportHeight) {
-                cancelPendingResize()
-                return
-            }
-            if (viewportHeight == pendingViewportHeight) {
-                return
-            }
-            cancelPendingResize()
-            pendingViewportHeight = viewportHeight
-            val runnable =
-                Runnable {
-                    pendingResizeRunnable = null
-                    pendingViewportHeight = null
-                    val settledHeight = calculateFlutterViewportHeight()
-                    if (settledHeight > 0 && settledHeight != lastReportedViewportHeight) {
-                        lastReportedViewportHeight = settledHeight
-                        resizeFlutterViewport(settledHeight)
-                    }
-                }
-            pendingResizeRunnable = runnable
-            post(runnable)
-        }
-
-        private fun cancelPendingResize() {
-            pendingResizeRunnable?.let { removeCallbacks(it) }
-            pendingResizeRunnable = null
-            pendingViewportHeight = null
-        }
-
-        private fun calculateFlutterViewportHeight(): Int = ceil(measuredHeight / screenDensity).toInt()
 
         private fun resizeFlutterViewport(viewportHeight: Int) {
             componentFlutterApi?.onComponentCommunication(

@@ -11,8 +11,8 @@ import 'package:adyen_checkout/src/generated/platform_api.g.dart';
 import 'package:adyen_checkout/src/logging/adyen_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 abstract class BasePlatformViewComponent extends StatefulWidget {
   final String paymentMethod;
@@ -211,7 +211,9 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
 
   void _resizeViewport(ComponentCommunicationModel event) {
     final int? newViewportHeight = event.data is int ? event.data as int : null;
-    if (newViewportHeight != viewportHeight && newViewportHeight != null) {
+    if (newViewportHeight != null &&
+        newViewportHeight > 0 &&
+        newViewportHeight != viewportHeight) {
       setState(() {
         viewportHeight = newViewportHeight;
       });
