@@ -40,12 +40,17 @@ class ComponentSessionFlowHandler: AdyenSessionDelegate {
     }
 
     func handlerForPayments(in component: PaymentComponent, session: AdyenSession) -> AdyenSessionPaymentsHandler? {
+        handlePaymentStart(in: component)
+        return nil
+    }
+
+    func handlePaymentStart(in component: PaymentComponent) {
         guard let componentId = sessionComponentId(for: component) else {
             currentFlowRegistration = nil
-            return nil
+            return
         }
         setCurrentFlow(componentId: componentId)
-        return nil
+        notifyPaymentStartedIfNeeded(componentId: componentId)
     }
     
     func didComplete(with result: AdyenSessionResult, component: Component, session: AdyenSession) {
@@ -91,6 +96,18 @@ class ComponentSessionFlowHandler: AdyenSessionDelegate {
                 completion: { _ in }
             )
         }
+    }
+
+    private func notifyPaymentStartedIfNeeded(componentId: String) {
+        guard componentId == CardComponentManager.Constants.cardSessionComponentId else { return }
+        let componentCommunicationModel = ComponentCommunicationModel(
+            type: ComponentCommunicationType.paymentStarted,
+            componentId: componentId
+        )
+        componentFlutterApi.onComponentCommunication(
+            componentCommunicationModel: componentCommunicationModel,
+            completion: { _ in }
+        )
     }
 
     private func sessionComponentId(for component: PaymentComponent) -> String? {

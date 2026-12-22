@@ -53,7 +53,8 @@ class CardAdvancedComponent: BaseCardComponent, AdvancedComponentProtocol {
     private func setupCardComponent() throws -> CardComponent {
         componentDelegate = AdvancedFlowDelegate(
             componentFlutterApi: componentFlutterApi,
-            componentId: componentId
+            componentId: componentId,
+            onSubmitStarted: { [weak self] in self?.notifyPaymentStarted() }
         )
         return try buildCardComponent(
             paymentMethodString: paymentMethod,

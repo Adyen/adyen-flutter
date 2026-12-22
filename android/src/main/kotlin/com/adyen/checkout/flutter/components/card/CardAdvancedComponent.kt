@@ -38,6 +38,7 @@ internal class CardAdvancedComponent(
                             componentFlutterApi,
                             componentId,
                             ::setCurrentCardComponent,
+                            ::onSubmissionStarted,
                         ),
                     key = UUID.randomUUID().toString()
                 )
@@ -54,6 +55,7 @@ internal class CardAdvancedComponent(
                             componentFlutterApi,
                             componentId,
                             ::setCurrentCardComponent,
+                            ::onSubmissionStarted,
                         ),
                     key = UUID.randomUUID().toString()
                 )
