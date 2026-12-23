@@ -27,7 +27,7 @@ jobs:
         with:
           flutter-version: ${{ inputs.flutter-version }}
           channel: 'stable'
-          cache: true
+          pub-cache: true
 
       - name: Enable Swift Package Manager
         run: flutter config --enable-swift-package-manager
