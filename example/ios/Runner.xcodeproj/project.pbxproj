@@ -27,6 +27,7 @@
 		AA1B2C3D4E5F60718293A4B6 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1B2C3D4E5F60718293A4B5 /* SceneDelegate.swift */; };
 		B35B79B76C3BBDC119BEC002 /* AdyenCashAppPay in Frameworks */ = {isa = PBXBuildFile; productRef = CFA3373EBD176494AEAB1A26 /* AdyenCashAppPay */; };
 		D10A00022F90000000000002 /* DropInWindowManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10A00012F90000000000001 /* DropInWindowManagerTests.swift */; };
+		D10A00042F90000000000004 /* CardComponentManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10A00032F90000000000003 /* CardComponentManagerTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -85,6 +86,9 @@
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AA1B2C3D4E5F60718293A4B5 /* SceneDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		D10A00012F90000000000001 /* DropInWindowManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DropInWindowManagerTests.swift; sourceTree = "<group>"; };
+		D10A00032F90000000000003 /* CardComponentManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardComponentManagerTests.swift; sourceTree = "<group>"; };
+		784666492D4C4C64000A1A5F /* FlutterFramework */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterFramework; path = Flutter/ephemeral/Packages/.packages/FlutterFramework; sourceTree = "<group>"; };
+		78DABEA22ED26510000E7860 /* adyen_checkout */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = adyen_checkout; path = ../../ios/adyen_checkout; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -113,6 +117,7 @@
 			children = (
 				331C807B294A618700263BE5 /* RunnerTests.swift */,
 				D10A00012F90000000000001 /* DropInWindowManagerTests.swift */,
+				D10A00032F90000000000003 /* CardComponentManagerTests.swift */,
 				75609D6F2D3159AB0057CFC3 /* CardValidatorTests.swift */,
 				75072B8F2F3508AB00DB2A56 /* ConfigurationMapperTests.swift */,
 				75072B902F3508AB00DB2A56 /* ConfigurationMapperTests+Card.swift */,
@@ -127,6 +132,8 @@
 		9740EEB11CF90186004384FC /* Flutter */ = {
 			isa = PBXGroup;
 			children = (
+				78DABEA22ED26510000E7860 /* adyen_checkout */,
+				784666492D4C4C64000A1A5F /* FlutterFramework */,
 				75645AF32FA8887C00637895 /* adyen_checkout */,
 				78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */,
 				3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */,
@@ -334,6 +341,7 @@
 				75072B982F3508AB00DB2A56 /* ConfigurationMapperTests+Blik.swift in Sources */,
 				331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */,
 				D10A00022F90000000000002 /* DropInWindowManagerTests.swift in Sources */,
+				D10A00042F90000000000004 /* CardComponentManagerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

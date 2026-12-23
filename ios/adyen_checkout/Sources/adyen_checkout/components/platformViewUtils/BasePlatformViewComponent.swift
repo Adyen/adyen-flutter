@@ -8,6 +8,7 @@ class BasePlatformViewComponent: NSObject, FlutterPlatformView, UIScrollViewDele
     let componentFlutterApi: ComponentFlutterInterface
     let componentPlatformApi: ComponentPlatformApi
     let componentWrapperView: ComponentWrapperView
+    private var lastReportedHeight: Int?
 
     init(
         viewId: Int64,
@@ -57,9 +58,11 @@ class BasePlatformViewComponent: NSObject, FlutterPlatformView, UIScrollViewDele
         )
     }
 
-    func notifyHeightChanged() {
-        sendHeightUpdate()
+    func notifyHeightChanged(force: Bool = false) {
+        sendHeightUpdate(force: force)
     }
+
+    func submit() {}
 
     func componentViewPreferredContentHeight() -> CGFloat? {
         nil
@@ -92,17 +95,21 @@ class BasePlatformViewComponent: NSObject, FlutterPlatformView, UIScrollViewDele
         return nil
     }
 
-    func onDispose() {}
+    func onDispose() {
+        lastReportedHeight = nil
+    }
 
     private func setupResizeViewportCallback() {
         componentWrapperView.resizeViewportCallback = { [weak self] in
-            self?.sendHeightUpdate()
+            self?.sendHeightUpdate(force: false)
         }
     }
 
-    private func sendHeightUpdate() {
-        guard let viewHeight = componentViewPreferredContentHeight() else { return }
-        let roundedViewHeight = Int(viewHeight + additionalViewportSpace())
+    private func sendHeightUpdate(force: Bool) {
+        guard let viewHeight = componentViewPreferredContentHeight(), viewHeight > 0 else { return }
+        let roundedViewHeight = Int(ceil(viewHeight + additionalViewportSpace()))
+        guard force || roundedViewHeight != lastReportedHeight else { return }
+        lastReportedHeight = roundedViewHeight
         let componentCommunicationModel = ComponentCommunicationModel(
             type: ComponentCommunicationType.resize,
             componentId: componentId,

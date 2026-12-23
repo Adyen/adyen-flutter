@@ -1,12 +1,12 @@
 @_spi(AdyenInternal) import Adyen
+import Flutter
+import Foundation
 #if canImport(AdyenActions)
     import AdyenActions
 #endif
 #if canImport(AdyenCard)
     import AdyenCard
 #endif
-import Flutter
-import Foundation
 
 class CardAdvancedComponent: BaseCardComponent, AdvancedComponentProtocol {
     private var actionComponentDelegate: ActionComponentDelegate?
@@ -53,7 +53,9 @@ class CardAdvancedComponent: BaseCardComponent, AdvancedComponentProtocol {
     private func setupCardComponent() throws -> CardComponent {
         componentDelegate = AdvancedFlowDelegate(
             componentFlutterApi: componentFlutterApi,
-            componentId: componentId
+            componentId: componentId,
+            onSubmitStarted: { [weak self] in self?.notifyPaymentStarted() },
+            onError: { [weak self] in self?.resetSubmittingState() }
         )
         return try buildCardComponent(
             paymentMethodString: paymentMethod,
@@ -77,6 +79,7 @@ class CardAdvancedComponent: BaseCardComponent, AdvancedComponentProtocol {
 
     func stopLoadingOnError() {
         cardComponent?.stopLoadingIfNeeded()
+        resetSubmittingState()
     }
 
     override func onDispose() {

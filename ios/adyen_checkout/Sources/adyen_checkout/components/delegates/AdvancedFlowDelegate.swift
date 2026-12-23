@@ -4,10 +4,19 @@ import Foundation
 class AdvancedFlowDelegate: PaymentComponentDelegate {
     private let componentFlutterApi: ComponentFlutterInterface
     private let componentId: String
+    private let onSubmitStarted: (() -> Void)?
+    private let onError: (() -> Void)?
 
-    init(componentFlutterApi: ComponentFlutterInterface, componentId: String) {
+    init(
+        componentFlutterApi: ComponentFlutterInterface,
+        componentId: String,
+        onSubmitStarted: (() -> Void)? = nil,
+        onError: (() -> Void)? = nil
+    ) {
         self.componentFlutterApi = componentFlutterApi
         self.componentId = componentId
+        self.onSubmitStarted = onSubmitStarted
+        self.onError = onError
     }
 
     func didSubmit(_ data: Adyen.PaymentComponentData, from _: Adyen.PaymentComponent) {
@@ -31,6 +40,7 @@ class AdvancedFlowDelegate: PaymentComponentDelegate {
             )
             let paymentComponentJson = try JSONEncoder().encode(paymentComponentData)
             let paymentComponentString = String(data: paymentComponentJson, encoding: .utf8)
+            onSubmitStarted?()
             let componentCommunicationModel = ComponentCommunicationModel(
                 type: ComponentCommunicationType.onSubmit,
                 componentId: componentId,
@@ -50,6 +60,7 @@ class AdvancedFlowDelegate: PaymentComponentDelegate {
     }
 
     private func sendErrorToFlutterLayer(error: Error) {
+        onError?()
         let componentCommunicationModel = ComponentCommunicationModel(
             type: ComponentCommunicationType.result,
             componentId: componentId,

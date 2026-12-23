@@ -9,7 +9,6 @@ import androidx.activity.ComponentActivity
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
-import androidx.core.view.postDelayed
 import com.adyen.checkout.components.core.internal.ButtonComponent
 import com.adyen.checkout.components.core.internal.Component
 import com.adyen.checkout.flutter.generated.ComponentCommunicationModel
@@ -32,6 +31,10 @@ class DynamicComponentView
         private var componentFlutterApi: ComponentFlutterInterface? = null
         private var componentId: String = ""
         private var interactionBlocked = false
+        private var isSubmitting = false
+        private var buttonComponent: ButtonComponent? = null
+        private var pendingHintAnimationRunnable: Runnable? = null
+        private var pendingInteractionResetRunnable: Runnable? = null
 
         constructor(
             componentActivity: ComponentActivity,
@@ -67,6 +70,10 @@ class DynamicComponentView
             component: T,
             activity: ComponentActivity,
         ) where T : Component, T : ViewableComponent {
+            if (component is ButtonComponent) {
+                buttonComponent = component
+            }
+
             val adyenComponentView =
                 AdyenComponentView(context).apply {
                     onComponentViewGlobalLayout(this, component)
@@ -76,11 +83,44 @@ class DynamicComponentView
             addView(adyenComponentView)
         }
 
+        // Submits the component programmatically (e.g. from a Flutter-side pay button).
+        // Shares the same logic as the native pay button click.
+        fun submit() {
+            val component = buttonComponent ?: return
+            if (isSubmitting || interactionBlocked) {
+                return
+            }
+            isHintAnimationEnabledOnTextInputFields(this, false)
+            interactionBlocked = true
+            component.submit()
+            resetInteractionBlocked()
+            pendingHintAnimationRunnable?.let { removeCallbacks(it) }
+            val hintAnimationRunnable =
+                Runnable {
+                    pendingHintAnimationRunnable = null
+                    isHintAnimationEnabledOnTextInputFields(this, true)
+                }
+            pendingHintAnimationRunnable = hintAnimationRunnable
+            postDelayed(hintAnimationRunnable, HINT_ANIMATION_RESET_DELAY_MS)
+        }
+
+        // Tracks an in-flight payment submission, so repeated submits (multi-tap, Flutter pay button) are ignored.
+        fun setSubmitting(submitting: Boolean) {
+            isSubmitting = submitting
+        }
+
         fun onDispose() {
             viewportHeightReporter.reset()
+            pendingHintAnimationRunnable?.let { removeCallbacks(it) }
+            pendingHintAnimationRunnable = null
+            pendingInteractionResetRunnable?.let { removeCallbacks(it) }
+            pendingInteractionResetRunnable = null
+            removeAllViews()
             activity = null
             componentFlutterApi = null
+            buttonComponent = null
             interactionBlocked = false
+            isSubmitting = false
         }
 
         private fun <T> onComponentViewGlobalLayout(
@@ -91,7 +131,7 @@ class DynamicComponentView
                 object : ViewTreeObserver.OnGlobalLayoutListener {
                     override fun onGlobalLayout() {
                         if (component is ButtonComponent) {
-                            overrideSubmit(component)
+                            overrideSubmit()
                         }
 
                         adyenComponentView.getViewTreeObserver()?.removeOnGlobalLayoutListener(this)
@@ -100,24 +140,14 @@ class DynamicComponentView
             )
         }
 
-        private fun overrideSubmit(component: ButtonComponent) {
+        private fun overrideSubmit() {
             val payButton = findViewById<MaterialButton>(com.adyen.checkout.ui.core.R.id.payButton)
             if (android.os.Build.VERSION.SDK_INT <= android.os.Build.VERSION_CODES.O) {
                 disableRippleAnimationOnPayButton()
                 disableRippleAnimationOnStorePaymentMethodSwitch()
             }
 
-            payButton?.setOnClickListener {
-                isHintAnimationEnabledOnTextInputFields(this, false)
-                if (!interactionBlocked) {
-                    interactionBlocked = true
-                    component.submit()
-                }
-                resetInteractionBlocked()
-                postDelayed(500) {
-                    isHintAnimationEnabledOnTextInputFields(this, true)
-                }
-            }
+            payButton?.setOnClickListener { submit() }
         }
 
         // This is necessary because the RippleAnimation leads to an crash on older Android devices: https://github.com/Adyen/adyen-flutter/issues/335
@@ -177,8 +207,13 @@ class DynamicComponentView
 
         // TODO - We can use cardComponent.setInteractionBlocked() when the fix for releasing the blocked interaction is available in then native SDK
         private fun resetInteractionBlocked() {
-            postDelayed(1000) {
-                interactionBlocked = false
-            }
+            pendingInteractionResetRunnable?.let { removeCallbacks(it) }
+            val interactionResetRunnable = Runnable { interactionBlocked = false }
+            pendingInteractionResetRunnable = interactionResetRunnable
+            postDelayed(interactionResetRunnable, 1000)
+        }
+
+        private companion object {
+            const val HINT_ANIMATION_RESET_DELAY_MS = 500L
         }
     }
