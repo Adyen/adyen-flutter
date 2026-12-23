@@ -27,7 +27,6 @@ import com.adyen.checkout.dropin.DropInLauncher
 import com.adyen.checkout.dropin.DropInResult
 import com.adyen.checkout.flutter.apiOnly.AdyenCSE
 import com.adyen.checkout.flutter.apiOnly.CardValidation
-import com.adyen.checkout.flutter.dropIn.AdyenCheckoutDropInService
 import com.adyen.checkout.flutter.components.CheckoutComponentRegistry
 import com.adyen.checkout.flutter.components.ComponentPlatformEventHandler
 import com.adyen.checkout.flutter.generated.ActionComponentDataDTO
@@ -147,7 +146,7 @@ internal class CheckoutPlatformApi(
             else -> {
                 try {
                     dropInCheckoutId = checkoutId
-                    DropIn.start(launcher, context, AdyenCheckoutDropInService::class.java)
+                    DropIn.start(launcher, context)
                     callback(Result.success(Unit))
                 } catch (error: Throwable) {
                     dropInCheckoutId = null
@@ -194,6 +193,14 @@ internal class CheckoutPlatformApi(
                         checkoutId = checkoutId,
                         errorCode = ErrorCodes.CANCELLED,
                         errorMessage = "Drop-in was cancelled by the shopper.",
+                    )
+
+                else ->
+                    CheckoutEventDTO(
+                        type = CheckoutEventTypeDTO.FAILURE,
+                        checkoutId = checkoutId,
+                        errorCode = ErrorCodes.GENERIC,
+                        errorMessage = "Drop-in returned an unsupported result.",
                     )
             }
         eventHandler.send(event)

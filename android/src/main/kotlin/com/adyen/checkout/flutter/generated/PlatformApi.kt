@@ -338,71 +338,6 @@ data class AnalyticsConfigurationDTO (
 }
 
 /** Generated class from Pigeon that represents data sent in messages. */
-data class InstallmentOptionsDTO (
-  val values: List<Long>,
-  val includesRevolving: Boolean,
-  val cardBrand: String? = null
-)
- {
-  companion object {
-    fun fromList(pigeonVar_list: List<Any?>): InstallmentOptionsDTO {
-      val values = pigeonVar_list[0] as List<Long>
-      val includesRevolving = pigeonVar_list[1] as Boolean
-      val cardBrand = pigeonVar_list[2] as String?
-      return InstallmentOptionsDTO(values, includesRevolving, cardBrand)
-    }
-  }
-  fun toList(): List<Any?> {
-    return listOf(
-      values,
-      includesRevolving,
-      cardBrand,
-    )
-  }
-  override fun equals(other: Any?): Boolean {
-    if (other !is InstallmentOptionsDTO) {
-      return false
-    }
-    if (this === other) {
-      return true
-    }
-    return PlatformApiPigeonUtils.deepEquals(toList(), other.toList())  }
-
-  override fun hashCode(): Int = toList().hashCode()
-}
-
-/** Generated class from Pigeon that represents data sent in messages. */
-data class InstallmentConfigurationDTO (
-  val options: List<InstallmentOptionsDTO>,
-  val showInstallmentAmount: Boolean
-)
- {
-  companion object {
-    fun fromList(pigeonVar_list: List<Any?>): InstallmentConfigurationDTO {
-      val options = pigeonVar_list[0] as List<InstallmentOptionsDTO>
-      val showInstallmentAmount = pigeonVar_list[1] as Boolean
-      return InstallmentConfigurationDTO(options, showInstallmentAmount)
-    }
-  }
-  fun toList(): List<Any?> {
-    return listOf(
-      options,
-      showInstallmentAmount,
-    )
-  }
-  override fun equals(other: Any?): Boolean {
-    if (other !is InstallmentConfigurationDTO) {
-      return false
-    }
-    if (this === other) {
-      return true
-    }
-    return PlatformApiPigeonUtils.deepEquals(toList(), other.toList())  }
-
-  override fun hashCode(): Int = toList().hashCode()
-}
-
-/** Generated class from Pigeon that represents data sent in messages. */
 data class CardConfigurationDTO (
   val billingAddressMode: BillingAddressModeDTO,
   val koreanAuthenticationVisibility: FieldVisibilityDTO,
@@ -412,8 +347,7 @@ data class CardConfigurationDTO (
   val showStorePaymentMethod: Boolean,
   val showSupportedCardBrandLogos: Boolean,
   val socialSecurityNumberVisibility: FieldVisibilityDTO,
-  val supportedCardBrands: List<String>? = null,
-  val installmentConfiguration: InstallmentConfigurationDTO? = null
+  val supportedCardBrands: List<String>? = null
 )
  {
   companion object {
@@ -427,8 +361,7 @@ data class CardConfigurationDTO (
       val showSupportedCardBrandLogos = pigeonVar_list[6] as Boolean
       val socialSecurityNumberVisibility = pigeonVar_list[7] as FieldVisibilityDTO
       val supportedCardBrands = pigeonVar_list[8] as List<String>?
-      val installmentConfiguration = pigeonVar_list[9] as InstallmentConfigurationDTO?
-      return CardConfigurationDTO(billingAddressMode, koreanAuthenticationVisibility, showCardholderName, showSecurityCode, showSecurityCodeForStoredCard, showStorePaymentMethod, showSupportedCardBrandLogos, socialSecurityNumberVisibility, supportedCardBrands, installmentConfiguration)
+      return CardConfigurationDTO(billingAddressMode, koreanAuthenticationVisibility, showCardholderName, showSecurityCode, showSecurityCodeForStoredCard, showStorePaymentMethod, showSupportedCardBrandLogos, socialSecurityNumberVisibility, supportedCardBrands)
     }
   }
   fun toList(): List<Any?> {
@@ -442,7 +375,6 @@ data class CardConfigurationDTO (
       showSupportedCardBrandLogos,
       socialSecurityNumberVisibility,
       supportedCardBrands,
-      installmentConfiguration,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -1759,175 +1691,165 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
       }
       144.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          InstallmentOptionsDTO.fromList(it)
+          CardConfigurationDTO.fromList(it)
         }
       }
       145.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          InstallmentConfigurationDTO.fromList(it)
+          MerchantInfoDTO.fromList(it)
         }
       }
       146.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          CardConfigurationDTO.fromList(it)
+          ShippingAddressParametersDTO.fromList(it)
         }
       }
       147.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          MerchantInfoDTO.fromList(it)
+          GooglePayConfigurationDTO.fromList(it)
         }
       }
       148.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          ShippingAddressParametersDTO.fromList(it)
+          ApplePayContactDTO.fromList(it)
         }
       }
       149.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          GooglePayConfigurationDTO.fromList(it)
+          ApplePaySummaryItemDTO.fromList(it)
         }
       }
       150.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          ApplePayContactDTO.fromList(it)
+          ApplePayShippingMethodDTO.fromList(it)
         }
       }
       151.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          ApplePaySummaryItemDTO.fromList(it)
+          ApplePayPaymentErrorDTO.fromList(it)
         }
       }
       152.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          ApplePayShippingMethodDTO.fromList(it)
+          ApplePayAuthorizedPaymentDTO.fromList(it)
         }
       }
       153.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          ApplePayPaymentErrorDTO.fromList(it)
+          ApplePayAuthorizationResultDTO.fromList(it)
         }
       }
       154.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          ApplePayAuthorizedPaymentDTO.fromList(it)
+          ApplePayShippingMethodUpdateDTO.fromList(it)
         }
       }
       155.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          ApplePayAuthorizationResultDTO.fromList(it)
+          ApplePayShippingContactUpdateDTO.fromList(it)
         }
       }
       156.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          ApplePayShippingMethodUpdateDTO.fromList(it)
+          ApplePayCouponCodeUpdateDTO.fromList(it)
         }
       }
       157.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          ApplePayShippingContactUpdateDTO.fromList(it)
+          ApplePayButtonStyleDTO.fromList(it)
         }
       }
       158.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          ApplePayCouponCodeUpdateDTO.fromList(it)
+          ApplePayConfigurationDTO.fromList(it)
         }
       }
       159.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          ApplePayButtonStyleDTO.fromList(it)
+          ApplePayCallbacksDTO.fromList(it)
         }
       }
       160.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          ApplePayConfigurationDTO.fromList(it)
+          CardCallbacksDTO.fromList(it)
         }
       }
       161.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          ApplePayCallbacksDTO.fromList(it)
+          CheckoutCallbacksDTO.fromList(it)
         }
       }
       162.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          CardCallbacksDTO.fromList(it)
+          CheckoutConfigurationDTO.fromList(it)
         }
       }
       163.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          CheckoutCallbacksDTO.fromList(it)
+          CheckoutSetupResultDTO.fromList(it)
         }
       }
       164.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          CheckoutConfigurationDTO.fromList(it)
+          BeforeSubmitDataDTO.fromList(it)
         }
       }
       165.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          CheckoutSetupResultDTO.fromList(it)
+          BeforeSubmitResultDTO.fromList(it)
         }
       }
       166.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          BeforeSubmitDataDTO.fromList(it)
+          AddressDTO.fromList(it)
         }
       }
       167.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          BeforeSubmitResultDTO.fromList(it)
+          ShopperNameDTO.fromList(it)
         }
       }
       168.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          AddressDTO.fromList(it)
+          ActionComponentDataDTO.fromList(it)
         }
       }
       169.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          ShopperNameDTO.fromList(it)
+          AdditionalDetailsResultDTO.fromList(it)
         }
       }
       170.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          ActionComponentDataDTO.fromList(it)
+          AdvancedCheckoutResultDTO.fromList(it)
         }
       }
       171.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          AdditionalDetailsResultDTO.fromList(it)
+          UnencryptedCardDTO.fromList(it)
         }
       }
       172.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          AdvancedCheckoutResultDTO.fromList(it)
+          EncryptedCardDTO.fromList(it)
         }
       }
       173.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          UnencryptedCardDTO.fromList(it)
+          BinLookupBrandDTO.fromList(it)
         }
       }
       174.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          EncryptedCardDTO.fromList(it)
+          BinLookupDataDTO.fromList(it)
         }
       }
       175.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          BinLookupBrandDTO.fromList(it)
-        }
-      }
-      176.toByte() -> {
-        return (readValue(buffer) as? List<Any?>)?.let {
-          BinLookupDataDTO.fromList(it)
-        }
-      }
-      177.toByte() -> {
-        return (readValue(buffer) as? List<Any?>)?.let {
           CheckoutEventDTO.fromList(it)
         }
       }
-      178.toByte() -> {
+      176.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
           CheckoutPaymentViewParamsDTO.fromList(it)
         }
@@ -1997,144 +1919,136 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
         stream.write(143)
         writeValue(stream, value.toList())
       }
-      is InstallmentOptionsDTO -> {
+      is CardConfigurationDTO -> {
         stream.write(144)
         writeValue(stream, value.toList())
       }
-      is InstallmentConfigurationDTO -> {
+      is MerchantInfoDTO -> {
         stream.write(145)
         writeValue(stream, value.toList())
       }
-      is CardConfigurationDTO -> {
+      is ShippingAddressParametersDTO -> {
         stream.write(146)
         writeValue(stream, value.toList())
       }
-      is MerchantInfoDTO -> {
+      is GooglePayConfigurationDTO -> {
         stream.write(147)
         writeValue(stream, value.toList())
       }
-      is ShippingAddressParametersDTO -> {
+      is ApplePayContactDTO -> {
         stream.write(148)
         writeValue(stream, value.toList())
       }
-      is GooglePayConfigurationDTO -> {
+      is ApplePaySummaryItemDTO -> {
         stream.write(149)
         writeValue(stream, value.toList())
       }
-      is ApplePayContactDTO -> {
+      is ApplePayShippingMethodDTO -> {
         stream.write(150)
         writeValue(stream, value.toList())
       }
-      is ApplePaySummaryItemDTO -> {
+      is ApplePayPaymentErrorDTO -> {
         stream.write(151)
         writeValue(stream, value.toList())
       }
-      is ApplePayShippingMethodDTO -> {
+      is ApplePayAuthorizedPaymentDTO -> {
         stream.write(152)
         writeValue(stream, value.toList())
       }
-      is ApplePayPaymentErrorDTO -> {
+      is ApplePayAuthorizationResultDTO -> {
         stream.write(153)
         writeValue(stream, value.toList())
       }
-      is ApplePayAuthorizedPaymentDTO -> {
+      is ApplePayShippingMethodUpdateDTO -> {
         stream.write(154)
         writeValue(stream, value.toList())
       }
-      is ApplePayAuthorizationResultDTO -> {
+      is ApplePayShippingContactUpdateDTO -> {
         stream.write(155)
         writeValue(stream, value.toList())
       }
-      is ApplePayShippingMethodUpdateDTO -> {
+      is ApplePayCouponCodeUpdateDTO -> {
         stream.write(156)
         writeValue(stream, value.toList())
       }
-      is ApplePayShippingContactUpdateDTO -> {
+      is ApplePayButtonStyleDTO -> {
         stream.write(157)
         writeValue(stream, value.toList())
       }
-      is ApplePayCouponCodeUpdateDTO -> {
+      is ApplePayConfigurationDTO -> {
         stream.write(158)
         writeValue(stream, value.toList())
       }
-      is ApplePayButtonStyleDTO -> {
+      is ApplePayCallbacksDTO -> {
         stream.write(159)
         writeValue(stream, value.toList())
       }
-      is ApplePayConfigurationDTO -> {
+      is CardCallbacksDTO -> {
         stream.write(160)
         writeValue(stream, value.toList())
       }
-      is ApplePayCallbacksDTO -> {
+      is CheckoutCallbacksDTO -> {
         stream.write(161)
         writeValue(stream, value.toList())
       }
-      is CardCallbacksDTO -> {
+      is CheckoutConfigurationDTO -> {
         stream.write(162)
         writeValue(stream, value.toList())
       }
-      is CheckoutCallbacksDTO -> {
+      is CheckoutSetupResultDTO -> {
         stream.write(163)
         writeValue(stream, value.toList())
       }
-      is CheckoutConfigurationDTO -> {
+      is BeforeSubmitDataDTO -> {
         stream.write(164)
         writeValue(stream, value.toList())
       }
-      is CheckoutSetupResultDTO -> {
+      is BeforeSubmitResultDTO -> {
         stream.write(165)
         writeValue(stream, value.toList())
       }
-      is BeforeSubmitDataDTO -> {
+      is AddressDTO -> {
         stream.write(166)
         writeValue(stream, value.toList())
       }
-      is BeforeSubmitResultDTO -> {
+      is ShopperNameDTO -> {
         stream.write(167)
         writeValue(stream, value.toList())
       }
-      is AddressDTO -> {
+      is ActionComponentDataDTO -> {
         stream.write(168)
         writeValue(stream, value.toList())
       }
-      is ShopperNameDTO -> {
+      is AdditionalDetailsResultDTO -> {
         stream.write(169)
         writeValue(stream, value.toList())
       }
-      is ActionComponentDataDTO -> {
+      is AdvancedCheckoutResultDTO -> {
         stream.write(170)
         writeValue(stream, value.toList())
       }
-      is AdditionalDetailsResultDTO -> {
+      is UnencryptedCardDTO -> {
         stream.write(171)
         writeValue(stream, value.toList())
       }
-      is AdvancedCheckoutResultDTO -> {
+      is EncryptedCardDTO -> {
         stream.write(172)
         writeValue(stream, value.toList())
       }
-      is UnencryptedCardDTO -> {
+      is BinLookupBrandDTO -> {
         stream.write(173)
         writeValue(stream, value.toList())
       }
-      is EncryptedCardDTO -> {
+      is BinLookupDataDTO -> {
         stream.write(174)
         writeValue(stream, value.toList())
       }
-      is BinLookupBrandDTO -> {
+      is CheckoutEventDTO -> {
         stream.write(175)
         writeValue(stream, value.toList())
       }
-      is BinLookupDataDTO -> {
-        stream.write(176)
-        writeValue(stream, value.toList())
-      }
-      is CheckoutEventDTO -> {
-        stream.write(177)
-        writeValue(stream, value.toList())
-      }
       is CheckoutPaymentViewParamsDTO -> {
-        stream.write(178)
+        stream.write(176)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)

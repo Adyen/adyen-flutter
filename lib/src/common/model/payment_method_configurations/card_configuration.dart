@@ -1,6 +1,5 @@
 import '../billing_address_mode.dart';
 import '../field_visibility.dart';
-import 'card/installment_configuration.dart';
 
 class CardConfiguration {
   final BillingAddressMode billingAddressMode;
@@ -12,7 +11,6 @@ class CardConfiguration {
   final bool showSupportedCardBrandLogos;
   final FieldVisibility socialSecurityNumberVisibility;
   final List<String>? supportedCardBrands;
-  final InstallmentConfiguration? installmentConfiguration;
 
   const CardConfiguration({
     this.billingAddressMode = BillingAddressMode.none,
@@ -24,7 +22,6 @@ class CardConfiguration {
     this.showSupportedCardBrandLogos = true,
     this.socialSecurityNumberVisibility = FieldVisibility.auto,
     this.supportedCardBrands,
-    this.installmentConfiguration,
   });
 
   @override
@@ -37,6 +34,5 @@ class CardConfiguration {
       'showStorePaymentMethod: $showStorePaymentMethod, '
       'showSupportedCardBrandLogos: $showSupportedCardBrandLogos, '
       'socialSecurityNumberVisibility: $socialSecurityNumberVisibility, '
-      'supportedCardBrands: $supportedCardBrands, '
-      'installmentConfiguration: $installmentConfiguration)';
+      'supportedCardBrands: $supportedCardBrands)';
 }

@@ -115,7 +115,6 @@ extension CardConfigurationDTO {
             .showSecurityCodeForStoredCard(showSecurityCodeForStoredCard)
             .showStorePaymentMethod(showStorePaymentMethod)
             .supportedCardBrands(supportedCardBrands?.map { CardBrand(rawValue: $0) })
-            .installmentConfiguration(installmentConfiguration?.toNativeConfiguration())
     }
 
 }
@@ -136,37 +135,6 @@ extension FieldVisibilityDTO {
         case .hide: return .hide
         case .auto: return .auto
         }
-    }
-}
-
-extension InstallmentConfigurationDTO {
-    func toNativeConfiguration() -> InstallmentConfiguration? {
-        let defaultOption = options.first(where: { $0.cardBrand == nil })?.toNativeOptions()
-        let cardOptions: [CardBrand: InstallmentOptions] = options.reduce(into: [:]) { result, option in
-            guard let cardBrand = option.cardBrand else { return }
-            result[CardBrand(rawValue: cardBrand)] = option.toNativeOptions()
-        }
-        guard defaultOption != nil || !cardOptions.isEmpty else { return nil }
-        if let defaultOption {
-            return InstallmentConfiguration(
-                defaultOptions: defaultOption,
-                cardBasedOptions: cardOptions.isEmpty ? nil : cardOptions,
-                showInstallmentAmount: showInstallmentAmount
-            )
-        }
-        return InstallmentConfiguration(
-            cardBasedOptions: cardOptions,
-            showInstallmentAmount: showInstallmentAmount
-        )
-    }
-}
-
-extension InstallmentOptionsDTO {
-    func toNativeOptions() -> Adyen.InstallmentOptions {
-        InstallmentOptions(
-            values: values.map { Int($0) },
-            plans: includesRevolving ? [.regular, .revolving] : [.regular]
-        )
     }
 }
 

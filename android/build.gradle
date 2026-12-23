@@ -21,23 +21,6 @@ allprojects {
     }
 }
 
-// Branch-based (SNAPSHOT) integration is active: Android dependencies resolve the
-// weekly Sunday snapshot published to Central Portal Snapshots. To switch back to a
-// release pin, comment out this block and set the release version below instead.
-[rootProject, this].each {
-    it.allprojects {
-        repositories {
-            maven {
-                name = 'Central Portal Snapshots'
-                url = 'https://central.sonatype.com/repository/maven-snapshots/'
-                content {
-                    includeGroup("com.adyen.checkout")
-                }
-            }
-        }
-    }
-}
-
 apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
 apply from: 'ktlint.gradle'
@@ -68,20 +51,19 @@ android {
     }
 
     defaultConfig {
-        minSdkVersion 23
+        minSdkVersion 24
         consumerProguardFiles 'proguard-rules.pro'
     }
 
     dependencies {
-        // Weekly Sunday snapshot from adyen-android main. Bump the date to move the pin forward.
-        def adyenSnapshotVersion = "2026.12.13-SNAPSHOT"
-        implementation "com.adyen.checkout:core:${adyenSnapshotVersion}"
-        implementation "com.adyen.checkout:card:${adyenSnapshotVersion}"
-        implementation "com.adyen.checkout:blik:${adyenSnapshotVersion}"
-        implementation "com.adyen.checkout:googlepay:${adyenSnapshotVersion}"
-        implementation "com.adyen.checkout:drop-in:${adyenSnapshotVersion}"
-        implementation "com.adyen.checkout:3ds2:${adyenSnapshotVersion}"
-        implementation "com.adyen.checkout:cse:${adyenSnapshotVersion}"
+        def adyenCheckoutVersion = "6.0.0-alpha.2"
+        implementation "com.adyen.checkout:core:${adyenCheckoutVersion}"
+        implementation "com.adyen.checkout:card:${adyenCheckoutVersion}"
+        implementation "com.adyen.checkout:blik:${adyenCheckoutVersion}"
+        implementation "com.adyen.checkout:googlepay:${adyenCheckoutVersion}"
+        implementation "com.adyen.checkout:drop-in:${adyenCheckoutVersion}"
+        implementation "com.adyen.checkout:3ds2:${adyenCheckoutVersion}"
+        implementation "com.adyen.checkout:cse:${adyenCheckoutVersion}"
         implementation 'androidx.lifecycle:lifecycle-extensions:2.2.0'
 
         // Compose Dependencies

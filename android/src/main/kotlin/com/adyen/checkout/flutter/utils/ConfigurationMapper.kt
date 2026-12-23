@@ -1,8 +1,6 @@
 package com.adyen.checkout.flutter.utils
 
 import com.adyen.checkout.card.BillingAddressMode
-import com.adyen.checkout.card.InstallmentConfiguration
-import com.adyen.checkout.card.InstallmentOptions
 import com.adyen.checkout.card.card
 import com.adyen.checkout.core.common.CardBrand
 import com.adyen.checkout.core.common.CheckoutFieldVisibility as SdkFieldVisibility
@@ -18,8 +16,6 @@ import com.adyen.checkout.flutter.generated.EnvironmentDTO
 import com.adyen.checkout.flutter.generated.FieldVisibilityDTO
 import com.adyen.checkout.flutter.generated.GooglePayConfigurationDTO
 import com.adyen.checkout.flutter.generated.GooglePayEnvironmentDTO
-import com.adyen.checkout.flutter.generated.InstallmentConfigurationDTO
-import com.adyen.checkout.flutter.generated.InstallmentOptionsDTO
 import com.adyen.checkout.flutter.generated.MerchantInfoDTO
 import com.adyen.checkout.flutter.generated.ShippingAddressParametersDTO
 import com.adyen.checkout.flutter.generated.TotalPriceStatusDTO
@@ -59,9 +55,6 @@ object ConfigurationMapper {
                     supportedCardBrands =
                         configuration.supportedCardBrands
                             ?.map(::CardBrand),
-                    installmentConfiguration =
-                        configuration.installmentConfiguration
-                            ?.toNativeInstallmentConfiguration(),
                 )
             }
             googlePayConfiguration?.let { configuration ->
@@ -110,35 +103,6 @@ object ConfigurationMapper {
             FieldVisibilityDTO.HIDE -> SdkFieldVisibility.HIDE
             FieldVisibilityDTO.AUTO -> null
         }
-
-    private fun InstallmentConfigurationDTO.toNativeInstallmentConfiguration(): InstallmentConfiguration? {
-        if (options.isEmpty()) return null
-        val defaultOptions = options.firstOrNull { it.cardBrand == null }?.toNativeInstallmentOptions()
-        val cardBasedOptions =
-            options
-                .mapNotNull { option ->
-                    option.cardBrand?.let { brand ->
-                        CardBrand(brand) to option.toNativeInstallmentOptions()
-                    }
-                }.toMap()
-        return InstallmentConfiguration(
-            defaultOptions = defaultOptions,
-            cardBasedOptions = cardBasedOptions,
-            showInstallmentAmount = showInstallmentAmount,
-        )
-    }
-
-    private fun InstallmentOptionsDTO.toNativeInstallmentOptions(): InstallmentOptions =
-        InstallmentOptions(
-            values = values.map { it.toInt() },
-            plans =
-                if (includesRevolving) {
-                    listOf(InstallmentOptions.Plan.REGULAR, InstallmentOptions.Plan.REVOLVING)
-                } else {
-                    listOf(InstallmentOptions.Plan.REGULAR)
-                },
-            preselectedValue = null,
-        )
 
     private fun GooglePayEnvironmentDTO.toWalletEnvironment(): Int =
         when (this) {

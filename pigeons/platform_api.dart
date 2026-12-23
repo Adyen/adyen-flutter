@@ -137,28 +137,6 @@ class AnalyticsConfigurationDTO {
   });
 }
 
-class InstallmentOptionsDTO {
-  final List<int> values;
-  final bool includesRevolving;
-  final String? cardBrand;
-
-  InstallmentOptionsDTO({
-    required this.values,
-    required this.includesRevolving,
-    this.cardBrand,
-  });
-}
-
-class InstallmentConfigurationDTO {
-  final List<InstallmentOptionsDTO> options;
-  final bool showInstallmentAmount;
-
-  InstallmentConfigurationDTO({
-    required this.options,
-    required this.showInstallmentAmount,
-  });
-}
-
 class CardConfigurationDTO {
   final BillingAddressModeDTO billingAddressMode;
   final FieldVisibilityDTO koreanAuthenticationVisibility;
@@ -169,7 +147,6 @@ class CardConfigurationDTO {
   final bool showSupportedCardBrandLogos;
   final FieldVisibilityDTO socialSecurityNumberVisibility;
   final List<String>? supportedCardBrands;
-  final InstallmentConfigurationDTO? installmentConfiguration;
 
   CardConfigurationDTO({
     required this.billingAddressMode,
@@ -181,7 +158,6 @@ class CardConfigurationDTO {
     required this.showSupportedCardBrandLogos,
     required this.socialSecurityNumberVisibility,
     this.supportedCardBrands,
-    this.installmentConfiguration,
   });
 }
 

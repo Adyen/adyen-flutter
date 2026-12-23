@@ -310,68 +310,6 @@ struct AnalyticsConfigurationDTO: Hashable {
 }
 
 /// Generated class from Pigeon that represents data sent in messages.
-struct InstallmentOptionsDTO: Hashable {
-  var values: [Int64]
-  var includesRevolving: Bool
-  var cardBrand: String? = nil
-
-
-  // swift-format-ignore: AlwaysUseLowerCamelCase
-  static func fromList(_ pigeonVar_list: [Any?]) -> InstallmentOptionsDTO? {
-    let values = pigeonVar_list[0] as! [Int64]
-    let includesRevolving = pigeonVar_list[1] as! Bool
-    let cardBrand: String? = nilOrValue(pigeonVar_list[2])
-
-    return InstallmentOptionsDTO(
-      values: values,
-      includesRevolving: includesRevolving,
-      cardBrand: cardBrand
-    )
-  }
-  func toList() -> [Any?] {
-    return [
-      values,
-      includesRevolving,
-      cardBrand,
-    ]
-  }
-  static func == (lhs: InstallmentOptionsDTO, rhs: InstallmentOptionsDTO) -> Bool {
-    return deepEqualsPlatformApi(lhs.toList(), rhs.toList())  }
-  func hash(into hasher: inout Hasher) {
-    deepHashPlatformApi(value: toList(), hasher: &hasher)
-  }
-}
-
-/// Generated class from Pigeon that represents data sent in messages.
-struct InstallmentConfigurationDTO: Hashable {
-  var options: [InstallmentOptionsDTO]
-  var showInstallmentAmount: Bool
-
-
-  // swift-format-ignore: AlwaysUseLowerCamelCase
-  static func fromList(_ pigeonVar_list: [Any?]) -> InstallmentConfigurationDTO? {
-    let options = pigeonVar_list[0] as! [InstallmentOptionsDTO]
-    let showInstallmentAmount = pigeonVar_list[1] as! Bool
-
-    return InstallmentConfigurationDTO(
-      options: options,
-      showInstallmentAmount: showInstallmentAmount
-    )
-  }
-  func toList() -> [Any?] {
-    return [
-      options,
-      showInstallmentAmount,
-    ]
-  }
-  static func == (lhs: InstallmentConfigurationDTO, rhs: InstallmentConfigurationDTO) -> Bool {
-    return deepEqualsPlatformApi(lhs.toList(), rhs.toList())  }
-  func hash(into hasher: inout Hasher) {
-    deepHashPlatformApi(value: toList(), hasher: &hasher)
-  }
-}
-
-/// Generated class from Pigeon that represents data sent in messages.
 struct CardConfigurationDTO: Hashable {
   var billingAddressMode: BillingAddressModeDTO
   var koreanAuthenticationVisibility: FieldVisibilityDTO
@@ -382,7 +320,6 @@ struct CardConfigurationDTO: Hashable {
   var showSupportedCardBrandLogos: Bool
   var socialSecurityNumberVisibility: FieldVisibilityDTO
   var supportedCardBrands: [String]? = nil
-  var installmentConfiguration: InstallmentConfigurationDTO? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -396,7 +333,6 @@ struct CardConfigurationDTO: Hashable {
     let showSupportedCardBrandLogos = pigeonVar_list[6] as! Bool
     let socialSecurityNumberVisibility = pigeonVar_list[7] as! FieldVisibilityDTO
     let supportedCardBrands: [String]? = nilOrValue(pigeonVar_list[8])
-    let installmentConfiguration: InstallmentConfigurationDTO? = nilOrValue(pigeonVar_list[9])
 
     return CardConfigurationDTO(
       billingAddressMode: billingAddressMode,
@@ -407,8 +343,7 @@ struct CardConfigurationDTO: Hashable {
       showStorePaymentMethod: showStorePaymentMethod,
       showSupportedCardBrandLogos: showSupportedCardBrandLogos,
       socialSecurityNumberVisibility: socialSecurityNumberVisibility,
-      supportedCardBrands: supportedCardBrands,
-      installmentConfiguration: installmentConfiguration
+      supportedCardBrands: supportedCardBrands
     )
   }
   func toList() -> [Any?] {
@@ -422,7 +357,6 @@ struct CardConfigurationDTO: Hashable {
       showSupportedCardBrandLogos,
       socialSecurityNumberVisibility,
       supportedCardBrands,
-      installmentConfiguration,
     ]
   }
   static func == (lhs: CardConfigurationDTO, rhs: CardConfigurationDTO) -> Bool {
@@ -1750,74 +1684,70 @@ private class PlatformApiPigeonCodecReader: FlutterStandardReader {
     case 143:
       return AnalyticsConfigurationDTO.fromList(self.readValue() as! [Any?])
     case 144:
-      return InstallmentOptionsDTO.fromList(self.readValue() as! [Any?])
-    case 145:
-      return InstallmentConfigurationDTO.fromList(self.readValue() as! [Any?])
-    case 146:
       return CardConfigurationDTO.fromList(self.readValue() as! [Any?])
-    case 147:
+    case 145:
       return MerchantInfoDTO.fromList(self.readValue() as! [Any?])
-    case 148:
+    case 146:
       return ShippingAddressParametersDTO.fromList(self.readValue() as! [Any?])
-    case 149:
+    case 147:
       return GooglePayConfigurationDTO.fromList(self.readValue() as! [Any?])
-    case 150:
+    case 148:
       return ApplePayContactDTO.fromList(self.readValue() as! [Any?])
-    case 151:
+    case 149:
       return ApplePaySummaryItemDTO.fromList(self.readValue() as! [Any?])
-    case 152:
+    case 150:
       return ApplePayShippingMethodDTO.fromList(self.readValue() as! [Any?])
-    case 153:
+    case 151:
       return ApplePayPaymentErrorDTO.fromList(self.readValue() as! [Any?])
-    case 154:
+    case 152:
       return ApplePayAuthorizedPaymentDTO.fromList(self.readValue() as! [Any?])
-    case 155:
+    case 153:
       return ApplePayAuthorizationResultDTO.fromList(self.readValue() as! [Any?])
-    case 156:
+    case 154:
       return ApplePayShippingMethodUpdateDTO.fromList(self.readValue() as! [Any?])
-    case 157:
+    case 155:
       return ApplePayShippingContactUpdateDTO.fromList(self.readValue() as! [Any?])
-    case 158:
+    case 156:
       return ApplePayCouponCodeUpdateDTO.fromList(self.readValue() as! [Any?])
-    case 159:
+    case 157:
       return ApplePayButtonStyleDTO.fromList(self.readValue() as! [Any?])
-    case 160:
+    case 158:
       return ApplePayConfigurationDTO.fromList(self.readValue() as! [Any?])
-    case 161:
+    case 159:
       return ApplePayCallbacksDTO.fromList(self.readValue() as! [Any?])
-    case 162:
+    case 160:
       return CardCallbacksDTO.fromList(self.readValue() as! [Any?])
-    case 163:
+    case 161:
       return CheckoutCallbacksDTO.fromList(self.readValue() as! [Any?])
-    case 164:
+    case 162:
       return CheckoutConfigurationDTO.fromList(self.readValue() as! [Any?])
-    case 165:
+    case 163:
       return CheckoutSetupResultDTO.fromList(self.readValue() as! [Any?])
-    case 166:
+    case 164:
       return BeforeSubmitDataDTO.fromList(self.readValue() as! [Any?])
-    case 167:
+    case 165:
       return BeforeSubmitResultDTO.fromList(self.readValue() as! [Any?])
-    case 168:
+    case 166:
       return AddressDTO.fromList(self.readValue() as! [Any?])
-    case 169:
+    case 167:
       return ShopperNameDTO.fromList(self.readValue() as! [Any?])
-    case 170:
+    case 168:
       return ActionComponentDataDTO.fromList(self.readValue() as! [Any?])
-    case 171:
+    case 169:
       return AdditionalDetailsResultDTO.fromList(self.readValue() as! [Any?])
-    case 172:
+    case 170:
       return AdvancedCheckoutResultDTO.fromList(self.readValue() as! [Any?])
-    case 173:
+    case 171:
       return UnencryptedCardDTO.fromList(self.readValue() as! [Any?])
-    case 174:
+    case 172:
       return EncryptedCardDTO.fromList(self.readValue() as! [Any?])
-    case 175:
+    case 173:
       return BinLookupBrandDTO.fromList(self.readValue() as! [Any?])
-    case 176:
+    case 174:
       return BinLookupDataDTO.fromList(self.readValue() as! [Any?])
-    case 177:
+    case 175:
       return CheckoutEventDTO.fromList(self.readValue() as! [Any?])
-    case 178:
+    case 176:
       return CheckoutPaymentViewParamsDTO.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
@@ -1872,110 +1802,104 @@ private class PlatformApiPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? AnalyticsConfigurationDTO {
       super.writeByte(143)
       super.writeValue(value.toList())
-    } else if let value = value as? InstallmentOptionsDTO {
+    } else if let value = value as? CardConfigurationDTO {
       super.writeByte(144)
       super.writeValue(value.toList())
-    } else if let value = value as? InstallmentConfigurationDTO {
+    } else if let value = value as? MerchantInfoDTO {
       super.writeByte(145)
       super.writeValue(value.toList())
-    } else if let value = value as? CardConfigurationDTO {
+    } else if let value = value as? ShippingAddressParametersDTO {
       super.writeByte(146)
       super.writeValue(value.toList())
-    } else if let value = value as? MerchantInfoDTO {
+    } else if let value = value as? GooglePayConfigurationDTO {
       super.writeByte(147)
       super.writeValue(value.toList())
-    } else if let value = value as? ShippingAddressParametersDTO {
+    } else if let value = value as? ApplePayContactDTO {
       super.writeByte(148)
       super.writeValue(value.toList())
-    } else if let value = value as? GooglePayConfigurationDTO {
+    } else if let value = value as? ApplePaySummaryItemDTO {
       super.writeByte(149)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePayContactDTO {
+    } else if let value = value as? ApplePayShippingMethodDTO {
       super.writeByte(150)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePaySummaryItemDTO {
+    } else if let value = value as? ApplePayPaymentErrorDTO {
       super.writeByte(151)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePayShippingMethodDTO {
+    } else if let value = value as? ApplePayAuthorizedPaymentDTO {
       super.writeByte(152)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePayPaymentErrorDTO {
+    } else if let value = value as? ApplePayAuthorizationResultDTO {
       super.writeByte(153)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePayAuthorizedPaymentDTO {
+    } else if let value = value as? ApplePayShippingMethodUpdateDTO {
       super.writeByte(154)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePayAuthorizationResultDTO {
+    } else if let value = value as? ApplePayShippingContactUpdateDTO {
       super.writeByte(155)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePayShippingMethodUpdateDTO {
+    } else if let value = value as? ApplePayCouponCodeUpdateDTO {
       super.writeByte(156)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePayShippingContactUpdateDTO {
+    } else if let value = value as? ApplePayButtonStyleDTO {
       super.writeByte(157)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePayCouponCodeUpdateDTO {
+    } else if let value = value as? ApplePayConfigurationDTO {
       super.writeByte(158)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePayButtonStyleDTO {
+    } else if let value = value as? ApplePayCallbacksDTO {
       super.writeByte(159)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePayConfigurationDTO {
+    } else if let value = value as? CardCallbacksDTO {
       super.writeByte(160)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePayCallbacksDTO {
+    } else if let value = value as? CheckoutCallbacksDTO {
       super.writeByte(161)
       super.writeValue(value.toList())
-    } else if let value = value as? CardCallbacksDTO {
+    } else if let value = value as? CheckoutConfigurationDTO {
       super.writeByte(162)
       super.writeValue(value.toList())
-    } else if let value = value as? CheckoutCallbacksDTO {
+    } else if let value = value as? CheckoutSetupResultDTO {
       super.writeByte(163)
       super.writeValue(value.toList())
-    } else if let value = value as? CheckoutConfigurationDTO {
+    } else if let value = value as? BeforeSubmitDataDTO {
       super.writeByte(164)
       super.writeValue(value.toList())
-    } else if let value = value as? CheckoutSetupResultDTO {
+    } else if let value = value as? BeforeSubmitResultDTO {
       super.writeByte(165)
       super.writeValue(value.toList())
-    } else if let value = value as? BeforeSubmitDataDTO {
+    } else if let value = value as? AddressDTO {
       super.writeByte(166)
       super.writeValue(value.toList())
-    } else if let value = value as? BeforeSubmitResultDTO {
+    } else if let value = value as? ShopperNameDTO {
       super.writeByte(167)
       super.writeValue(value.toList())
-    } else if let value = value as? AddressDTO {
+    } else if let value = value as? ActionComponentDataDTO {
       super.writeByte(168)
       super.writeValue(value.toList())
-    } else if let value = value as? ShopperNameDTO {
+    } else if let value = value as? AdditionalDetailsResultDTO {
       super.writeByte(169)
       super.writeValue(value.toList())
-    } else if let value = value as? ActionComponentDataDTO {
+    } else if let value = value as? AdvancedCheckoutResultDTO {
       super.writeByte(170)
       super.writeValue(value.toList())
-    } else if let value = value as? AdditionalDetailsResultDTO {
+    } else if let value = value as? UnencryptedCardDTO {
       super.writeByte(171)
       super.writeValue(value.toList())
-    } else if let value = value as? AdvancedCheckoutResultDTO {
+    } else if let value = value as? EncryptedCardDTO {
       super.writeByte(172)
       super.writeValue(value.toList())
-    } else if let value = value as? UnencryptedCardDTO {
+    } else if let value = value as? BinLookupBrandDTO {
       super.writeByte(173)
       super.writeValue(value.toList())
-    } else if let value = value as? EncryptedCardDTO {
+    } else if let value = value as? BinLookupDataDTO {
       super.writeByte(174)
       super.writeValue(value.toList())
-    } else if let value = value as? BinLookupBrandDTO {
+    } else if let value = value as? CheckoutEventDTO {
       super.writeByte(175)
       super.writeValue(value.toList())
-    } else if let value = value as? BinLookupDataDTO {
-      super.writeByte(176)
-      super.writeValue(value.toList())
-    } else if let value = value as? CheckoutEventDTO {
-      super.writeByte(177)
-      super.writeValue(value.toList())
     } else if let value = value as? CheckoutPaymentViewParamsDTO {
-      super.writeByte(178)
+      super.writeByte(176)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)

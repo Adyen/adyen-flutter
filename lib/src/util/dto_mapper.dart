@@ -33,8 +33,6 @@ import '../common/model/payment_method_configurations/apple_pay/apple_pay_shippi
 import '../common/model/payment_method_configurations/apple_pay/apple_pay_shipping_type.dart';
 import '../common/model/payment_method_configurations/apple_pay/apple_pay_summary_item.dart';
 import '../common/model/payment_method_configurations/apple_pay/apple_pay_summary_item_type.dart';
-import '../common/model/payment_method_configurations/card/installment_configuration.dart';
-import '../common/model/payment_method_configurations/card/installment_options.dart';
 import '../common/model/payment_method_configurations/google_pay/google_pay_configuration.dart';
 import '../common/model/payment_method_configurations/google_pay/merchant_info.dart';
 import '../common/model/total_price_status.dart';
@@ -102,7 +100,6 @@ extension CardConfigurationMapper on CardConfiguration {
         showSupportedCardBrandLogos: showSupportedCardBrandLogos,
         socialSecurityNumberVisibility: socialSecurityNumberVisibility.toDTO(),
         supportedCardBrands: supportedCardBrands,
-        installmentConfiguration: installmentConfiguration?.toDTO(),
       );
 }
 
@@ -142,27 +139,6 @@ extension FieldVisibilityMapper on FieldVisibility {
         FieldVisibility.hide => FieldVisibilityDTO.hide,
         FieldVisibility.auto => FieldVisibilityDTO.auto,
       };
-}
-
-extension InstallmentConfigurationMapper on InstallmentConfiguration {
-  InstallmentConfigurationDTO toDTO() => InstallmentConfigurationDTO(
-        options: <InstallmentOptionsDTO>[
-          if (defaultOptions case final options?) options.toDTO(),
-          ...?cardBasedOptions?.map((options) => options.toDTO()),
-        ],
-        showInstallmentAmount: showInstallmentAmount,
-      );
-}
-
-extension InstallmentOptionsMapper on InstallmentOptions {
-  InstallmentOptionsDTO toDTO() => InstallmentOptionsDTO(
-        values: values,
-        includesRevolving: includesRevolving,
-        cardBrand: switch (this) {
-          CardBasedInstallmentOptions options => options.cardBrand,
-          DefaultInstallmentOptions() => null,
-        },
-      );
 }
 
 extension GooglePayConfigurationMapper on GooglePayConfiguration {

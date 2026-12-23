@@ -92,6 +92,9 @@ of the 2.0 alpha.
 - `analyticsConfiguration` and `showSubmitButton`;
 - Card, Apple Pay, and Android-only Google Pay configuration.
 
+`CardConfiguration.installmentConfiguration` is removed. Set `installmentOptions` in the `/sessions`
+request instead.
+
 Unsupported fields are removed rather than silently ignored. The top-level `amount` and
 `countryCode` are gone: move them into `ApplePayConfiguration` (`amount` and `countryCode`, both
 required) and `GooglePayConfiguration` (`countryCode`, required). Sessions supply the amount

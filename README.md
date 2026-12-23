@@ -3,8 +3,8 @@
 # Adyen Flutter Checkout 2.0
 
 [![Pub Package](https://img.shields.io/pub/v/adyen_checkout.svg)](https://pub.dev/packages/adyen_checkout)
-[![Adyen iOS](https://img.shields.io/badge/ios-develop%20%40%207b1a0bd-brightgreen.svg)](https://github.com/Adyen/adyen-ios/commit/7b1a0bddbc20abd42bcdad28ee06ef5d109a437a)
-[![Adyen Android](https://img.shields.io/badge/android-snapshot%202026.12.13-brightgreen.svg)](https://central.sonatype.com/repository/maven-snapshots/com/adyen/checkout/core/)
+[![Adyen iOS](https://img.shields.io/badge/ios-v6.0.0--alpha.2-brightgreen.svg)](https://github.com/Adyen/adyen-ios/releases/tag/6.0.0-alpha.2)
+[![Adyen Android](https://img.shields.io/badge/android-v6.0.0--alpha.2-brightgreen.svg)](https://github.com/Adyen/adyen-android/releases/tag/6.0.0-alpha.2)
 
 This prerelease provides a Flutter wrapper around the public Adyen Checkout v6 APIs. It supports
 Sessions, generic native payment components, and one-shot action handling.
@@ -29,8 +29,11 @@ not part of this alpha.
 ## Requirements
 
 - Flutter `>=3.27.0` and Dart `>=3.6.0`.
-- Android API 23 or later and a `FlutterFragmentActivity` host.
+- Android 7.0 (API 24) or later and a `FlutterFragmentActivity` host.
 - iOS 16.0 or later.
+- `NSCameraUsageDescription` in your iOS app's `Info.plist` when you offer card payments. The native
+  card number field shows a card scanner button by default, and iOS terminates the app if the
+  scanner opens without this key.
 - iOS integration through Swift Package Manager only; CocoaPods is no longer supported. Flutter
   3.27–3.43 projects must opt in to SwiftPM; Flutter 3.44 and later enables it by default. Use
   [adyen_checkout 1.15.0](https://pub.dev/packages/adyen_checkout/versions/1.15.0) as the last

@@ -37,8 +37,6 @@ export 'src/common/model/payment_method_configurations/apple_pay/apple_pay_shipp
 export 'src/common/model/payment_method_configurations/apple_pay/apple_pay_shipping_type.dart';
 export 'src/common/model/payment_method_configurations/apple_pay/apple_pay_summary_item.dart';
 export 'src/common/model/payment_method_configurations/apple_pay/apple_pay_summary_item_type.dart';
-export 'src/common/model/payment_method_configurations/card/installment_configuration.dart';
-export 'src/common/model/payment_method_configurations/card/installment_options.dart';
 export 'src/common/model/payment_method_configurations/card_configuration.dart';
 export 'src/common/model/payment_method_configurations/google_pay/google_pay_configuration.dart';
 export 'src/common/model/payment_method_configurations/google_pay/merchant_info.dart';

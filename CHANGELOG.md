@@ -20,6 +20,9 @@
   The example app's card bottom sheet now uses Sessions.
 - Removed `MerchantInfo.merchantId` from the Google Pay configuration. The native Android SDK
   removed it because Google Pay does not use it.
+- Removed `CardConfiguration.installmentConfiguration`, `InstallmentConfiguration`,
+  `InstallmentOptions`, `DefaultInstallmentOptions` and `CardBasedInstallmentOptions`. The native SDKs
+  ignore them for sessions. Set `installmentOptions` in the `/sessions` request instead.
 
 ### Changed
 
@@ -48,9 +51,13 @@
   the native iOS SDK no longer exposes BIN encryption publicly. Card encryption on both platforms
   now uses the native `CheckoutEncryptor` on both platforms, which no longer validate the card
   before encrypting.
-- Native dependencies now track development builds instead of `6.0.0-alpha.1`: Android resolves the
-  weekly Sunday snapshot (`2026.12.13-SNAPSHOT`) from Central Portal Snapshots, and iOS pins
-  `adyen-ios` `develop` to commit `7b1a0bd` via Swift Package Manager.
+- Updated the native Android and iOS SDKs from `6.0.0-alpha.1` to
+  [`6.0.0-alpha.2` (Android)](https://github.com/Adyen/adyen-android/releases/tag/6.0.0-alpha.2) and
+  [`6.0.0-alpha.2` (iOS)](https://github.com/Adyen/adyen-ios/releases/tag/6.0.0-alpha.2).
+- **Breaking (Android):** the minimum supported Android version is raised to 7.0 (API level 24).
+- On iOS: the card number field shows a card scanner button by default. Add
+  `NSCameraUsageDescription` to your app's `Info.plist`; iOS terminates the app if the scanner opens
+  without it.
 - `CheckoutConfiguration.amount` and `CheckoutConfiguration.countryCode` are removed. The amount was
   ignored on Android (the native SDK removed it) and only used for Apple Pay on iOS. They now live
   on the payment methods that need them: `ApplePayConfiguration.amount`/`countryCode` and

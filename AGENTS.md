@@ -317,11 +317,11 @@ generically.
   `CheckoutCallbacks` event path (cancel → `CheckoutError.cancellationCode`). Android
   Drop-in does not propagate `sessionResult` yet, so it is empty for Drop-in completions.
   Instant, partial-payment/order, and legacy component APIs are intentionally removed.
-- Native dependencies track development builds, not a release pin: Android resolves the weekly
-  Sunday snapshot (`YYYY.MM.DD-SNAPSHOT`, see `adyenSnapshotVersion` in `android/build.gradle`)
-  from Central Portal Snapshots, and iOS pins `adyen-ios` `develop` to a specific commit via the
-  `revision:` requirement in `ios/adyen_checkout/Package.swift`. iOS uses Swift Package Manager and
-  requires iOS 16.0 or later.
+- Native dependencies are pinned to the `6.0.0-alpha.2` releases: `adyenCheckoutVersion` in
+  `android/build.gradle` (requires API 24 or later) and the `exact:` requirement in
+  `ios/adyen_checkout/Package.swift`. iOS uses Swift Package Manager and requires iOS 16.0 or later.
+- Card installments are configured in the `/sessions` request. There is no client-side option,
+  because both native SDKs ignore it for sessions and iOS no longer exposes it.
 - The Advanced flow has been removed from the plugin because the native v6 SDKs no longer expose it
   (Sessions and action-only remain). `amount` and `countryCode` are configured on
   `ApplePayConfiguration` and `GooglePayConfiguration`, not on `CheckoutConfiguration`, because

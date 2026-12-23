@@ -22,9 +22,7 @@ let package = Package(
         .library(name: "adyen-checkout", targets: ["adyen_checkout"])
     ],
     dependencies: [
-        // adyen-ios develop pinned to the latest commit on 2026-12-15.
-        // Advance the revision to move the pin forward.
-        .package(url: "https://github.com/Adyen/adyen-ios", revision: "7b1a0bddbc20abd42bcdad28ee06ef5d109a437a")
+        .package(url: "https://github.com/Adyen/adyen-ios", exact: "6.0.0-alpha.2")
     ] + flutterFrameworkDependencies,
     targets: [
         .target(
