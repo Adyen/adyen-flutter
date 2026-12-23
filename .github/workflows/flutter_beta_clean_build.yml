@@ -44,8 +44,10 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
           channel: 'beta'
-          cache: true
-          cache-key: beta-android
+          pub-cache: true
+
+      - name: Gradle cache
+        uses: gradle/actions/setup-gradle@50e97c2cd7a37755bbfafc9c5b7cafaece252f6e
 
       - run: flutter pub get
 
@@ -61,11 +63,6 @@ jobs:
       - name: Build Android app
         working-directory: demo_project
         run: flutter build apk --debug
-
-      - name: Gradle cache
-        uses: gradle/actions/setup-gradle@50e97c2cd7a37755bbfafc9c5b7cafaece252f6e
-        with:
-          cache-read-only: false
 
       - name: Run Android connected installation test
         uses: reactivecircus/android-emulator-runner@e89f39f1abbbd05b1113a29cf4db69e7540cae5a
@@ -101,8 +98,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
           channel: 'beta'
-          cache: true
-          cache-key: beta-ios
+          pub-cache: true
 
       - run: flutter pub get
 
