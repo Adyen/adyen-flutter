@@ -31,6 +31,26 @@ final class CardPaymentStartedTests: XCTestCase {
         XCTAssertEqual(messenger.events.map(\.type), [.onSubmit])
     }
 
+    func test_cardAdvancedComponent_didSubmit_shouldSendPaymentStartedBeforeOnSubmit() throws {
+        let messenger = RecordingMessenger()
+        let sut = makeCardAdvancedComponent(messenger: messenger)
+        let cardComponent = try XCTUnwrap(sut.cardComponent)
+        let paymentData = PaymentComponentData(
+            paymentMethodDetails: InstantPaymentDetails(type: .other("scheme")),
+            amount: nil,
+            order: nil
+        )
+
+        cardComponent.delegate?.didSubmit(paymentData, from: cardComponent)
+
+        let submitEvents = messenger.events.filter { $0.type != .resize }
+        XCTAssertEqual(submitEvents.map(\.type), [.paymentStarted, .onSubmit])
+        XCTAssertEqual(
+            submitEvents.map(\.componentId),
+            Array(repeating: CardComponentManager.Constants.cardAdvancedComponentId, count: 2)
+        )
+    }
+
     func test_sessionFlowHandler_handlePaymentStart_forCardComponent_shouldSendPaymentStarted() throws {
         let messenger = RecordingMessenger()
         let handler = ComponentSessionFlowHandler(
@@ -60,6 +80,51 @@ final class CardPaymentStartedTests: XCTestCase {
         handler.handlePaymentStart(in: blikComponent)
 
         XCTAssertTrue(messenger.events.isEmpty)
+    }
+
+    func test_sessionFlowHandler_handlePaymentStart_forUnsupportedComponent_shouldNotSendPaymentStarted() throws {
+        let messenger = RecordingMessenger()
+        let handler = ComponentSessionFlowHandler(
+            componentFlutterApi: ComponentFlutterInterface(binaryMessenger: messenger)
+        )
+        let paymentMethod = try JSONDecoder().decode(
+            MBWayPaymentMethod.self,
+            from: Data(#"{"type":"mbway","name":"MB WAY"}"#.utf8)
+        )
+        let unsupportedComponent = try MBWayComponent(
+            paymentMethod: paymentMethod,
+            context: createBlikComponentConfigurationDTO().createAdyenContext()
+        )
+
+        handler.handlePaymentStart(in: unsupportedComponent)
+
+        XCTAssertTrue(messenger.events.isEmpty)
+    }
+
+    private func makeCardAdvancedComponent(messenger: RecordingMessenger) -> CardAdvancedComponent {
+        let componentFlutterApi = ComponentFlutterInterface(binaryMessenger: messenger)
+        let configuration = CardComponentConfigurationDTO(
+            environment: .test,
+            clientKey: testClientKey,
+            countryCode: "NL",
+            cardConfiguration: createCardConfigurationDTO(),
+            analyticsOptionsDTO: AnalyticsOptionsDTO(enabled: true, version: "1.0.0")
+        )
+        return CardAdvancedComponent(
+            frame: .zero,
+            viewIdentifier: 1,
+            arguments: [
+                "cardComponentConfiguration": configuration,
+                "paymentMethod": #"{"type":"scheme","name":"Card","brands":["visa","mc"]}"#,
+                "componentId": CardComponentManager.Constants.cardAdvancedComponentId
+            ],
+            binaryMessenger: messenger,
+            componentFlutterApi: componentFlutterApi,
+            componentPlatformApi: ComponentPlatformApi(
+                componentFlutterApi: componentFlutterApi,
+                sessionHolder: SessionHolder()
+            )
+        )
     }
 
     private func makeCardComponent() throws -> CardComponent {
