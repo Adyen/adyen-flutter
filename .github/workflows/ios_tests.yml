@@ -59,4 +59,33 @@ jobs:
           -scheme Runner \
           -skipPackagePluginValidation \
           -destination "platform=iOS Simulator,name=iPhone 17,OS=latest" \
+          -derivedDataPath "$RUNNER_TEMP/DerivedData" \
           -enableCodeCoverage YES | xcpretty --utf --color && exit ${PIPESTATUS[0]}
+
+      # The .xcresult bundle has no coverage for the plugin's Swift package, so it is read with llvm-cov instead.
+      - name: Convert iOS coverage for SonarCloud
+        run: |
+          set -o pipefail
+          profile=$(find "$RUNNER_TEMP/DerivedData/Build/ProfileData" -name Coverage.profdata)
+          binary="$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/Runner.app/Runner.debug.dylib"
+          xcrun llvm-cov export -format=lcov -instr-profile "$profile" "$binary" | awk '
+            BEGIN { print "<coverage version=\"1\">" }
+            /^SF:/ {
+              included = sub(/^SF:.*\/ios\/adyen_checkout\/Sources\//, "ios/adyen_checkout/Sources/")
+              if (included) { print "  <file path=\"" $0 "\">"; files++ }
+            }
+            /^DA:/ && included {
+              split(substr($0, 4), line, ",")
+              print "    <lineToCover lineNumber=\"" line[1] "\" covered=\"" (line[2] > 0 ? "true" : "false") "\"/>"
+            }
+            /^end_of_record/ && included { print "  </file>" }
+            END { print "</coverage>"; if (!files) exit 1 }
+          ' > "$RUNNER_TEMP/ios-coverage.xml"
+
+      - name: Upload iOS coverage for SonarCloud
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-coverage
+          path: ${{ runner.temp }}/ios-coverage.xml
+          if-no-files-found: error
+          retention-days: 1
