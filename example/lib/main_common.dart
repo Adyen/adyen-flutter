@@ -13,6 +13,7 @@ import 'package:adyen_checkout_example/settings/settings_screen.dart';
 import 'package:adyen_checkout_example/utils/provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 void mainCommon(Service service) {
@@ -20,6 +21,21 @@ void mainCommon(Service service) {
   runApp(
     CheckoutExample(service: service, settingsNotifier: settingsNotifier),
   );
+
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    _logHcppStatus();
+  }
+}
+
+Future<void> _logHcppStatus() async {
+  // The engine can only report the status once its rendering context is set up.
+  await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
+  // HybridAndroidViewController.checkIfSupported() is not available in Flutter
+  // 3.27, so query the engine directly. Older engines return null.
+  final isEnabled = await const OptionalMethodChannel(
+    'flutter/platform_views_2',
+  ).invokeMethod<bool>('isSurfaceControlEnabled', <String, Object?>{});
+  debugPrint('HCPP: ${isEnabled == true ? 'on' : 'off'}');
 }
 
 class CheckoutExample extends StatelessWidget {

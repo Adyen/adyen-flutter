@@ -25,7 +25,6 @@ import com.adyen.checkout.flutter.generated.CheckoutEventDTO
 import com.adyen.checkout.flutter.generated.CheckoutEventTypeDTO
 import com.adyen.checkout.flutter.generated.CheckoutThemeDTO
 import com.adyen.checkout.flutter.utils.toNativeTheme
-import kotlin.math.ceil
 
 internal class DynamicComponentView
     @JvmOverloads
@@ -34,13 +33,12 @@ internal class DynamicComponentView
         attrs: AttributeSet? = null,
         defStyle: Int = 0,
     ) : FrameLayout(context, attrs, defStyle) {
-        private val screenDensity = resources.displayMetrics.density
+        private val viewportHeightReporter = ViewportHeightReporter(::sendResize)
         private var checkoutId = ""
         private var componentId = ""
         private var eventHandler: ComponentPlatformEventHandler? = null
         private var composeView: ComposeView? = null
         private var registry: CheckoutComponentRegistry? = null
-        private var lastReportedHeight: Long = -1
 
         constructor(
             context: Context,
@@ -60,11 +58,18 @@ internal class DynamicComponentView
             heightMeasureSpec: Int
         ) {
             super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
-            val height = ceil(measuredHeight / screenDensity).toLong()
-            if (height > 0 && height != lastReportedHeight) {
-                lastReportedHeight = height
-                post { sendResize(height) }
-            }
+        }
+
+        override fun onLayout(
+            changed: Boolean,
+            l: Int,
+            t: Int,
+            r: Int,
+            b: Int
+        ) {
+            super.onLayout(changed, l, t, r, b)
+
+            viewportHeightReporter.report(measuredHeight, resources.displayMetrics.density)
         }
 
         fun addV6Component(
@@ -126,19 +131,20 @@ internal class DynamicComponentView
         }
 
         fun onDispose() {
+            viewportHeightReporter.reset()
             composeView?.disposeComposition()
             composeView = null
             removeAllViews()
             eventHandler = null
         }
 
-        private fun sendResize(height: Long) {
+        private fun sendResize(height: Int) {
             eventHandler?.send(
                 CheckoutEventDTO(
                     type = CheckoutEventTypeDTO.RESIZE,
                     checkoutId = checkoutId,
                     componentId = componentId,
-                    height = height,
+                    height = height.toLong(),
                 ),
             )
         }

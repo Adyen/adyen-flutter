@@ -87,6 +87,22 @@ Android hosts forward new intents to the active checkout controller through the 
 package intentionally does not provide a return-URL generator; merchants configure the URL with their
 backend and app URL scheme.
 
+## Optional: smoother native components on Android
+
+On Flutter 3.44 or later, you can make interactions with the native components smoother by enabling
+[Hybrid Composition++ (HCPP)](https://docs.flutter.dev/platform-integration/android/platform-views).
+Add the following inside `<application>` in `android/app/src/main/AndroidManifest.xml`:
+
+```xml
+<meta-data
+    android:name="io.flutter.embedding.android.EnableHcpp"
+    android:value="true" />
+```
+
+Flutter uses HCPP on supported Android 14 (API 34) or later devices running Impeller with Vulkan.
+Other devices keep the existing rendering path. This setting applies to all Android platform views
+in your app, so test them before release.
+
 ## Sessions
 
 ```dart

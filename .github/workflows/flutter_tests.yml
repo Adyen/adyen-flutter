@@ -23,7 +23,7 @@ jobs:
         with:
           flutter-version: ${{ inputs.flutter-version }}
           channel: 'stable'
-          cache: true
+          pub-cache: true
 
       - name: Setup LCOV
         run: sudo apt-get -y install lcov
@@ -34,6 +34,14 @@ jobs:
       - run: |
           flutter test --coverage 
           lcov --remove coverage/lcov.info 'lib/**/*.g.dart' -o ./coverage/coverage_with_exclusion.info 
+
+      - name: Upload Flutter coverage for SonarCloud
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: flutter-lcov
+          path: coverage/coverage_with_exclusion.info
+          if-no-files-found: error
+          retention-days: 1
 
       - name: Report code coverage
         uses: zgosalvez/github-actions-report-lcov@7e6043a0e3ae37bc6e45291401ddea852fc750e5 # v7.2.3

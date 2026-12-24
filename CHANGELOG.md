@@ -130,6 +130,11 @@
 - Apple Pay on iOS now renders the native SDK's Apple Pay button inline, like every other payment
   method. `ApplePayButtonAppearance` is applied to that button.
 
+### Improved
+
+- On Android: You can now use Hybrid Composition++ (HCPP) for smoother interactions with the native
+  components. This is optional and requires Flutter 3.44 or later. See the [README](README.md).
+
 ### Fixed
 
 - On iOS: `ApplePayContact.addressLines` in the Apple Pay callbacks now has one entry for each street
@@ -168,6 +173,41 @@
 
 - Drop-in, the separate v1 Instant API, partial-payment/order, and legacy action-component APIs.
 - `Checkout.getReturnUrl()` and all generated Pigeon types from the public barrel.
+
+## 1.16.0
+
+### Breaking changes
+
+- On iOS: You must use Swift Package Manager to add the package to your app. Do not use CocoaPods,
+  because it is no longer supported.
+- You must use the following versions or later:
+  - Flutter: 3.27.0. Previously, the earliest supported version was 3.16.0.
+  - Dart SDK: 3.6.0, which is the version bundled with Flutter 3.27. Previously, the earliest
+    supported version was 3.2.0.
+
+### New
+
+- For payment methods with a disclaimer that the `/paymentMethods` response returns:
+  - With Drop-in: The payment method list now shows the disclaimer.
+  - With Components: You can now show the disclaimer in your own payment method list.
+
+### Improved
+
+- For Android with the Sessions flow: When the configuration is not valid, for example because of a
+  client key that is not valid, `AdyenCheckout.session.create` now completes with a
+  `PlatformException` that you can catch.
+- For the Google Pay Component on Android with the Advanced flow: When the shopper selects the
+  Google Pay button, the Component now uses the latest `GooglePayComponentConfiguration`.
+  Previously, it kept the configuration from initialization.
+
+### Changed
+
+- Dependency versions:
+
+  | Dependency | Version |
+  |------------|---------|
+  | [Android Drop-in/Components](https://docs.adyen.com/online-payments/release-notes/?title%5B0%5D=Android+Components%2FDrop-in&version%5B0%5D=5.23.0) | 5.22.0 -> **5.23.0** |
+  | [iOS Drop-in/Components](https://docs.adyen.com/online-payments/release-notes/?title%5B0%5D=iOS+Components%2FDrop-in&version%5B0%5D=5.28.0) | 5.27.0 -> **5.28.0** |
 
 ## 1.15.1
 

@@ -2063,6 +2063,53 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     });
 
+    for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+      testWidgets(
+          '${platform.name} follows the reported height and hides the native '
+          'view while loading', (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+        final checkout = await setUpCheckout();
+        final checkoutId = checkoutIdOf(checkout);
+        await tester.pumpWidget(
+          host(CheckoutPaymentComponent(
+            checkout: checkout,
+            paymentMethod: regularOfType(checkout, 'scheme'),
+          )),
+        );
+        final isAndroid = platform == TargetPlatform.android;
+        final surface =
+            find.byType(isAndroid ? AndroidPlatformView : IosPlatformView);
+        final componentId = isAndroid
+            ? componentIdOfAndroid(tester.widget<AndroidPlatformView>(surface))
+            : currentComponentId(tester);
+        double opacity() => tester
+            .widget<AnimatedOpacity>(find.byType(AnimatedOpacity))
+            .opacity;
+        bool excludesSemantics() => tester
+            .widget<ExcludeSemantics>(find
+                .ancestor(of: surface, matching: find.byType(ExcludeSemantics))
+                .first)
+            .excluding;
+
+        expect(opacity(), isAndroid ? 1 / 255 : 0);
+        expect(excludesSemantics(), isTrue);
+
+        // Validation errors appear and clear, and dynamic fields are added.
+        for (final height in [290, 350, 290, 490, 550, 290]) {
+          await sendEvent(tester, resizeEvent(checkoutId, componentId, height));
+          expect(tester.getSize(surface).height, height + 8);
+          expect(opacity(), 1);
+          expect(excludesSemantics(), isFalse);
+        }
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        checkout.dispose();
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
+
     testWidgets('iOS shows a CupertinoActivityIndicator until resized',
         (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
