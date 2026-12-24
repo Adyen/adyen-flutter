@@ -12,7 +12,7 @@ func mapApplePayConfiguration(
     let request = try makeApplePayPaymentRequest(dto: dto, amount: amount, countryCode: countryCode)
     return try ApplePayConfiguration(paymentRequest: request)
         .allowOnboarding(dto.allowOnboarding ?? true)
-        .buttonAppearance(dto.buttonStyle.toNativeButtonAppearance())
+        .buttonAppearance(dto.buttonAppearance?.toNativeButtonAppearance() ?? ApplePayButtonAppearance())
 }
 
 func makeApplePayPaymentRequest(
@@ -121,7 +121,7 @@ private extension ApplePayShippingMethodDTO {
         method.label = label
         method.detail = detail
         method.identifier = identifier
-        method.amount = try amount.toDecimalAmount()
+        method.amount = AmountFormatter.decimalAmount(Int(amount.value), currencyCode: amount.currency)
         return method
     }
 }
@@ -148,12 +148,6 @@ private extension ApplePayContactDTO {
         }
         contact.emailAddress = emailAddress
         return contact
-    }
-}
-
-private extension AmountDTO {
-    func toDecimalAmount() throws -> NSDecimalNumber {
-        NSDecimalNumber(value: Double(value) / 100.0)
     }
 }
 
@@ -276,30 +270,29 @@ private extension ApplePayPaymentErrorDTO {
     }
 }
 
-private extension ApplePayButtonStyleDTO? {
+private extension ApplePayButtonAppearanceDTO {
     // TODO: Pass the button width and height once ApplePayButtonAppearance supports a custom size.
     func toNativeButtonAppearance() -> ApplePayButtonAppearance {
-        guard let style = self else { return ApplePayButtonAppearance() }
-        return ApplePayButtonAppearance(
-            buttonType: style.type?.toNativeButtonType() ?? .plain,
-            buttonStyle: style.theme?.toNativeButtonStyle() ?? .automatic,
-            cornerRadius: style.cornerRadius.map { CGFloat($0) }
+        ApplePayButtonAppearance(
+            buttonType: buttonType.toNativeButtonType(),
+            buttonStyle: buttonStyle.toNativeButtonStyle(),
+            cornerRadius: cornerRadius.map { CGFloat($0) }
         )
     }
 }
 
-private extension ApplePayButtonThemeDTO {
+extension ApplePayButtonStyleDTO {
     func toNativeButtonStyle() -> PKPaymentButtonStyle {
         switch self {
         case .black: .black
         case .white: .white
-        case .whiteWithLine: .whiteOutline
+        case .whiteOutline: .whiteOutline
         case .automatic: .automatic
         }
     }
 }
 
-private extension ApplePayButtonTypeDTO {
+extension ApplePayButtonTypeDTO {
     private static let nativeButtonTypes: [ApplePayButtonTypeDTO: PKPaymentButtonType] = [
         .plain: .plain,
         .buy: .buy,

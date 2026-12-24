@@ -22,10 +22,6 @@ class NetlifyService implements Service {
       _post('sessions', body);
 
   @override
-  Future<Map<String, dynamic>> fetchPaymentMethods(Map<String, dynamic> body) =>
-      _post('paymentMethods', body);
-
-  @override
   Future<Map<String, dynamic>> postPayments(Map<String, dynamic> body) =>
       _post('payments', body);
 

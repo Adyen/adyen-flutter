@@ -30,6 +30,10 @@ class Config {
   static const String apiVersion = "v72";
   static const String androidReturnUrl =
       "adyencheckout://com.adyen.adyen_checkout_example/adyenPayment";
+  // Drop-in handles returns in its own activity, so it needs a URL that differs
+  // from androidReturnUrl. See the intent filters in AndroidManifest.xml.
+  static const String androidDropInReturnUrl =
+      "adyencheckout://com.adyen.adyen_checkout_example/dropin";
   static const String iosReturnUrl =
       "com.mydomain.adyencheckout://adyenPayment";
   static const GooglePayEnvironment googlePayEnvironment =

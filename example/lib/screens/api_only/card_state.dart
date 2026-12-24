@@ -1,3 +1,5 @@
+import 'package:adyen_checkout/adyen_checkout.dart';
+
 const Object _sentinel = Object();
 
 class CardState {
@@ -9,7 +11,7 @@ class CardState {
   final bool? isCardNumberValid;
   final bool? isExpiryDateValid;
   final bool? isSecurityCodeValid;
-  final List<String>? relatedCardBrands;
+  final List<CardBrand>? relatedCardBrands;
   final bool isInputValid;
 
   CardState({
@@ -34,7 +36,7 @@ class CardState {
     Object? isCardNumberValid = _sentinel,
     Object? isExpiryDateValid = _sentinel,
     Object? isSecurityCodeValid = _sentinel,
-    List<String>? relatedCardBrands,
+    List<CardBrand>? relatedCardBrands,
   }) {
     final validCardNumber = identical(isCardNumberValid, _sentinel)
         ? this.isCardNumberValid

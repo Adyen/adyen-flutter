@@ -2,21 +2,56 @@
 
 ### New
 
-- Added `Checkout.startDropIn()` to present Drop-in for a session checkout on Android and
-  iOS. Results arrive through the existing `CheckoutCallbacks`: `onComplete` on completion
-  and `onFailure` on failure, with `CheckoutError.cancellationCode` when the shopper dismisses
-  Drop-in. On Android, Drop-in does not yet propagate `sessionResult` (upstream limitation), so
-  `CheckoutResult.sessionResult` is empty for Drop-in completions.
+- Added `Checkout.startDropIn()` to present Drop-in for a Sessions checkout on Android and iOS.
+  Results arrive through `CheckoutCallbacks`: `onComplete` on completion and `onFailure` on failure.
+  When the shopper dismisses Drop-in, `onFailure` receives `CheckoutError.cancelledCode`. On Android,
+  `CheckoutResult.sessionResult` is null for Drop-in completions.
+- Added `CheckoutConfiguration.theme` (`CheckoutTheme` with `CheckoutColors`). `colors` applies in
+  light mode and `darkColors` in dark mode. A null color keeps the native default. When `darkColors`
+  is null, the colors you set in `colors` also apply in dark mode.
+- Added `CheckoutConfiguration.dropIn` (`DropInConfiguration`) with `hideStoredPaymentMethods` and
+  `startWithLastStoredPaymentMethod`.
+- Added `CheckoutConfiguration.authentication` (`AuthenticationConfiguration`) with
+  `threeDSRequestorAppURL`.
+- Added the full billing address mode, `BillingAddressMode.full(supportedCountryCodes:,
+  hideForCardBrands:)`. `BillingAddressMode.postalCode` takes `hideForCardBrands`.
+- Added `CardConfiguration.showCardScanner`.
+- Added Google Pay options: `allowedPaymentMethods` (`GooglePayAllowedPaymentMethods`, with
+  `IssuerCountryCodes` and `BillingAddressParameters`), `checkoutOption`, `appearance`
+  (`GooglePayButtonAppearance`), and `MerchantInfo.softwareInfo`.
+- Added `ApplePayCallbacks.onSelectPaymentMethod`, which is called when the shopper selects a payment
+  method in the Apple Pay sheet.
+- Added `checkout.isPaymentMethodAvailable(paymentMethod)`.
+- Added `CheckoutEncryptor.encryptField` to encrypt one card or bank field. `CheckoutEncryptorField`
+  covers the seven fields that both native SDKs support.
+- Added typed constants: `PaymentMethodTypes`, `ActionTypes`, `CheckoutResultCode`, `CardBrand`, and
+  `CardFundingSource`. Payment methods are typed as `RegularPaymentMethod`, `StoredPaymentMethod`,
+  `CardPaymentMethod`, and `StoredCardPaymentMethod`.
+- Added `BeforeSubmitResult.proceed(...)` and `BeforeSubmitResult.abort()` factories.
+- Added `CheckoutError` constants for the shared native error codes: `invalidClientKeyCode`,
+  `invalidLocaleCode`, `invalidCurrencyCodeCode`, `invalidAmountValueCode`,
+  `sessionSetupFailureCode`, and `httpErrorCode`.
 
 ### Removed
 
+- **Breaking:** `AdyenCheckout.instance` is removed. Use the static members of `Checkout`, such as
+  `Checkout.setup`.
+- **Breaking:** `encryptBin` is removed, because the native iOS SDK does not expose BIN encryption.
+- Removed `CardConfiguration.showSupportedCardBrandLogos`. The option is internal on iOS.
+- Removed `ApplePayConfiguration.buttonWidth` and `buttonHeight`. They were deprecated and ignored.
+  The native Apple Pay button fills the component width and has a fixed height. Wrap
+  `CheckoutPaymentComponent` in a `SizedBox` to control its width.
+- Removed `Checkout.id` and `Checkout.callbacks` from the public API.
+- Removed `fromJson` and the `data` map from the payment methods. Payment methods have no public
+  constructors, and the SDK creates them. `PaymentMethods.fromJson`, `PaymentMethods.toJson`, and
+  `StoredPaymentMethod.supportedShopperInteractions` are removed too.
 - Removed the payment-method callbacks from `ApplePayConfiguration` (`onSelectShippingMethod`,
   `onSelectShippingContact`, `onChangeCouponCode`, `onAuthorize`) and `CardConfiguration`
   (`onBinChange`, `onBinLookup`). Use `CheckoutCallbacks(applePay: ApplePayCallbacks(...), card:
   CardCallbacks(...))` instead.
-- Removed the Advanced flow: `AdyenCheckout.setupAdvanced`, `AdvancedCheckout`,
+- Removed the Advanced flow: `Checkout.setupAdvanced`, `AdvancedCheckout`,
   `AdvancedCheckoutCallbacks`, `SubmitResult` and `PaymentComponentData`. The native Android and
-  iOS v6 SDKs no longer expose it publicly. Sessions and the one-shot `AdyenCheckout.handleAction` remain.
+  iOS v6 SDKs no longer expose it publicly. Sessions and `Checkout.setupActionOnly` remain.
   The example app's card bottom sheet now uses Sessions.
 - Removed `MerchantInfo.merchantId` from the Google Pay configuration. The native Android SDK
   removed it because Google Pay does not use it.
@@ -26,6 +61,43 @@
 
 ### Changed
 
+- **Breaking:** the entry point is the static `Checkout` class. `Checkout.setup` returns a `Checkout`
+  (it was `SessionCheckout`). `SessionCheckoutCallbacks` is now `CheckoutCallbacks`,
+  `SessionCheckoutResult` is now `CheckoutResult`, and the `CheckoutFlow` base class is removed.
+  `Checkout.setLogLevel(CheckoutLogLevel)` replaces `enableConsoleLogging`.
+- **Breaking:** `Checkout.setupActionOnly(configuration:, callbacks:)` returns an `ActionOnlyCheckout`.
+  Call `handle(action)`. Results and errors arrive through `ActionOnlyCheckoutCallbacks`, not a
+  returned future.
+- **Breaking:** `checkout.paymentMethods` is a `PaymentMethods` object with `regular` and `stored`
+  lists. It replaces the `paymentMethods` and `storedPaymentMethods` lists.
+- **Breaking:** `PaymentMethod` is abstract, with `id`, `type`, and `name`. `type` stays a `String`,
+  and `PaymentMethodTypes` lists the known values.
+- **Breaking:** `resultCode` is a `CheckoutResultCode`, not a `String`, on `CheckoutResult` and
+  `AdvancedCheckoutResult`. `CheckoutResult` has `sessionId` and a nullable `sessionResult`, and
+  `sessionData` is removed.
+- **Breaking:** `cardConfiguration`, `googlePayConfiguration`, and `applePayConfiguration` are renamed
+  to `card`, `googlePay`, and `applePay`.
+- **Breaking:** `FieldVisibility` is renamed `CheckoutFieldVisibility`. `AnalyticsConfiguration(enabled:)`
+  is renamed `AnalyticsConfiguration(isEnabled:)`.
+- **Breaking:** `BillingAddressMode` is a sealed class with factories. Replace `BillingAddressMode.none`
+  with `BillingAddressMode.none()`, and use `BillingAddressMode.postalCode()` or
+  `BillingAddressMode.full()` for the other modes.
+- **Breaking:** `CardConfiguration.supportedCardBrands` is a `List<CardBrand>?`, not a `List<String>?`.
+- **Breaking:** `UnencryptedCard` is replaced by `CheckoutCard` (`cardNumber` is now `number`, and
+  `cvc` is now `securityCode`). `EncryptedCard` is now `CheckoutEncryptedCard`. Use
+  `CheckoutEncryptor.encryptCard` instead of `Checkout.encryptCard`.
+- **Breaking:** the card validators are static classes: `CardNumberValidator.isValid`,
+  `CardExpiryDateValidator.isValid`, and `CardSecurityCodeValidator.isValid`. The last one takes a
+  `CardBrand?`.
+- **Breaking:** `CheckoutError.cancellationCode` is renamed `cancelledCode`.
+- **Breaking:** Google Pay: `emailRequired`, `existingPaymentMethodRequired`, and
+  `shippingAddressRequired` are renamed `isEmailRequired`, `isExistingPaymentMethodRequired`, and
+  `isShippingAddressRequired`. `GooglePayConfiguration.countryCode` is required.
+- **Breaking:** Apple Pay: `buttonStyle: ApplePayButtonStyle(theme, type, cornerRadius)` is replaced by
+  `buttonAppearance: ApplePayButtonAppearance(buttonType, buttonStyle, cornerRadius)`. The former
+  `ApplePayButtonTheme` is now `ApplePayButtonStyle`.
+- Card encryption on both platforms uses `CheckoutEncryptor`, which does not validate the card before
+  encrypting. Encryption failures throw `CheckoutEncryptorError` instead of `CheckoutError`.
 - **Breaking (iOS):** the plugin is integrated with Swift Package Manager only. CocoaPods is no
   longer supported; the podspec, the example `Podfile` and the CocoaPods CI steps are removed.
   Use `adyen_checkout` 1.15.0 as the last version for CocoaPods.
@@ -33,11 +105,6 @@
   minimum Dart SDK from 3.5.0 to 3.6.0 (the Dart version bundled with Flutter 3.27).
 - On Android: Kotlin is raised from 2.1.0 to 2.3.21. If your app uses the Kotlin DSL, replace
   `android.kotlinOptions` with `kotlin.compilerOptions` in your build file.
-- Aligned the public API names with the native v6 SDKs: `SessionCheckout` is now `Checkout`,
-  `SessionCheckoutCallbacks` is now `CheckoutCallbacks`, `SessionCheckoutResult` is now
-  `CheckoutResult`, and the `CheckoutFlow` base class is removed. The singleton entry point is now
-  `AdyenCheckout.instance` (it was `Checkout.instance`) so that `Checkout` can name the object
-  returned by `setup`.
 - Direct/no-input payment methods (iDEAL, PayPal, Klarna, Pay by Bank, TWINT, stored methods) now
   rely on the submit button rendered inside the native component on Android and iOS.
   `CheckoutPaymentComponent` no longer requires a `CheckoutController` for these methods and no
@@ -47,10 +114,6 @@
   height instead of the generic tall placeholder, removing the visible viewport jump for
   instant payment methods. Unknown interactive methods grow from the small default rather
   than collapsing from a large one.
-- `AdyenCheckout.encryptBin` is not supported on iOS and throws an `Unsupported` error, because
-  the native iOS SDK no longer exposes BIN encryption publicly. Card encryption on both platforms
-  now uses the native `CheckoutEncryptor` on both platforms, which no longer validate the card
-  before encrypting.
 - Updated the native Android and iOS SDKs from `6.0.0-alpha.1` to
   [`6.0.0-alpha.2` (Android)](https://github.com/Adyen/adyen-android/releases/tag/6.0.0-alpha.2) and
   [`6.0.0-alpha.2` (iOS)](https://github.com/Adyen/adyen-ios/releases/tag/6.0.0-alpha.2).
@@ -65,21 +128,21 @@
 - `CheckoutPaymentComponent` now recreates the native component when the payment method,
   checkout or controller passed to it changes.
 - Apple Pay on iOS now renders the native SDK's Apple Pay button inline, like every other payment
-  method. `ApplePayButtonStyle` is applied to that button.
-
-### Deprecated
-
-- `ApplePayConfiguration.buttonWidth` and `ApplePayConfiguration.buttonHeight` are ignored. The
-  native Apple Pay button fills the component width and has a fixed height; wrap
-  `CheckoutPaymentComponent` in a `SizedBox` to control its width. Support returns once the native
-  iOS SDK allows a custom button size.
+  method. `ApplePayButtonAppearance` is applied to that button.
 
 ### Fixed
 
+- On iOS: `ApplePayContact.addressLines` in the Apple Pay callbacks now has one entry for each street
+  line. Previously, a street with several lines arrived as one entry.
+- On iOS: Apple Pay shipping method amounts are now correct for currencies that do not have two
+  decimals, such as JPY and KWD.
+- `CardConfiguration.socialSecurityNumberVisibility` was ignored on iOS. It is applied now.
+- A session completion without a session result was reported as a failure. It is delivered to
+  `onComplete` with `CheckoutResult.sessionResult` set to null.
 - Card `onBinChange` and `onBinLookup` callbacks are now delivered on Android (the events were
   previously dropped on the Dart side) and are implemented on iOS.
 - Tapping Apple Pay on iOS no longer opens an intermediate screen with a second Apple Pay button.
-- `ApplePayButtonTheme.automatic` is now honoured on iOS.
+- `ApplePayButtonStyle.automatic` is now honoured on iOS.
 - The native payment component is now released together with its widget on Android.
 - The component height now follows native content changes, such as card validation errors.
 

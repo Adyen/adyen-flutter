@@ -46,7 +46,8 @@ class _MultiComponentSessionScreenState
         callbacks: CheckoutCallbacks(
           onComplete: _onComplete,
           onFailure: _onFailure,
-          onBeforeSubmit: (data) async => BeforeSubmitProceed(data: data),
+          onBeforeSubmit: (data) async =>
+              BeforeSubmitResult.proceed(data: data),
         ),
       );
       if (!mounted) {
@@ -70,7 +71,7 @@ class _MultiComponentSessionScreenState
     if (!mounted) return;
     DialogBuilder.showPaymentResultDialog(
       'Payment Result',
-      'Result code: ${result.resultCode}',
+      'Result code: ${result.resultCode.value}',
       context,
     );
   }
@@ -131,19 +132,21 @@ class _MultiComponentSessionScreenState
     final isBlikSupported =
         settings.countryCode == 'PL' && settings.currency == 'PLN';
 
-    final cardMethod = checkout.paymentMethods.firstWhereOrNull(
-      (m) => m.type == 'scheme',
+    final regularMethods = checkout.paymentMethods.regular;
+    final cardMethod = regularMethods.firstWhereOrNull(
+      (m) => m.type == PaymentMethodTypes.scheme,
     );
-    final storedCards =
-        checkout.storedPaymentMethods.where((m) => m.type == 'scheme').toList();
-    final blikMethod = checkout.paymentMethods.firstWhereOrNull(
-      (m) => m.type == 'blik',
+    final storedCards = checkout.paymentMethods.stored
+        .where((m) => m.type == PaymentMethodTypes.scheme)
+        .toList();
+    final blikMethod = regularMethods.firstWhereOrNull(
+      (m) => m.type == PaymentMethodTypes.blik,
     );
-    final googlePayMethod = checkout.paymentMethods.firstWhereOrNull(
-      (method) => method.type == 'googlepay',
+    final googlePayMethod = regularMethods.firstWhereOrNull(
+      (method) => method.type == PaymentMethodTypes.googlepay,
     );
-    final applePayMethod = checkout.paymentMethods.firstWhereOrNull(
-      (m) => m.type == 'applepay',
+    final applePayMethod = regularMethods.firstWhereOrNull(
+      (m) => m.type == PaymentMethodTypes.applepay,
     );
 
     return MultiComponentView(

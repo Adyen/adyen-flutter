@@ -1,47 +1,63 @@
 import 'dart:convert';
 
+import '../common/model/action_component_data.dart';
 import '../common/model/address.dart';
 import '../common/model/amount.dart';
+import '../common/model/analytics_configuration.dart';
+import '../common/model/authentication_configuration.dart';
+import '../common/model/before_submit.dart';
 import '../common/model/billing_address_mode.dart';
+import '../common/model/card_brand.dart';
 import '../common/model/card_callbacks/bin_lookup_data.dart';
 import '../common/model/card_callbacks/card_callbacks.dart';
-import '../common/model/action_component_data.dart';
-import '../common/model/analytics_configuration.dart';
-import '../common/model/before_submit.dart';
+import '../common/model/card_funding_source.dart';
 import '../common/model/checkout_callbacks.dart';
+import '../common/model/checkout_card.dart';
 import '../common/model/checkout_configuration.dart';
+import '../common/model/checkout_encrypted_card.dart';
+import '../common/model/checkout_encryptor.dart';
+import '../common/model/checkout_field_visibility.dart';
+import '../common/model/checkout_log_level.dart';
 import '../common/model/checkout_results.dart';
-import '../common/model/cse/encrypted_card.dart';
-import '../common/model/cse/unencrypted_card.dart';
+import '../common/model/checkout_theme.dart';
+import '../common/model/drop_in_configuration.dart';
 import '../common/model/environment.dart';
-import '../common/model/field_visibility.dart';
 import '../common/model/google_pay_environment.dart';
 import '../common/model/payment_method.dart';
-import '../common/model/payment_method_configurations/card_configuration.dart';
 import '../common/model/payment_method_configurations/apple_pay/apple_pay_authorization_result.dart';
-import '../common/model/payment_method_configurations/apple_pay/apple_pay_callbacks.dart';
 import '../common/model/payment_method_configurations/apple_pay/apple_pay_authorized_payment.dart';
+import '../common/model/payment_method_configurations/apple_pay/apple_pay_callbacks.dart';
 import '../common/model/payment_method_configurations/apple_pay/apple_pay_configuration.dart';
 import '../common/model/payment_method_configurations/apple_pay/apple_pay_contact.dart';
 import '../common/model/payment_method_configurations/apple_pay/apple_pay_coupon_code_update.dart';
 import '../common/model/payment_method_configurations/apple_pay/apple_pay_merchant_capability.dart';
 import '../common/model/payment_method_configurations/apple_pay/apple_pay_payment_error.dart';
 import '../common/model/payment_method_configurations/apple_pay/apple_pay_payment_error_type.dart';
+import '../common/model/payment_method_configurations/apple_pay/apple_pay_payment_method.dart';
+import '../common/model/payment_method_configurations/apple_pay/apple_pay_payment_method_type.dart';
+import '../common/model/payment_method_configurations/apple_pay/apple_pay_payment_method_update.dart';
 import '../common/model/payment_method_configurations/apple_pay/apple_pay_shipping_contact_update.dart';
 import '../common/model/payment_method_configurations/apple_pay/apple_pay_shipping_method.dart';
 import '../common/model/payment_method_configurations/apple_pay/apple_pay_shipping_method_update.dart';
 import '../common/model/payment_method_configurations/apple_pay/apple_pay_shipping_type.dart';
 import '../common/model/payment_method_configurations/apple_pay/apple_pay_summary_item.dart';
 import '../common/model/payment_method_configurations/apple_pay/apple_pay_summary_item_type.dart';
+import '../common/model/payment_method_configurations/card_configuration.dart';
+import '../common/model/payment_method_configurations/google_pay/billing_address_parameters.dart';
+import '../common/model/payment_method_configurations/google_pay/google_pay_allowed_payment_methods.dart';
+import '../common/model/payment_method_configurations/google_pay/google_pay_button_appearance.dart';
+import '../common/model/payment_method_configurations/google_pay/google_pay_button_theme.dart';
+import '../common/model/payment_method_configurations/google_pay/google_pay_button_type.dart';
 import '../common/model/payment_method_configurations/google_pay/google_pay_configuration.dart';
+import '../common/model/payment_method_configurations/google_pay/issuer_country_codes.dart';
 import '../common/model/payment_method_configurations/google_pay/merchant_info.dart';
-import '../common/model/total_price_status.dart';
 import '../common/model/payment_method_configurations/google_pay/shipping_address_parameters.dart';
+import '../common/model/payment_method_configurations/google_pay/software_info.dart';
 import '../common/model/session_response.dart';
 import '../common/model/shopper_name.dart';
-import '../common/model/stored_payment_method.dart';
+import '../common/model/total_price_status.dart';
+import '../components/apple_pay/model/apple_pay_button_appearance.dart';
 import '../components/apple_pay/model/apple_pay_button_style.dart';
-import '../components/apple_pay/model/apple_pay_button_theme.dart';
 import '../components/apple_pay/model/apple_pay_button_type.dart';
 import '../generated/platform_api.g.dart';
 
@@ -61,7 +77,7 @@ extension AmountMapper on Amount {
 
 extension AnalyticsConfigurationMapper on AnalyticsConfiguration {
   AnalyticsConfigurationDTO toDTO() => AnalyticsConfigurationDTO(
-        enabled: enabled,
+        isEnabled: isEnabled,
       );
 }
 
@@ -71,9 +87,12 @@ extension CheckoutConfigurationMapper on CheckoutConfiguration {
         clientKey: clientKey,
         analyticsConfiguration: analyticsConfiguration.toDTO(),
         showSubmitButton: showSubmitButton,
-        cardConfiguration: cardConfiguration?.toDTO(),
-        applePayConfiguration: applePayConfiguration?.toDTO(),
-        googlePayConfiguration: googlePayConfiguration?.toDTO(),
+        theme: theme?.toDTO(),
+        card: card?.toDTO(),
+        applePay: applePay?.toDTO(),
+        googlePay: googlePay?.toDTO(),
+        dropIn: dropIn?.toDTO(),
+        authentication: authentication?.toDTO(),
       );
 }
 
@@ -89,6 +108,52 @@ extension EnvironmentMapper on Environment {
       };
 }
 
+extension CheckoutLogLevelMapper on CheckoutLogLevel {
+  CheckoutLogLevelDTO toDTO() => switch (this) {
+        CheckoutLogLevel.verbose => CheckoutLogLevelDTO.verbose,
+        CheckoutLogLevel.off => CheckoutLogLevelDTO.off,
+      };
+}
+
+extension CheckoutThemeMapper on CheckoutTheme {
+  CheckoutThemeDTO toDTO() => CheckoutThemeDTO(
+        colors: colors.toDTO(),
+        darkColors: darkColors?.toDTO(),
+      );
+}
+
+extension CheckoutColorsMapper on CheckoutColors {
+  // Colors are sent as ARGB integers, which both native SDKs read directly.
+  CheckoutColorsDTO toDTO() => CheckoutColorsDTO(
+        background: background?.toARGB32(),
+        container: container?.toARGB32(),
+        containerOutline: containerOutline?.toARGB32(),
+        primary: primary?.toARGB32(),
+        textOnPrimary: textOnPrimary?.toARGB32(),
+        highlight: highlight?.toARGB32(),
+        destructive: destructive?.toARGB32(),
+        textOnDestructive: textOnDestructive?.toARGB32(),
+        disabled: disabled?.toARGB32(),
+        textOnDisabled: textOnDisabled?.toARGB32(),
+        separator: separator?.toARGB32(),
+        text: text?.toARGB32(),
+        textSecondary: textSecondary?.toARGB32(),
+      );
+}
+
+extension DropInConfigurationMapper on DropInConfiguration {
+  DropInConfigurationDTO toDTO() => DropInConfigurationDTO(
+        hideStoredPaymentMethods: hideStoredPaymentMethods,
+        startWithLastStoredPaymentMethod: startWithLastStoredPaymentMethod,
+      );
+}
+
+extension AuthenticationConfigurationMapper on AuthenticationConfiguration {
+  AuthenticationConfigurationDTO toDTO() => AuthenticationConfigurationDTO(
+        threeDSRequestorAppURL: threeDSRequestorAppURL,
+      );
+}
+
 extension CardConfigurationMapper on CardConfiguration {
   CardConfigurationDTO toDTO() => CardConfigurationDTO(
         billingAddressMode: billingAddressMode.toDTO(),
@@ -97,10 +162,48 @@ extension CardConfigurationMapper on CardConfiguration {
         showSecurityCode: showSecurityCode,
         showSecurityCodeForStoredCard: showSecurityCodeForStoredCard,
         showStorePaymentMethod: showStorePaymentMethod,
-        showSupportedCardBrandLogos: showSupportedCardBrandLogos,
+        showCardScanner: showCardScanner,
         socialSecurityNumberVisibility: socialSecurityNumberVisibility.toDTO(),
-        supportedCardBrands: supportedCardBrands,
+        supportedCardBrands: supportedCardBrands?.toTxVariants(),
       );
+}
+
+extension BillingAddressModeMapper on BillingAddressMode {
+  BillingAddressModeDTO toDTO() => switch (this) {
+        BillingAddressModeNone() => BillingAddressModeDTO(
+            type: BillingAddressModeTypeDTO.none,
+            supportedCountryCodes: const [],
+            hideForCardBrands: const [],
+          ),
+        BillingAddressModePostalCode(:final hideForCardBrands) =>
+          BillingAddressModeDTO(
+            type: BillingAddressModeTypeDTO.postalCode,
+            supportedCountryCodes: const [],
+            hideForCardBrands: hideForCardBrands.toTxVariants(),
+          ),
+        BillingAddressModeFull(
+          :final supportedCountryCodes,
+          :final hideForCardBrands,
+        ) =>
+          BillingAddressModeDTO(
+            type: BillingAddressModeTypeDTO.full,
+            supportedCountryCodes:
+                _normalizeCountryCodes(supportedCountryCodes),
+            hideForCardBrands: hideForCardBrands.toTxVariants(),
+          ),
+      };
+}
+
+extension CheckoutFieldVisibilityMapper on CheckoutFieldVisibility {
+  CheckoutFieldVisibilityDTO toDTO() => switch (this) {
+        CheckoutFieldVisibility.show => CheckoutFieldVisibilityDTO.show,
+        CheckoutFieldVisibility.hide => CheckoutFieldVisibilityDTO.hide,
+        CheckoutFieldVisibility.auto => CheckoutFieldVisibilityDTO.auto,
+      };
+}
+
+extension CardBrandsMapper on Iterable<CardBrand> {
+  List<String> toTxVariants() => map((brand) => brand.txVariant).toList();
 }
 
 extension CheckoutCallbacksMapper on CheckoutCallbacks {
@@ -116,6 +219,7 @@ extension ApplePayCallbacksMapper on ApplePayCallbacks {
         hasOnSelectShippingContact: onSelectShippingContact != null,
         hasOnChangeCouponCode: onChangeCouponCode != null,
         hasOnAuthorize: onAuthorize != null,
+        hasOnSelectPaymentMethod: onSelectPaymentMethod != null,
       );
 }
 
@@ -126,47 +230,109 @@ extension CardCallbacksMapper on CardCallbacks {
       );
 }
 
-extension BillingAddressModeMapper on BillingAddressMode {
-  BillingAddressModeDTO toDTO() => switch (this) {
-        BillingAddressMode.none => BillingAddressModeDTO.none,
-        BillingAddressMode.postalCode => BillingAddressModeDTO.postalCode,
-      };
-}
-
-extension FieldVisibilityMapper on FieldVisibility {
-  FieldVisibilityDTO toDTO() => switch (this) {
-        FieldVisibility.show => FieldVisibilityDTO.show,
-        FieldVisibility.hide => FieldVisibilityDTO.hide,
-        FieldVisibility.auto => FieldVisibilityDTO.auto,
-      };
-}
-
 extension GooglePayConfigurationMapper on GooglePayConfiguration {
   GooglePayConfigurationDTO toDTO() => GooglePayConfigurationDTO(
         googlePayEnvironment: switch (googlePayEnvironment) {
           GooglePayEnvironment.test => GooglePayEnvironmentDTO.test,
           GooglePayEnvironment.production => GooglePayEnvironmentDTO.production,
         },
-        countryCode: countryCode.toUpperCase(),
+        countryCode: _normalizeCountryCode(countryCode),
         merchantAccount: merchantAccount,
         merchantInfo: merchantInfo?.toDTO(),
         totalPriceStatus: totalPriceStatus?.toDTO(),
-        emailRequired: emailRequired,
-        existingPaymentMethodRequired: existingPaymentMethodRequired,
-        shippingAddressRequired: shippingAddressRequired,
+        isEmailRequired: isEmailRequired,
+        isExistingPaymentMethodRequired: isExistingPaymentMethodRequired,
+        isShippingAddressRequired: isShippingAddressRequired,
         shippingAddressParameters: shippingAddressParameters?.toDTO(),
+        allowedPaymentMethods: allowedPaymentMethods?.toDTO(),
+        checkoutOption: checkoutOption,
+        appearance: appearance?.toDTO(),
+      );
+}
+
+extension GooglePayAllowedPaymentMethodsMapper
+    on GooglePayAllowedPaymentMethods {
+  GooglePayAllowedPaymentMethodsDTO toDTO() =>
+      GooglePayAllowedPaymentMethodsDTO(
+        card: card?.toDTO(),
+      );
+}
+
+extension GooglePayAllowedCardMapper on GooglePayAllowedCard {
+  GooglePayAllowedCardDTO toDTO() => GooglePayAllowedCardDTO(
+        allowedAuthMethods: allowedAuthMethods,
+        allowedCardNetworks: allowedCardNetworks,
+        allowPrepaidCards: allowPrepaidCards,
+        allowCreditCards: allowCreditCards,
+        issuerCountryCodes: issuerCountryCodes?.toDTO(),
+        assuranceDetailsRequired: assuranceDetailsRequired,
+        billingAddressRequired: billingAddressRequired,
+        billingAddressParameters: billingAddressParameters?.toDTO(),
+      );
+}
+
+extension IssuerCountryCodesMapper on IssuerCountryCodes {
+  IssuerCountryCodesDTO toDTO() => switch (this) {
+        AllowedIssuerCountryCodes() => IssuerCountryCodesDTO(
+            type: IssuerCountryCodesTypeDTO.allowed,
+            codes: _normalizeCountryCodes(codes),
+          ),
+        BlockedIssuerCountryCodes() => IssuerCountryCodesDTO(
+            type: IssuerCountryCodesTypeDTO.blocked,
+            codes: _normalizeCountryCodes(codes),
+          ),
+      };
+}
+
+extension BillingAddressParametersMapper on BillingAddressParameters {
+  BillingAddressParametersDTO toDTO() => BillingAddressParametersDTO(
+        format: format,
+        isPhoneNumberRequired: isPhoneNumberRequired,
       );
 }
 
 extension MerchantInfoMapper on MerchantInfo {
   MerchantInfoDTO toDTO() => MerchantInfoDTO(
         merchantName: merchantName,
+        softwareInfo: softwareInfo?.toDTO(),
+      );
+}
+
+extension SoftwareInfoMapper on SoftwareInfo {
+  SoftwareInfoDTO toDTO() => SoftwareInfoDTO(
+        id: id,
+        version: version,
+      );
+}
+
+extension GooglePayButtonAppearanceMapper on GooglePayButtonAppearance {
+  GooglePayButtonAppearanceDTO toDTO() => GooglePayButtonAppearanceDTO(
+        theme: switch (theme) {
+          GooglePayButtonTheme.light => GooglePayButtonThemeDTO.light,
+          GooglePayButtonTheme.dark => GooglePayButtonThemeDTO.dark,
+          null => null,
+        },
+        type: switch (type) {
+          GooglePayButtonType.book => GooglePayButtonTypeDTO.book,
+          GooglePayButtonType.buy => GooglePayButtonTypeDTO.buy,
+          GooglePayButtonType.checkout => GooglePayButtonTypeDTO.checkout,
+          GooglePayButtonType.donate => GooglePayButtonTypeDTO.donate,
+          GooglePayButtonType.order => GooglePayButtonTypeDTO.order,
+          GooglePayButtonType.pay => GooglePayButtonTypeDTO.pay,
+          GooglePayButtonType.plain => GooglePayButtonTypeDTO.plain,
+          GooglePayButtonType.subscribe => GooglePayButtonTypeDTO.subscribe,
+          GooglePayButtonType.pix => GooglePayButtonTypeDTO.pix,
+          GooglePayButtonType.ewallet => GooglePayButtonTypeDTO.ewallet,
+          null => null,
+        },
+        cornerRadius: cornerRadius,
       );
 }
 
 extension ShippingAddressParametersMapper on ShippingAddressParameters {
   ShippingAddressParametersDTO toDTO() => ShippingAddressParametersDTO(
-        allowedCountryCodes: allowedCountryCodes,
+        allowedCountryCodes:
+            _normalizeNullableCountryCodes(allowedCountryCodes),
         isPhoneNumberRequired: isPhoneNumberRequired,
       );
 }
@@ -185,7 +351,7 @@ extension ApplePayConfigurationMapper on ApplePayConfiguration {
         merchantId: merchantId,
         merchantName: merchantName,
         amount: amount.toDTO(),
-        countryCode: countryCode.toUpperCase(),
+        countryCode: _normalizeCountryCode(countryCode),
         allowOnboarding: allowOnboarding,
         summaryItems: applePaySummaryItems
             ?.map((summaryItem) => summaryItem.toDTO())
@@ -206,8 +372,29 @@ extension ApplePayConfigurationMapper on ApplePayConfiguration {
         merchantCapability: merchantCapability?.toDTO(),
         supportsCouponCode: supportsCouponCode,
         couponCode: couponCode,
-        buttonStyle: buttonStyle?.toDTO(),
+        buttonAppearance: buttonAppearance?.toDTO(),
       );
+}
+
+extension ApplePayButtonAppearanceMapper on ApplePayButtonAppearance {
+  ApplePayButtonAppearanceDTO toDTO() => ApplePayButtonAppearanceDTO(
+        buttonType: buttonType.toDTO(),
+        buttonStyle: buttonStyle.toDTO(),
+        cornerRadius: cornerRadius,
+      );
+}
+
+extension ApplePayButtonStyleMapper on ApplePayButtonStyle {
+  ApplePayButtonStyleDTO toDTO() => switch (this) {
+        ApplePayButtonStyle.black => ApplePayButtonStyleDTO.black,
+        ApplePayButtonStyle.white => ApplePayButtonStyleDTO.white,
+        ApplePayButtonStyle.whiteOutline => ApplePayButtonStyleDTO.whiteOutline,
+        ApplePayButtonStyle.automatic => ApplePayButtonStyleDTO.automatic,
+      };
+}
+
+extension ApplePayButtonTypeMapper on ApplePayButtonType {
+  ApplePayButtonTypeDTO toDTO() => ApplePayButtonTypeDTO.values[index];
 }
 
 extension ApplePaySummaryItemMapper on ApplePaySummaryItem {
@@ -268,25 +455,6 @@ extension ApplePayMerchantCapabilityMapper on ApplePayMerchantCapability {
         ApplePayMerchantCapability.credit =>
           ApplePayMerchantCapabilityDTO.credit,
       };
-}
-
-extension ApplePayButtonStyleMapper on ApplePayButtonStyle {
-  ApplePayButtonStyleDTO toDTO() => ApplePayButtonStyleDTO(
-        theme: switch (theme) {
-          ApplePayButtonTheme.white => ApplePayButtonThemeDTO.white,
-          ApplePayButtonTheme.whiteOutline =>
-            ApplePayButtonThemeDTO.whiteWithLine,
-          ApplePayButtonTheme.black => ApplePayButtonThemeDTO.black,
-          ApplePayButtonTheme.automatic => ApplePayButtonThemeDTO.automatic,
-          null => null,
-        },
-        type: type?.toDTO(),
-        cornerRadius: cornerRadius,
-      );
-}
-
-extension ApplePayButtonTypeMapper on ApplePayButtonType {
-  ApplePayButtonTypeDTO toDTO() => ApplePayButtonTypeDTO.values[index];
 }
 
 extension BeforeSubmitDataMapper on BeforeSubmitData {
@@ -372,14 +540,18 @@ extension ApplePaySummaryItemDTOMapper on ApplePaySummaryItemDTO {
 }
 
 extension ApplePayShippingMethodDTOMapper on ApplePayShippingMethodDTO {
-  ApplePayShippingMethod toModel() => ApplePayShippingMethod(
-        label: label,
-        detail: detail,
-        amount: Amount(value: amount.value, currency: amount.currency),
-        identifier: identifier,
-        startDate: startDate == null ? null : DateTime.tryParse(startDate!),
-        endDate: endDate == null ? null : DateTime.tryParse(endDate!),
-      );
+  ApplePayShippingMethod toModel() {
+    final start = startDate;
+    final end = endDate;
+    return ApplePayShippingMethod(
+      label: label,
+      detail: detail,
+      amount: Amount(value: amount.value, currency: amount.currency),
+      identifier: identifier,
+      startDate: start == null ? null : DateTime.tryParse(start),
+      endDate: end == null ? null : DateTime.tryParse(end),
+    );
+  }
 }
 
 extension ApplePayContactDTOMapper on ApplePayContactDTO {
@@ -411,6 +583,25 @@ extension ApplePayAuthorizedPaymentDTOMapper on ApplePayAuthorizedPaymentDTO {
       );
 }
 
+extension ApplePayPaymentMethodDTOMapper on ApplePayPaymentMethodDTO {
+  ApplePayPaymentMethod toModel() => ApplePayPaymentMethod(
+        type: switch (type) {
+          ApplePayPaymentMethodTypeDTO.unknown =>
+            ApplePayPaymentMethodType.unknown,
+          ApplePayPaymentMethodTypeDTO.debit => ApplePayPaymentMethodType.debit,
+          ApplePayPaymentMethodTypeDTO.credit =>
+            ApplePayPaymentMethodType.credit,
+          ApplePayPaymentMethodTypeDTO.prepaid =>
+            ApplePayPaymentMethodType.prepaid,
+          ApplePayPaymentMethodTypeDTO.store => ApplePayPaymentMethodType.store,
+          ApplePayPaymentMethodTypeDTO.eMoney =>
+            ApplePayPaymentMethodType.eMoney,
+        },
+        displayName: displayName,
+        network: network,
+      );
+}
+
 extension ApplePayShippingMethodUpdateMapper on ApplePayShippingMethodUpdate {
   ApplePayShippingMethodUpdateDTO toDTO() => ApplePayShippingMethodUpdateDTO(
         summaryItems: summaryItems.map((item) => item.toDTO()).toList(),
@@ -431,6 +622,13 @@ extension ApplePayCouponCodeUpdateMapper on ApplePayCouponCodeUpdate {
         summaryItems: summaryItems.map((item) => item.toDTO()).toList(),
         shippingMethods:
             shippingMethods?.map((method) => method.toDTO()).toList(),
+        errors: errors?.map((error) => error.toDTO()).toList(),
+      );
+}
+
+extension ApplePayPaymentMethodUpdateMapper on ApplePayPaymentMethodUpdate {
+  ApplePayPaymentMethodUpdateDTO toDTO() => ApplePayPaymentMethodUpdateDTO(
+        summaryItems: summaryItems.map((item) => item.toDTO()).toList(),
         errors: errors?.map((error) => error.toDTO()).toList(),
       );
 }
@@ -476,6 +674,13 @@ extension ActionComponentDataDTOMapper on ActionComponentDataDTO {
       );
 }
 
+extension AdditionalDetailsResultMapper on AdditionalDetailsResult {
+  AdditionalDetailsResultDTO toDTO() => switch (this) {
+        AdditionalDetailsCompletion(resultCode: final resultCode) =>
+          AdditionalDetailsResultDTO(resultCode: resultCode),
+      };
+}
+
 extension CheckoutEventMapper on CheckoutEventDTO {
   BinLookupData? get mappedBinLookupData =>
       binLookupData?.isEmpty == true ? null : binLookupData?.first.toModel();
@@ -496,17 +701,71 @@ extension BinLookupBrandDTOMapper on BinLookupBrandDTO {
       );
 }
 
-extension UnencryptedCardMapper on UnencryptedCard {
-  UnencryptedCardDTO toDTO() => UnencryptedCardDTO(
-        cardNumber: cardNumber,
-        expiryMonth: expiryMonth,
-        expiryYear: expiryYear,
-        cvc: cvc,
+extension CheckoutSetupResultMapper on CheckoutSetupResultDTO {
+  PaymentMethods toPaymentMethods() => createPaymentMethods(
+        regular:
+            regularPaymentMethods.map((method) => method.toModel()).toList(),
+        stored: storedPaymentMethods.map((method) => method.toModel()).toList(),
       );
 }
 
-extension EncryptedCardDTOMapper on EncryptedCardDTO {
-  EncryptedCard toModel() => EncryptedCard(
+extension RegularPaymentMethodDTOMapper on RegularPaymentMethodDTO {
+  RegularPaymentMethod toModel() {
+    final details = card;
+    if (details == null) {
+      return createRegularPaymentMethod(
+        id: _requireText(id, 'RegularPaymentMethod.id'),
+        type: _requireText(type, 'RegularPaymentMethod.type'),
+        name: _requireText(name, 'RegularPaymentMethod.name'),
+      );
+    }
+    final fundingSource = details.fundingSource;
+    return createCardPaymentMethod(
+      id: _requireText(id, 'CardPaymentMethod.id'),
+      type: _requireText(type, 'CardPaymentMethod.type'),
+      name: _requireText(name, 'CardPaymentMethod.name'),
+      brands: details.brands.map(CardBrand.new).toList(),
+      fundingSource:
+          fundingSource == null ? null : CardFundingSource(fundingSource),
+    );
+  }
+}
+
+extension StoredPaymentMethodDTOMapper on StoredPaymentMethodDTO {
+  StoredPaymentMethod toModel() {
+    final details = card;
+    if (details == null) {
+      return createStoredPaymentMethod(
+        id: _requireText(id, 'StoredPaymentMethod.id'),
+        type: _requireText(type, 'StoredPaymentMethod.type'),
+        name: _requireText(name, 'StoredPaymentMethod.name'),
+      );
+    }
+    return createStoredCardPaymentMethod(
+      id: _requireText(id, 'StoredCardPaymentMethod.id'),
+      type: _requireText(type, 'StoredCardPaymentMethod.type'),
+      name: _requireText(name, 'StoredCardPaymentMethod.name'),
+      brand: CardBrand(
+        _requireText(details.brand, 'StoredCardPaymentMethod.brand'),
+      ),
+      lastFour: details.lastFour,
+      expiryMonth: details.expiryMonth,
+      expiryYear: details.expiryYear,
+    );
+  }
+}
+
+extension CheckoutCardMapper on CheckoutCard {
+  CheckoutCardDTO toDTO() => CheckoutCardDTO(
+        number: number,
+        expiryMonth: expiryMonth,
+        expiryYear: expiryYear,
+        securityCode: securityCode,
+      );
+}
+
+extension CheckoutEncryptedCardDTOMapper on CheckoutEncryptedCardDTO {
+  CheckoutEncryptedCard toModel() => CheckoutEncryptedCard(
         encryptedCardNumber: encryptedCardNumber,
         encryptedExpiryMonth: encryptedExpiryMonth,
         encryptedExpiryYear: encryptedExpiryYear,
@@ -514,32 +773,23 @@ extension EncryptedCardDTOMapper on EncryptedCardDTO {
       );
 }
 
-extension AdditionalDetailsResultMapper on AdditionalDetailsResult {
-  AdditionalDetailsResultDTO toDTO() => switch (this) {
-        AdditionalDetailsCompletion(resultCode: final resultCode) =>
-          AdditionalDetailsResultDTO(resultCode: resultCode),
+extension CheckoutEncryptorFieldMapper on CheckoutEncryptorField {
+  CheckoutEncryptorFieldDTO toDTO() => switch (this) {
+        CheckoutEncryptorField.cardNumber =>
+          CheckoutEncryptorFieldDTO.cardNumber,
+        CheckoutEncryptorField.expiryMonth =>
+          CheckoutEncryptorFieldDTO.expiryMonth,
+        CheckoutEncryptorField.expiryYear =>
+          CheckoutEncryptorFieldDTO.expiryYear,
+        CheckoutEncryptorField.securityCode =>
+          CheckoutEncryptorFieldDTO.securityCode,
+        CheckoutEncryptorField.kcpPassword =>
+          CheckoutEncryptorFieldDTO.kcpPassword,
+        CheckoutEncryptorField.bankAccountNumber =>
+          CheckoutEncryptorFieldDTO.bankAccountNumber,
+        CheckoutEncryptorField.bankRoutingNumber =>
+          CheckoutEncryptorFieldDTO.bankRoutingNumber,
       };
-}
-
-extension CheckoutSetupResultMapper on CheckoutSetupResultDTO {
-  PaymentMethodsParts toPaymentMethods() => PaymentMethodsParts(
-        regular:
-            _decodeList(regularPaymentMethodsJson, 'regular payment methods'),
-        stored: _decodeStoredList(
-          storedPaymentMethodsJson,
-          'stored payment methods',
-        ),
-      );
-}
-
-class PaymentMethodsParts {
-  final List<PaymentMethod> regular;
-  final List<StoredPaymentMethod> stored;
-
-  const PaymentMethodsParts({
-    required this.regular,
-    required this.stored,
-  });
 }
 
 Map<String, dynamic> _decodeObject(String json, String name) {
@@ -550,25 +800,20 @@ Map<String, dynamic> _decodeObject(String json, String name) {
   return Map<String, dynamic>.from(decoded);
 }
 
-List<PaymentMethod> _decodeList(String json, String name) {
-  final decoded = jsonDecode(json);
-  if (decoded is! List) {
-    throw FormatException('$name must be a JSON list.');
-  }
-  return decoded
-      .map((item) => PaymentMethod.fromJson(Map<String, dynamic>.from(item)))
-      .toList();
-}
+/// Country codes are trimmed and uppercased before they are sent to the native SDKs.
+String _normalizeCountryCode(String code) => code.trim().toUpperCase();
 
-List<StoredPaymentMethod> _decodeStoredList(String json, String name) {
-  final decoded = jsonDecode(json);
-  if (decoded is! List) {
-    throw FormatException('$name must be a JSON list.');
+List<String> _normalizeCountryCodes(Iterable<String> codes) =>
+    codes.map(_normalizeCountryCode).toList();
+
+List<String>? _normalizeNullableCountryCodes(List<String>? codes) =>
+    codes == null ? null : _normalizeCountryCodes(codes);
+
+String _requireText(String value, String name) {
+  if (value.isEmpty) {
+    throw FormatException('$name must not be empty.');
   }
-  return decoded
-      .map((item) =>
-          StoredPaymentMethod.fromJson(Map<String, dynamic>.from(item)))
-      .toList();
+  return value;
 }
 
 String? _joinNonEmpty(String? first, String? second) {

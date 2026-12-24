@@ -1,11 +1,11 @@
-import '../../../../components/apple_pay/model/apple_pay_button_style.dart';
+import '../../../../components/apple_pay/model/apple_pay_button_appearance.dart';
 import '../../amount.dart';
 import 'apple_pay_contact.dart';
 import 'apple_pay_contact_field.dart';
+import 'apple_pay_merchant_capability.dart';
 import 'apple_pay_shipping_method.dart';
 import 'apple_pay_shipping_type.dart';
 import 'apple_pay_summary_item.dart';
-import 'apple_pay_merchant_capability.dart';
 
 class ApplePayConfiguration {
   final String merchantId;
@@ -26,17 +26,9 @@ class ApplePayConfiguration {
   final ApplePayMerchantCapability? merchantCapability;
   final bool? supportsCouponCode;
   final String? couponCode;
-  final ApplePayButtonStyle? buttonStyle;
-  // TODO: Map buttonWidth and buttonHeight to ApplePayButtonAppearance and
-  // remove the deprecation once the native iOS SDK supports a custom button size.
-  @Deprecated('Ignored. The native Apple Pay button fills the component width '
-      'and has a fixed height. Wrap CheckoutPaymentComponent in a SizedBox to '
-      'control its width.')
-  final double? buttonWidth;
-  @Deprecated('Ignored. The native Apple Pay button fills the component width '
-      'and has a fixed height. Wrap CheckoutPaymentComponent in a SizedBox to '
-      'control its width.')
-  final double? buttonHeight;
+
+  /// The appearance of the Apple Pay button. Null keeps the native default.
+  final ApplePayButtonAppearance? buttonAppearance;
 
   const ApplePayConfiguration({
     required this.merchantId,
@@ -57,8 +49,6 @@ class ApplePayConfiguration {
     this.merchantCapability,
     this.supportsCouponCode,
     this.couponCode,
-    this.buttonStyle,
-    this.buttonWidth,
-    this.buttonHeight,
+    this.buttonAppearance,
   });
 }

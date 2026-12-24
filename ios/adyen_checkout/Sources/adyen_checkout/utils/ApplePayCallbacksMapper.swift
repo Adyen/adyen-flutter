@@ -34,6 +34,14 @@ extension ApplePayCallbacksDTO {
                 currencyCode: currencyCode
             )
         }
+        if hasOnSelectPaymentMethod {
+            callbacks = attachPaymentMethodCallback(
+                to: callbacks,
+                callbacksApi: callbacksApi,
+                checkoutId: checkoutId,
+                currencyCode: currencyCode
+            )
+        }
         if hasOnAuthorize {
             callbacks = attachAuthorizationCallback(
                 to: callbacks,
@@ -126,6 +134,30 @@ extension ApplePayCallbacksDTO {
         }
     }
 
+    private func attachPaymentMethodCallback(
+        to callbacks: ApplePayCallbacks,
+        callbacksApi: CheckoutCallbacksFlutterApi,
+        checkoutId: String,
+        currencyCode: String
+    ) -> ApplePayCallbacks {
+        callbacks.onSelectPaymentMethod { paymentMethod, currentItems in
+            await withCheckedContinuation { continuation in
+                callbacksApi.onApplePaySelectPaymentMethod(
+                    checkoutId: checkoutId,
+                    paymentMethod: paymentMethod.toCallbackDTO(),
+                    currentSummaryItems: currentItems.map { $0.toCallbackDTO(currencyCode: currencyCode) }
+                ) { result in
+                    switch result {
+                    case let .success(update):
+                        continuation.resume(returning: update.toCallbackPaymentMethodUpdate())
+                    case .failure:
+                        continuation.resume(returning: PKPaymentRequestPaymentMethodUpdate(paymentSummaryItems: currentItems))
+                    }
+                }
+            }
+        }
+    }
+
     private func attachAuthorizationCallback(
         to callbacks: ApplePayCallbacks,
         callbacksApi: CheckoutCallbacksFlutterApi,
@@ -146,6 +178,29 @@ extension ApplePayCallbacksDTO {
                     }
                 }
             }
+        }
+    }
+}
+
+extension PKPaymentMethod {
+    func toCallbackDTO() -> ApplePayPaymentMethodDTO {
+        ApplePayPaymentMethodDTO(
+            type: type.toCallbackType(),
+            displayName: displayName,
+            network: network?.rawValue
+        )
+    }
+}
+
+extension PKPaymentMethodType {
+    func toCallbackType() -> ApplePayPaymentMethodTypeDTO {
+        switch self {
+        case .debit: .debit
+        case .credit: .credit
+        case .prepaid: .prepaid
+        case .store: .store
+        case .eMoney: .eMoney
+        default: .unknown
         }
     }
 }
@@ -182,7 +237,7 @@ private extension PKPaymentSummaryItem {
     }
 }
 
-private extension PKContact {
+extension PKContact {
     func toCallbackDTO() -> ApplePayContactDTO {
         ApplePayContactDTO(
             phoneNumber: phoneNumber?.stringValue,
@@ -191,7 +246,7 @@ private extension PKContact {
             familyName: name?.familyName,
             phoneticGivenName: name?.phoneticRepresentation?.givenName,
             phoneticFamilyName: name?.phoneticRepresentation?.familyName,
-            addressLines: postalAddress?.street.components(separatedBy: "\\n"),
+            addressLines: postalAddress?.street.components(separatedBy: "\n"),
             subLocality: postalAddress?.subLocality,
             city: postalAddress?.city,
             postalCode: postalAddress?.postalCode,
@@ -231,7 +286,7 @@ private extension ApplePayShippingMethodDTO {
         method.label = label
         method.detail = detail
         method.identifier = identifier
-        method.amount = NSDecimalNumber(value: Double(amount.value) / 100.0)
+        method.amount = AmountFormatter.decimalAmount(Int(amount.value), currencyCode: amount.currency)
         return method
     }
 }
@@ -261,6 +316,15 @@ private extension ApplePayCouponCodeUpdateDTO {
             errors: errors?.compactMap { $0.toCallbackError() },
             paymentSummaryItems: summaryItems.compactMap { try? $0.toCallbackSummaryItem() },
             shippingMethods: shippingMethods?.compactMap { try? $0.toCallbackShippingMethod() } ?? []
+        )
+    }
+}
+
+private extension ApplePayPaymentMethodUpdateDTO {
+    func toCallbackPaymentMethodUpdate() -> PKPaymentRequestPaymentMethodUpdate {
+        PKPaymentRequestPaymentMethodUpdate(
+            errors: errors?.compactMap { $0.toCallbackError() },
+            paymentSummaryItems: summaryItems.compactMap { try? $0.toCallbackSummaryItem() }
         )
     }
 }

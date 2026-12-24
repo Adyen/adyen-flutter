@@ -2,6 +2,8 @@ import 'apple_pay_authorization_result.dart';
 import 'apple_pay_authorized_payment.dart';
 import 'apple_pay_contact.dart';
 import 'apple_pay_coupon_code_update.dart';
+import 'apple_pay_payment_method.dart';
+import 'apple_pay_payment_method_update.dart';
 import 'apple_pay_shipping_contact_update.dart';
 import 'apple_pay_shipping_method.dart';
 import 'apple_pay_shipping_method_update.dart';
@@ -20,6 +22,12 @@ class ApplePayCallbacks {
     String couponCode,
     List<ApplePaySummaryItem> currentSummaryItems,
   )? onChangeCouponCode;
+
+  /// Called when the shopper selects a payment method in the Apple Pay sheet. Return the updated summary items.
+  final Future<ApplePayPaymentMethodUpdate> Function(
+    ApplePayPaymentMethod paymentMethod,
+    List<ApplePaySummaryItem> currentSummaryItems,
+  )? onSelectPaymentMethod;
   final Future<ApplePayAuthorizationResult> Function(
     ApplePayAuthorizedPayment payment,
   )? onAuthorize;
@@ -28,6 +36,7 @@ class ApplePayCallbacks {
     this.onSelectShippingMethod,
     this.onSelectShippingContact,
     this.onChangeCouponCode,
+    this.onSelectPaymentMethod,
     this.onAuthorize,
   });
 }

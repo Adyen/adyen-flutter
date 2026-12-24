@@ -5,7 +5,5 @@ enum ErrorCodes {
     static let paymentMethodFailure = "PaymentMethodFailure"
     static let checkoutAlreadyActive = "CheckoutAlreadyActive"
     static let generic = "Generic"
-    static let unsupported = "Unsupported"
     static let invalidPaymentMethod = "InvalidPaymentMethod"
-    static let invalidPaymentMethods = "InvalidPaymentMethods"
 }

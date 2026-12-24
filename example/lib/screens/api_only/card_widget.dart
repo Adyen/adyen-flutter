@@ -300,7 +300,7 @@ class _CardWidgetState extends State<CardWidget> {
     final relatedCardBrandIcons = cardState.relatedCardBrands
         ?.map((cardBrand) => SvgPicture.asset(
               width: 30,
-              'assets/card_brands/$cardBrand.svg',
+              'assets/card_brands/${cardBrand.txVariant}.svg',
               fit: BoxFit.scaleDown,
             ))
         .toList();

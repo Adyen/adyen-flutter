@@ -222,8 +222,8 @@ CheckoutPaymentComponent (lib/src/components/checkout_payment_component.dart)
   `FailedCheckoutPaymentView` and are reported as `failure` events.
 - `CheckoutComponentRegistry` is an instance, not a singleton: owned by the plugin on Android and
   created in `AdyenCheckoutPlugin.register` on iOS.
-- `lib/src/components/apple_pay/model/` only holds the public Apple Pay button models (style,
-  theme, type). Apple Pay has no special case: the native SDK's Apple Pay component renders its
+- `lib/src/components/apple_pay/model/` only holds the public Apple Pay button models
+  (`ApplePayButtonAppearance`, `ApplePayButtonStyle`, `ApplePayButtonType`). Apple Pay has no special case: the native SDK's Apple Pay component renders its
   own button in its view controller, embedded like any other component. Button styling is mapped
   to `ApplePayConfiguration.buttonAppearance` in `utils/ApplePayConfigurationMapper.swift`. Do not
   draw a plugin-owned Apple Pay button or present the component's view controller modally.
@@ -232,8 +232,9 @@ CheckoutPaymentComponent (lib/src/components/checkout_payment_component.dart)
 
 **Do not create per-payment-method factories.** The generic `CheckoutPaymentViewFactory` /
 `CheckoutPaymentView` pair renders any payment method type. It resolves the typed `PaymentMethod`
-from the checkout's `paymentMethods` (by `id`; regular methods fall back to `type` only when no
-`id` is provided) and passes it to `CheckoutController(paymentMethod:...)` on Android or
+by `paymentMethodId` from the checkout's `paymentMethods` (`regular` and `stored` lists). It never
+resolves by `type`, because a type can match several payment methods. It passes the result to
+`CheckoutController(paymentMethod:...)` on Android or
 `checkout.createPaymentComponent(for:)` on iOS, which resolves the concrete component.
 
 Before adding anything, check whether the native v6 SDK (adyen-android/adyen-ios) already
@@ -247,7 +248,8 @@ generically.
 ### Communication Pattern
 
 - **Flutter → Native (creation)**: `CheckoutPaymentViewParamsDTO` (`pigeons/platform_api.dart`)
-  is passed as `creationParams`, encoded with `CheckoutHostApi.pigeonChannelCodec`.
+  is passed as `creationParams`, encoded with `CheckoutHostApi.pigeonChannelCodec`. It carries only
+  `checkoutId`, `componentId`, and `paymentMethodId`.
 - **Flutter → Native (commands)**: component submit and dispose go through `ComponentHostApi`.
 - **Native → Flutter (events)**: `CheckoutEventDTO` over the `CheckoutEvents` event channel, with
   types `componentReady`, `resize`, `failure`, `complete`, `binLookup`, `binValue`.
@@ -311,12 +313,17 @@ generically.
 
 ## Checkout 2.0 alpha implementation notes
 
-- This branch is the Flutter 2.0 v6 alpha implementation. The public entry point is `AdyenCheckout.instance`,
-  with Sessions, generic `CheckoutPaymentComponent`, and one-shot action handling.
-- Drop-in for sessions is available via `Checkout.startDropIn()`; results reuse the
-  `CheckoutCallbacks` event path (cancel → `CheckoutError.cancellationCode`). Android
-  Drop-in does not propagate `sessionResult` yet, so it is empty for Drop-in completions.
-  Instant, partial-payment/order, and legacy component APIs are intentionally removed.
+- This branch is the Flutter 2.0 v6 alpha implementation. The public entry point is the static
+  `Checkout` class: `Checkout.setup` (Sessions), `Checkout.setupActionOnly` (returns an
+  `ActionOnlyCheckout`; call `handle(action)`), `Checkout.setLogLevel`, and
+  `Checkout.getThreeDS2SdkVersion`. `checkout.paymentMethods.regular` and `.stored` list the methods.
+- Drop-in for sessions is available via `checkout.startDropIn()`; results reuse the
+  `CheckoutCallbacks` event path (cancel → `CheckoutError.cancelledCode`). Android Drop-in does not
+  propagate `sessionResult` yet, so `CheckoutResult.sessionResult` is null for Drop-in completions.
+  Instant, partial-payment/order, and the legacy component APIs are intentionally removed. Instant
+  payment methods (iDEAL, PayPal, Klarna, Pay by Bank, TWINT) work through `CheckoutPaymentComponent`.
+- Public names follow the API alignment rules below. Option types are `CheckoutResultCode`,
+  `CardBrand`, `CardFundingSource`, and the `PaymentMethodTypes` and `ActionTypes` constants.
 - Native dependencies are pinned to the `6.0.0-alpha.2` releases: `adyenCheckoutVersion` in
   `android/build.gradle` (requires API 24 or later) and the `exact:` requirement in
   `ios/adyen_checkout/Package.swift`. iOS uses Swift Package Manager and requires iOS 16.0 or later.
@@ -339,6 +346,18 @@ generically.
   `flutter build ios --simulator --debug --no-codesign` from `example/`.
 - This branch is proof-only. Never publish it to pub.dev, create a GitHub release/tag, or prepare a
   release PR. Focus on technical validation and documenting limitations.
+
+## API alignment rules
+
+The Dart API follows the native v6 SDKs. When the platforms differ, apply these rules in order:
+
+1. Accepted ADRs and `alignment/` documents win over the current code. They live in the meta
+   repository root (`adr/` and `alignment/`). Examples: ADR-0007 (public payment method), ADR-0008
+   (payment method identity), ADR-0010 (payment method types), and `alignment/OPEN_SET_TYPES.md`.
+2. Names that reflect the Adyen API use the API name (`alignment/NAMING_RULE.md`).
+3. Otherwise use the name that both SDKs share, or the iOS name when they differ.
+4. Expose an option only when both native SDKs have it. Google Pay and Apple Pay are the exceptions:
+   their configurations may expose platform-specific options.
 
 ## Releasing
 

@@ -7,7 +7,6 @@ import UIKit
 @MainActor
 final class CheckoutPaymentView: NSObject, FlutterPlatformView {
     private let params: CheckoutPaymentViewParamsDTO
-    private let paymentMethodObject: [String: Any]?
     private let holder: CheckoutHolder
     private let events: ComponentPlatformEventHandler
     private let registry: CheckoutComponentRegistry
@@ -30,9 +29,6 @@ final class CheckoutPaymentView: NSObject, FlutterPlatformView {
         registry: CheckoutComponentRegistry
     ) {
         self.params = params
-        self.paymentMethodObject = try? JSONSerialization.jsonObject(
-            with: Data(params.paymentMethodJson.utf8)
-        ) as? [String: Any]
         self.holder = holder
         self.events = events
         self.registry = registry
@@ -88,43 +84,12 @@ final class CheckoutPaymentView: NSObject, FlutterPlatformView {
     }
 
     private func createPaymentComponent(checkout: Checkout) throws -> CheckoutPaymentComponent {
-        let paymentMethod: any AdyenCheckout.PaymentMethod
-        if params.isStoredPaymentMethod {
-            guard let identifier = paymentMethodObject?["id"] as? String else {
-                throw AdyenPigeonError(
-                    code: ErrorCodes.invalidPaymentMethod,
-                    message: "Stored payment method id is missing.",
-                    details: nil
-                )
-            }
-            guard let storedMethod = checkout.paymentMethods.stored.first(where: { $0.id == identifier }) else {
-                throw AdyenPigeonError(
-                    code: ErrorCodes.invalidPaymentMethod,
-                    message: "Stored payment method not found: \(identifier).",
-                    details: nil
-                )
-            }
-            paymentMethod = storedMethod
-        } else {
-            let identifier = (paymentMethodObject?["id"] as? String).flatMap { $0.isEmpty ? nil : $0 }
-            let type = paymentMethodObject?["type"] as? String
-            let resolvedMethod: (any AdyenCheckout.PaymentMethod)?
-            if let identifier {
-                // An explicit id must match exactly; do not fall back to `type`.
-                resolvedMethod = checkout.paymentMethods.regular.first(where: { $0.id == identifier })
-            } else {
-                resolvedMethod = type.flatMap { type in
-                    checkout.paymentMethods.regular.first(where: { $0.type.rawValue == type })
-                }
-            }
-            guard let regularMethod = resolvedMethod else {
-                throw AdyenPigeonError(
-                    code: ErrorCodes.invalidPaymentMethod,
-                    message: "Payment method not found: id=\(identifier ?? "nil"), type=\(type ?? "nil").",
-                    details: nil
-                )
-            }
-            paymentMethod = regularMethod
+        guard let paymentMethod = checkout.paymentMethod(withId: params.paymentMethodId) else {
+            throw AdyenPigeonError(
+                code: ErrorCodes.invalidPaymentMethod,
+                message: "Payment method not found: \(params.paymentMethodId).",
+                details: nil
+            )
         }
         return try checkout.createPaymentComponent(for: paymentMethod)
     }

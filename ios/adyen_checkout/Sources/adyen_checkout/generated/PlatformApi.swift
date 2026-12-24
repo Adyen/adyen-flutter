@@ -142,12 +142,28 @@ enum EnvironmentDTO: Int {
   case liveNea = 6
 }
 
-enum BillingAddressModeDTO: Int {
+enum BillingAddressModeTypeDTO: Int {
   case none = 0
   case postalCode = 1
+  case full = 2
 }
 
-enum FieldVisibilityDTO: Int {
+enum CheckoutLogLevelDTO: Int {
+  case verbose = 0
+  case off = 1
+}
+
+enum CheckoutEncryptorFieldDTO: Int {
+  case cardNumber = 0
+  case expiryMonth = 1
+  case expiryYear = 2
+  case securityCode = 3
+  case kcpPassword = 4
+  case bankAccountNumber = 5
+  case bankRoutingNumber = 6
+}
+
+enum CheckoutFieldVisibilityDTO: Int {
   case show = 0
   case hide = 1
   case auto = 2
@@ -162,6 +178,29 @@ enum TotalPriceStatusDTO: Int {
   case notCurrentlyKnown = 0
   case estimated = 1
   case finalPrice = 2
+}
+
+enum GooglePayButtonThemeDTO: Int {
+  case light = 0
+  case dark = 1
+}
+
+enum GooglePayButtonTypeDTO: Int {
+  case book = 0
+  case buy = 1
+  case checkout = 2
+  case donate = 3
+  case order = 4
+  case pay = 5
+  case plain = 6
+  case subscribe = 7
+  case pix = 8
+  case ewallet = 9
+}
+
+enum IssuerCountryCodesTypeDTO: Int {
+  case allowed = 0
+  case blocked = 1
 }
 
 enum ApplePayShippingTypeDTO: Int {
@@ -191,10 +230,19 @@ enum ApplePayPaymentErrorTypeDTO: Int {
   case unknown = 6
 }
 
-enum ApplePayButtonThemeDTO: Int {
+enum ApplePayPaymentMethodTypeDTO: Int {
+  case unknown = 0
+  case debit = 1
+  case credit = 2
+  case prepaid = 3
+  case store = 4
+  case eMoney = 5
+}
+
+enum ApplePayButtonStyleDTO: Int {
   case black = 0
   case white = 1
-  case whiteWithLine = 2
+  case whiteOutline = 2
   case automatic = 3
 }
 
@@ -286,20 +334,20 @@ struct AmountDTO: Hashable {
 
 /// Generated class from Pigeon that represents data sent in messages.
 struct AnalyticsConfigurationDTO: Hashable {
-  var enabled: Bool
+  var isEnabled: Bool
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   static func fromList(_ pigeonVar_list: [Any?]) -> AnalyticsConfigurationDTO? {
-    let enabled = pigeonVar_list[0] as! Bool
+    let isEnabled = pigeonVar_list[0] as! Bool
 
     return AnalyticsConfigurationDTO(
-      enabled: enabled
+      isEnabled: isEnabled
     )
   }
   func toList() -> [Any?] {
     return [
-      enabled
+      isEnabled
     ]
   }
   static func == (lhs: AnalyticsConfigurationDTO, rhs: AnalyticsConfigurationDTO) -> Bool {
@@ -310,28 +358,217 @@ struct AnalyticsConfigurationDTO: Hashable {
 }
 
 /// Generated class from Pigeon that represents data sent in messages.
+struct CheckoutColorsDTO: Hashable {
+  var background: Int64? = nil
+  var container: Int64? = nil
+  var containerOutline: Int64? = nil
+  var primary: Int64? = nil
+  var textOnPrimary: Int64? = nil
+  var highlight: Int64? = nil
+  var destructive: Int64? = nil
+  var textOnDestructive: Int64? = nil
+  var disabled: Int64? = nil
+  var textOnDisabled: Int64? = nil
+  var separator: Int64? = nil
+  var text: Int64? = nil
+  var textSecondary: Int64? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> CheckoutColorsDTO? {
+    let background: Int64? = nilOrValue(pigeonVar_list[0])
+    let container: Int64? = nilOrValue(pigeonVar_list[1])
+    let containerOutline: Int64? = nilOrValue(pigeonVar_list[2])
+    let primary: Int64? = nilOrValue(pigeonVar_list[3])
+    let textOnPrimary: Int64? = nilOrValue(pigeonVar_list[4])
+    let highlight: Int64? = nilOrValue(pigeonVar_list[5])
+    let destructive: Int64? = nilOrValue(pigeonVar_list[6])
+    let textOnDestructive: Int64? = nilOrValue(pigeonVar_list[7])
+    let disabled: Int64? = nilOrValue(pigeonVar_list[8])
+    let textOnDisabled: Int64? = nilOrValue(pigeonVar_list[9])
+    let separator: Int64? = nilOrValue(pigeonVar_list[10])
+    let text: Int64? = nilOrValue(pigeonVar_list[11])
+    let textSecondary: Int64? = nilOrValue(pigeonVar_list[12])
+
+    return CheckoutColorsDTO(
+      background: background,
+      container: container,
+      containerOutline: containerOutline,
+      primary: primary,
+      textOnPrimary: textOnPrimary,
+      highlight: highlight,
+      destructive: destructive,
+      textOnDestructive: textOnDestructive,
+      disabled: disabled,
+      textOnDisabled: textOnDisabled,
+      separator: separator,
+      text: text,
+      textSecondary: textSecondary
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      background,
+      container,
+      containerOutline,
+      primary,
+      textOnPrimary,
+      highlight,
+      destructive,
+      textOnDestructive,
+      disabled,
+      textOnDisabled,
+      separator,
+      text,
+      textSecondary,
+    ]
+  }
+  static func == (lhs: CheckoutColorsDTO, rhs: CheckoutColorsDTO) -> Bool {
+    return deepEqualsPlatformApi(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashPlatformApi(value: toList(), hasher: &hasher)
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct CheckoutThemeDTO: Hashable {
+  var colors: CheckoutColorsDTO
+  var darkColors: CheckoutColorsDTO? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> CheckoutThemeDTO? {
+    let colors = pigeonVar_list[0] as! CheckoutColorsDTO
+    let darkColors: CheckoutColorsDTO? = nilOrValue(pigeonVar_list[1])
+
+    return CheckoutThemeDTO(
+      colors: colors,
+      darkColors: darkColors
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      colors,
+      darkColors,
+    ]
+  }
+  static func == (lhs: CheckoutThemeDTO, rhs: CheckoutThemeDTO) -> Bool {
+    return deepEqualsPlatformApi(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashPlatformApi(value: toList(), hasher: &hasher)
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct DropInConfigurationDTO: Hashable {
+  var hideStoredPaymentMethods: Bool
+  var startWithLastStoredPaymentMethod: Bool
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> DropInConfigurationDTO? {
+    let hideStoredPaymentMethods = pigeonVar_list[0] as! Bool
+    let startWithLastStoredPaymentMethod = pigeonVar_list[1] as! Bool
+
+    return DropInConfigurationDTO(
+      hideStoredPaymentMethods: hideStoredPaymentMethods,
+      startWithLastStoredPaymentMethod: startWithLastStoredPaymentMethod
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      hideStoredPaymentMethods,
+      startWithLastStoredPaymentMethod,
+    ]
+  }
+  static func == (lhs: DropInConfigurationDTO, rhs: DropInConfigurationDTO) -> Bool {
+    return deepEqualsPlatformApi(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashPlatformApi(value: toList(), hasher: &hasher)
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct AuthenticationConfigurationDTO: Hashable {
+  var threeDSRequestorAppURL: String? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> AuthenticationConfigurationDTO? {
+    let threeDSRequestorAppURL: String? = nilOrValue(pigeonVar_list[0])
+
+    return AuthenticationConfigurationDTO(
+      threeDSRequestorAppURL: threeDSRequestorAppURL
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      threeDSRequestorAppURL
+    ]
+  }
+  static func == (lhs: AuthenticationConfigurationDTO, rhs: AuthenticationConfigurationDTO) -> Bool {
+    return deepEqualsPlatformApi(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashPlatformApi(value: toList(), hasher: &hasher)
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct BillingAddressModeDTO: Hashable {
+  var type: BillingAddressModeTypeDTO
+  var supportedCountryCodes: [String]
+  var hideForCardBrands: [String]
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> BillingAddressModeDTO? {
+    let type = pigeonVar_list[0] as! BillingAddressModeTypeDTO
+    let supportedCountryCodes = pigeonVar_list[1] as! [String]
+    let hideForCardBrands = pigeonVar_list[2] as! [String]
+
+    return BillingAddressModeDTO(
+      type: type,
+      supportedCountryCodes: supportedCountryCodes,
+      hideForCardBrands: hideForCardBrands
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      type,
+      supportedCountryCodes,
+      hideForCardBrands,
+    ]
+  }
+  static func == (lhs: BillingAddressModeDTO, rhs: BillingAddressModeDTO) -> Bool {
+    return deepEqualsPlatformApi(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashPlatformApi(value: toList(), hasher: &hasher)
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
 struct CardConfigurationDTO: Hashable {
   var billingAddressMode: BillingAddressModeDTO
-  var koreanAuthenticationVisibility: FieldVisibilityDTO
+  var koreanAuthenticationVisibility: CheckoutFieldVisibilityDTO
   var showCardholderName: Bool
   var showSecurityCode: Bool
   var showSecurityCodeForStoredCard: Bool
   var showStorePaymentMethod: Bool
-  var showSupportedCardBrandLogos: Bool
-  var socialSecurityNumberVisibility: FieldVisibilityDTO
+  var showCardScanner: Bool
+  var socialSecurityNumberVisibility: CheckoutFieldVisibilityDTO
   var supportedCardBrands: [String]? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   static func fromList(_ pigeonVar_list: [Any?]) -> CardConfigurationDTO? {
     let billingAddressMode = pigeonVar_list[0] as! BillingAddressModeDTO
-    let koreanAuthenticationVisibility = pigeonVar_list[1] as! FieldVisibilityDTO
+    let koreanAuthenticationVisibility = pigeonVar_list[1] as! CheckoutFieldVisibilityDTO
     let showCardholderName = pigeonVar_list[2] as! Bool
     let showSecurityCode = pigeonVar_list[3] as! Bool
     let showSecurityCodeForStoredCard = pigeonVar_list[4] as! Bool
     let showStorePaymentMethod = pigeonVar_list[5] as! Bool
-    let showSupportedCardBrandLogos = pigeonVar_list[6] as! Bool
-    let socialSecurityNumberVisibility = pigeonVar_list[7] as! FieldVisibilityDTO
+    let showCardScanner = pigeonVar_list[6] as! Bool
+    let socialSecurityNumberVisibility = pigeonVar_list[7] as! CheckoutFieldVisibilityDTO
     let supportedCardBrands: [String]? = nilOrValue(pigeonVar_list[8])
 
     return CardConfigurationDTO(
@@ -341,7 +578,7 @@ struct CardConfigurationDTO: Hashable {
       showSecurityCode: showSecurityCode,
       showSecurityCodeForStoredCard: showSecurityCodeForStoredCard,
       showStorePaymentMethod: showStorePaymentMethod,
-      showSupportedCardBrandLogos: showSupportedCardBrandLogos,
+      showCardScanner: showCardScanner,
       socialSecurityNumberVisibility: socialSecurityNumberVisibility,
       supportedCardBrands: supportedCardBrands
     )
@@ -354,7 +591,7 @@ struct CardConfigurationDTO: Hashable {
       showSecurityCode,
       showSecurityCodeForStoredCard,
       showStorePaymentMethod,
-      showSupportedCardBrandLogos,
+      showCardScanner,
       socialSecurityNumberVisibility,
       supportedCardBrands,
     ]
@@ -367,24 +604,226 @@ struct CardConfigurationDTO: Hashable {
 }
 
 /// Generated class from Pigeon that represents data sent in messages.
+struct SoftwareInfoDTO: Hashable {
+  var id: String
+  var version: String
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> SoftwareInfoDTO? {
+    let id = pigeonVar_list[0] as! String
+    let version = pigeonVar_list[1] as! String
+
+    return SoftwareInfoDTO(
+      id: id,
+      version: version
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      id,
+      version,
+    ]
+  }
+  static func == (lhs: SoftwareInfoDTO, rhs: SoftwareInfoDTO) -> Bool {
+    return deepEqualsPlatformApi(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashPlatformApi(value: toList(), hasher: &hasher)
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
 struct MerchantInfoDTO: Hashable {
   var merchantName: String? = nil
+  var softwareInfo: SoftwareInfoDTO? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   static func fromList(_ pigeonVar_list: [Any?]) -> MerchantInfoDTO? {
     let merchantName: String? = nilOrValue(pigeonVar_list[0])
+    let softwareInfo: SoftwareInfoDTO? = nilOrValue(pigeonVar_list[1])
 
     return MerchantInfoDTO(
-      merchantName: merchantName
+      merchantName: merchantName,
+      softwareInfo: softwareInfo
     )
   }
   func toList() -> [Any?] {
     return [
-      merchantName
+      merchantName,
+      softwareInfo,
     ]
   }
   static func == (lhs: MerchantInfoDTO, rhs: MerchantInfoDTO) -> Bool {
+    return deepEqualsPlatformApi(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashPlatformApi(value: toList(), hasher: &hasher)
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct BillingAddressParametersDTO: Hashable {
+  var format: String? = nil
+  var isPhoneNumberRequired: Bool
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> BillingAddressParametersDTO? {
+    let format: String? = nilOrValue(pigeonVar_list[0])
+    let isPhoneNumberRequired = pigeonVar_list[1] as! Bool
+
+    return BillingAddressParametersDTO(
+      format: format,
+      isPhoneNumberRequired: isPhoneNumberRequired
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      format,
+      isPhoneNumberRequired,
+    ]
+  }
+  static func == (lhs: BillingAddressParametersDTO, rhs: BillingAddressParametersDTO) -> Bool {
+    return deepEqualsPlatformApi(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashPlatformApi(value: toList(), hasher: &hasher)
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct IssuerCountryCodesDTO: Hashable {
+  var type: IssuerCountryCodesTypeDTO
+  var codes: [String]
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> IssuerCountryCodesDTO? {
+    let type = pigeonVar_list[0] as! IssuerCountryCodesTypeDTO
+    let codes = pigeonVar_list[1] as! [String]
+
+    return IssuerCountryCodesDTO(
+      type: type,
+      codes: codes
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      type,
+      codes,
+    ]
+  }
+  static func == (lhs: IssuerCountryCodesDTO, rhs: IssuerCountryCodesDTO) -> Bool {
+    return deepEqualsPlatformApi(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashPlatformApi(value: toList(), hasher: &hasher)
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct GooglePayAllowedCardDTO: Hashable {
+  var allowedAuthMethods: [String]? = nil
+  var allowedCardNetworks: [String]? = nil
+  var allowPrepaidCards: Bool? = nil
+  var allowCreditCards: Bool? = nil
+  var issuerCountryCodes: IssuerCountryCodesDTO? = nil
+  var assuranceDetailsRequired: Bool? = nil
+  var billingAddressRequired: Bool? = nil
+  var billingAddressParameters: BillingAddressParametersDTO? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> GooglePayAllowedCardDTO? {
+    let allowedAuthMethods: [String]? = nilOrValue(pigeonVar_list[0])
+    let allowedCardNetworks: [String]? = nilOrValue(pigeonVar_list[1])
+    let allowPrepaidCards: Bool? = nilOrValue(pigeonVar_list[2])
+    let allowCreditCards: Bool? = nilOrValue(pigeonVar_list[3])
+    let issuerCountryCodes: IssuerCountryCodesDTO? = nilOrValue(pigeonVar_list[4])
+    let assuranceDetailsRequired: Bool? = nilOrValue(pigeonVar_list[5])
+    let billingAddressRequired: Bool? = nilOrValue(pigeonVar_list[6])
+    let billingAddressParameters: BillingAddressParametersDTO? = nilOrValue(pigeonVar_list[7])
+
+    return GooglePayAllowedCardDTO(
+      allowedAuthMethods: allowedAuthMethods,
+      allowedCardNetworks: allowedCardNetworks,
+      allowPrepaidCards: allowPrepaidCards,
+      allowCreditCards: allowCreditCards,
+      issuerCountryCodes: issuerCountryCodes,
+      assuranceDetailsRequired: assuranceDetailsRequired,
+      billingAddressRequired: billingAddressRequired,
+      billingAddressParameters: billingAddressParameters
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      allowedAuthMethods,
+      allowedCardNetworks,
+      allowPrepaidCards,
+      allowCreditCards,
+      issuerCountryCodes,
+      assuranceDetailsRequired,
+      billingAddressRequired,
+      billingAddressParameters,
+    ]
+  }
+  static func == (lhs: GooglePayAllowedCardDTO, rhs: GooglePayAllowedCardDTO) -> Bool {
+    return deepEqualsPlatformApi(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashPlatformApi(value: toList(), hasher: &hasher)
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct GooglePayAllowedPaymentMethodsDTO: Hashable {
+  var card: GooglePayAllowedCardDTO? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> GooglePayAllowedPaymentMethodsDTO? {
+    let card: GooglePayAllowedCardDTO? = nilOrValue(pigeonVar_list[0])
+
+    return GooglePayAllowedPaymentMethodsDTO(
+      card: card
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      card
+    ]
+  }
+  static func == (lhs: GooglePayAllowedPaymentMethodsDTO, rhs: GooglePayAllowedPaymentMethodsDTO) -> Bool {
+    return deepEqualsPlatformApi(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashPlatformApi(value: toList(), hasher: &hasher)
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct GooglePayButtonAppearanceDTO: Hashable {
+  var theme: GooglePayButtonThemeDTO? = nil
+  var type: GooglePayButtonTypeDTO? = nil
+  var cornerRadius: Int64? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> GooglePayButtonAppearanceDTO? {
+    let theme: GooglePayButtonThemeDTO? = nilOrValue(pigeonVar_list[0])
+    let type: GooglePayButtonTypeDTO? = nilOrValue(pigeonVar_list[1])
+    let cornerRadius: Int64? = nilOrValue(pigeonVar_list[2])
+
+    return GooglePayButtonAppearanceDTO(
+      theme: theme,
+      type: type,
+      cornerRadius: cornerRadius
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      theme,
+      type,
+      cornerRadius,
+    ]
+  }
+  static func == (lhs: GooglePayButtonAppearanceDTO, rhs: GooglePayButtonAppearanceDTO) -> Bool {
     return deepEqualsPlatformApi(lhs.toList(), rhs.toList())  }
   func hash(into hasher: inout Hasher) {
     deepHashPlatformApi(value: toList(), hasher: &hasher)
@@ -427,10 +866,13 @@ struct GooglePayConfigurationDTO: Hashable {
   var merchantAccount: String? = nil
   var merchantInfo: MerchantInfoDTO? = nil
   var totalPriceStatus: TotalPriceStatusDTO? = nil
-  var emailRequired: Bool? = nil
-  var existingPaymentMethodRequired: Bool? = nil
-  var shippingAddressRequired: Bool? = nil
+  var isEmailRequired: Bool? = nil
+  var isExistingPaymentMethodRequired: Bool? = nil
+  var isShippingAddressRequired: Bool? = nil
   var shippingAddressParameters: ShippingAddressParametersDTO? = nil
+  var allowedPaymentMethods: GooglePayAllowedPaymentMethodsDTO? = nil
+  var checkoutOption: String? = nil
+  var appearance: GooglePayButtonAppearanceDTO? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -440,10 +882,13 @@ struct GooglePayConfigurationDTO: Hashable {
     let merchantAccount: String? = nilOrValue(pigeonVar_list[2])
     let merchantInfo: MerchantInfoDTO? = nilOrValue(pigeonVar_list[3])
     let totalPriceStatus: TotalPriceStatusDTO? = nilOrValue(pigeonVar_list[4])
-    let emailRequired: Bool? = nilOrValue(pigeonVar_list[5])
-    let existingPaymentMethodRequired: Bool? = nilOrValue(pigeonVar_list[6])
-    let shippingAddressRequired: Bool? = nilOrValue(pigeonVar_list[7])
+    let isEmailRequired: Bool? = nilOrValue(pigeonVar_list[5])
+    let isExistingPaymentMethodRequired: Bool? = nilOrValue(pigeonVar_list[6])
+    let isShippingAddressRequired: Bool? = nilOrValue(pigeonVar_list[7])
     let shippingAddressParameters: ShippingAddressParametersDTO? = nilOrValue(pigeonVar_list[8])
+    let allowedPaymentMethods: GooglePayAllowedPaymentMethodsDTO? = nilOrValue(pigeonVar_list[9])
+    let checkoutOption: String? = nilOrValue(pigeonVar_list[10])
+    let appearance: GooglePayButtonAppearanceDTO? = nilOrValue(pigeonVar_list[11])
 
     return GooglePayConfigurationDTO(
       googlePayEnvironment: googlePayEnvironment,
@@ -451,10 +896,13 @@ struct GooglePayConfigurationDTO: Hashable {
       merchantAccount: merchantAccount,
       merchantInfo: merchantInfo,
       totalPriceStatus: totalPriceStatus,
-      emailRequired: emailRequired,
-      existingPaymentMethodRequired: existingPaymentMethodRequired,
-      shippingAddressRequired: shippingAddressRequired,
-      shippingAddressParameters: shippingAddressParameters
+      isEmailRequired: isEmailRequired,
+      isExistingPaymentMethodRequired: isExistingPaymentMethodRequired,
+      isShippingAddressRequired: isShippingAddressRequired,
+      shippingAddressParameters: shippingAddressParameters,
+      allowedPaymentMethods: allowedPaymentMethods,
+      checkoutOption: checkoutOption,
+      appearance: appearance
     )
   }
   func toList() -> [Any?] {
@@ -464,10 +912,13 @@ struct GooglePayConfigurationDTO: Hashable {
       merchantAccount,
       merchantInfo,
       totalPriceStatus,
-      emailRequired,
-      existingPaymentMethodRequired,
-      shippingAddressRequired,
+      isEmailRequired,
+      isExistingPaymentMethodRequired,
+      isShippingAddressRequired,
       shippingAddressParameters,
+      allowedPaymentMethods,
+      checkoutOption,
+      appearance,
     ]
   }
   static func == (lhs: GooglePayConfigurationDTO, rhs: GooglePayConfigurationDTO) -> Bool {
@@ -827,32 +1278,94 @@ struct ApplePayCouponCodeUpdateDTO: Hashable {
 }
 
 /// Generated class from Pigeon that represents data sent in messages.
-struct ApplePayButtonStyleDTO: Hashable {
-  var theme: ApplePayButtonThemeDTO? = nil
-  var type: ApplePayButtonTypeDTO? = nil
+struct ApplePayPaymentMethodDTO: Hashable {
+  var type: ApplePayPaymentMethodTypeDTO
+  var displayName: String? = nil
+  var network: String? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> ApplePayPaymentMethodDTO? {
+    let type = pigeonVar_list[0] as! ApplePayPaymentMethodTypeDTO
+    let displayName: String? = nilOrValue(pigeonVar_list[1])
+    let network: String? = nilOrValue(pigeonVar_list[2])
+
+    return ApplePayPaymentMethodDTO(
+      type: type,
+      displayName: displayName,
+      network: network
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      type,
+      displayName,
+      network,
+    ]
+  }
+  static func == (lhs: ApplePayPaymentMethodDTO, rhs: ApplePayPaymentMethodDTO) -> Bool {
+    return deepEqualsPlatformApi(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashPlatformApi(value: toList(), hasher: &hasher)
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct ApplePayPaymentMethodUpdateDTO: Hashable {
+  var summaryItems: [ApplePaySummaryItemDTO]
+  var errors: [ApplePayPaymentErrorDTO]? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> ApplePayPaymentMethodUpdateDTO? {
+    let summaryItems = pigeonVar_list[0] as! [ApplePaySummaryItemDTO]
+    let errors: [ApplePayPaymentErrorDTO]? = nilOrValue(pigeonVar_list[1])
+
+    return ApplePayPaymentMethodUpdateDTO(
+      summaryItems: summaryItems,
+      errors: errors
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      summaryItems,
+      errors,
+    ]
+  }
+  static func == (lhs: ApplePayPaymentMethodUpdateDTO, rhs: ApplePayPaymentMethodUpdateDTO) -> Bool {
+    return deepEqualsPlatformApi(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashPlatformApi(value: toList(), hasher: &hasher)
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct ApplePayButtonAppearanceDTO: Hashable {
+  var buttonType: ApplePayButtonTypeDTO
+  var buttonStyle: ApplePayButtonStyleDTO
   var cornerRadius: Double? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
-  static func fromList(_ pigeonVar_list: [Any?]) -> ApplePayButtonStyleDTO? {
-    let theme: ApplePayButtonThemeDTO? = nilOrValue(pigeonVar_list[0])
-    let type: ApplePayButtonTypeDTO? = nilOrValue(pigeonVar_list[1])
+  static func fromList(_ pigeonVar_list: [Any?]) -> ApplePayButtonAppearanceDTO? {
+    let buttonType = pigeonVar_list[0] as! ApplePayButtonTypeDTO
+    let buttonStyle = pigeonVar_list[1] as! ApplePayButtonStyleDTO
     let cornerRadius: Double? = nilOrValue(pigeonVar_list[2])
 
-    return ApplePayButtonStyleDTO(
-      theme: theme,
-      type: type,
+    return ApplePayButtonAppearanceDTO(
+      buttonType: buttonType,
+      buttonStyle: buttonStyle,
       cornerRadius: cornerRadius
     )
   }
   func toList() -> [Any?] {
     return [
-      theme,
-      type,
+      buttonType,
+      buttonStyle,
       cornerRadius,
     ]
   }
-  static func == (lhs: ApplePayButtonStyleDTO, rhs: ApplePayButtonStyleDTO) -> Bool {
+  static func == (lhs: ApplePayButtonAppearanceDTO, rhs: ApplePayButtonAppearanceDTO) -> Bool {
     return deepEqualsPlatformApi(lhs.toList(), rhs.toList())  }
   func hash(into hasher: inout Hasher) {
     deepHashPlatformApi(value: toList(), hasher: &hasher)
@@ -879,7 +1392,7 @@ struct ApplePayConfigurationDTO: Hashable {
   var merchantCapability: ApplePayMerchantCapabilityDTO? = nil
   var supportsCouponCode: Bool? = nil
   var couponCode: String? = nil
-  var buttonStyle: ApplePayButtonStyleDTO? = nil
+  var buttonAppearance: ApplePayButtonAppearanceDTO? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -902,7 +1415,7 @@ struct ApplePayConfigurationDTO: Hashable {
     let merchantCapability: ApplePayMerchantCapabilityDTO? = nilOrValue(pigeonVar_list[15])
     let supportsCouponCode: Bool? = nilOrValue(pigeonVar_list[16])
     let couponCode: String? = nilOrValue(pigeonVar_list[17])
-    let buttonStyle: ApplePayButtonStyleDTO? = nilOrValue(pigeonVar_list[18])
+    let buttonAppearance: ApplePayButtonAppearanceDTO? = nilOrValue(pigeonVar_list[18])
 
     return ApplePayConfigurationDTO(
       merchantId: merchantId,
@@ -923,7 +1436,7 @@ struct ApplePayConfigurationDTO: Hashable {
       merchantCapability: merchantCapability,
       supportsCouponCode: supportsCouponCode,
       couponCode: couponCode,
-      buttonStyle: buttonStyle
+      buttonAppearance: buttonAppearance
     )
   }
   func toList() -> [Any?] {
@@ -946,7 +1459,7 @@ struct ApplePayConfigurationDTO: Hashable {
       merchantCapability,
       supportsCouponCode,
       couponCode,
-      buttonStyle,
+      buttonAppearance,
     ]
   }
   static func == (lhs: ApplePayConfigurationDTO, rhs: ApplePayConfigurationDTO) -> Bool {
@@ -962,6 +1475,7 @@ struct ApplePayCallbacksDTO: Hashable {
   var hasOnSelectShippingContact: Bool
   var hasOnChangeCouponCode: Bool
   var hasOnAuthorize: Bool
+  var hasOnSelectPaymentMethod: Bool
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -970,12 +1484,14 @@ struct ApplePayCallbacksDTO: Hashable {
     let hasOnSelectShippingContact = pigeonVar_list[1] as! Bool
     let hasOnChangeCouponCode = pigeonVar_list[2] as! Bool
     let hasOnAuthorize = pigeonVar_list[3] as! Bool
+    let hasOnSelectPaymentMethod = pigeonVar_list[4] as! Bool
 
     return ApplePayCallbacksDTO(
       hasOnSelectShippingMethod: hasOnSelectShippingMethod,
       hasOnSelectShippingContact: hasOnSelectShippingContact,
       hasOnChangeCouponCode: hasOnChangeCouponCode,
-      hasOnAuthorize: hasOnAuthorize
+      hasOnAuthorize: hasOnAuthorize,
+      hasOnSelectPaymentMethod: hasOnSelectPaymentMethod
     )
   }
   func toList() -> [Any?] {
@@ -984,6 +1500,7 @@ struct ApplePayCallbacksDTO: Hashable {
       hasOnSelectShippingContact,
       hasOnChangeCouponCode,
       hasOnAuthorize,
+      hasOnSelectPaymentMethod,
     ]
   }
   static func == (lhs: ApplePayCallbacksDTO, rhs: ApplePayCallbacksDTO) -> Bool {
@@ -1057,9 +1574,12 @@ struct CheckoutConfigurationDTO: Hashable {
   var clientKey: String
   var analyticsConfiguration: AnalyticsConfigurationDTO
   var showSubmitButton: Bool
-  var cardConfiguration: CardConfigurationDTO? = nil
-  var applePayConfiguration: ApplePayConfigurationDTO? = nil
-  var googlePayConfiguration: GooglePayConfigurationDTO? = nil
+  var theme: CheckoutThemeDTO? = nil
+  var card: CardConfigurationDTO? = nil
+  var applePay: ApplePayConfigurationDTO? = nil
+  var googlePay: GooglePayConfigurationDTO? = nil
+  var dropIn: DropInConfigurationDTO? = nil
+  var authentication: AuthenticationConfigurationDTO? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -1068,18 +1588,24 @@ struct CheckoutConfigurationDTO: Hashable {
     let clientKey = pigeonVar_list[1] as! String
     let analyticsConfiguration = pigeonVar_list[2] as! AnalyticsConfigurationDTO
     let showSubmitButton = pigeonVar_list[3] as! Bool
-    let cardConfiguration: CardConfigurationDTO? = nilOrValue(pigeonVar_list[4])
-    let applePayConfiguration: ApplePayConfigurationDTO? = nilOrValue(pigeonVar_list[5])
-    let googlePayConfiguration: GooglePayConfigurationDTO? = nilOrValue(pigeonVar_list[6])
+    let theme: CheckoutThemeDTO? = nilOrValue(pigeonVar_list[4])
+    let card: CardConfigurationDTO? = nilOrValue(pigeonVar_list[5])
+    let applePay: ApplePayConfigurationDTO? = nilOrValue(pigeonVar_list[6])
+    let googlePay: GooglePayConfigurationDTO? = nilOrValue(pigeonVar_list[7])
+    let dropIn: DropInConfigurationDTO? = nilOrValue(pigeonVar_list[8])
+    let authentication: AuthenticationConfigurationDTO? = nilOrValue(pigeonVar_list[9])
 
     return CheckoutConfigurationDTO(
       environment: environment,
       clientKey: clientKey,
       analyticsConfiguration: analyticsConfiguration,
       showSubmitButton: showSubmitButton,
-      cardConfiguration: cardConfiguration,
-      applePayConfiguration: applePayConfiguration,
-      googlePayConfiguration: googlePayConfiguration
+      theme: theme,
+      card: card,
+      applePay: applePay,
+      googlePay: googlePay,
+      dropIn: dropIn,
+      authentication: authentication
     )
   }
   func toList() -> [Any?] {
@@ -1088,9 +1614,12 @@ struct CheckoutConfigurationDTO: Hashable {
       clientKey,
       analyticsConfiguration,
       showSubmitButton,
-      cardConfiguration,
-      applePayConfiguration,
-      googlePayConfiguration,
+      theme,
+      card,
+      applePay,
+      googlePay,
+      dropIn,
+      authentication,
     ]
   }
   static func == (lhs: CheckoutConfigurationDTO, rhs: CheckoutConfigurationDTO) -> Bool {
@@ -1101,29 +1630,173 @@ struct CheckoutConfigurationDTO: Hashable {
 }
 
 /// Generated class from Pigeon that represents data sent in messages.
+struct CardPaymentMethodDetailsDTO: Hashable {
+  var brands: [String]
+  var fundingSource: String? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> CardPaymentMethodDetailsDTO? {
+    let brands = pigeonVar_list[0] as! [String]
+    let fundingSource: String? = nilOrValue(pigeonVar_list[1])
+
+    return CardPaymentMethodDetailsDTO(
+      brands: brands,
+      fundingSource: fundingSource
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      brands,
+      fundingSource,
+    ]
+  }
+  static func == (lhs: CardPaymentMethodDetailsDTO, rhs: CardPaymentMethodDetailsDTO) -> Bool {
+    return deepEqualsPlatformApi(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashPlatformApi(value: toList(), hasher: &hasher)
+  }
+}
+
+/// [card] is only set when the native SDK returned its dedicated card type.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct RegularPaymentMethodDTO: Hashable {
+  var id: String
+  var type: String
+  var name: String
+  var card: CardPaymentMethodDetailsDTO? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> RegularPaymentMethodDTO? {
+    let id = pigeonVar_list[0] as! String
+    let type = pigeonVar_list[1] as! String
+    let name = pigeonVar_list[2] as! String
+    let card: CardPaymentMethodDetailsDTO? = nilOrValue(pigeonVar_list[3])
+
+    return RegularPaymentMethodDTO(
+      id: id,
+      type: type,
+      name: name,
+      card: card
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      id,
+      type,
+      name,
+      card,
+    ]
+  }
+  static func == (lhs: RegularPaymentMethodDTO, rhs: RegularPaymentMethodDTO) -> Bool {
+    return deepEqualsPlatformApi(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashPlatformApi(value: toList(), hasher: &hasher)
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct StoredCardPaymentMethodDetailsDTO: Hashable {
+  var brand: String
+  var lastFour: String
+  var expiryMonth: String
+  var expiryYear: String
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> StoredCardPaymentMethodDetailsDTO? {
+    let brand = pigeonVar_list[0] as! String
+    let lastFour = pigeonVar_list[1] as! String
+    let expiryMonth = pigeonVar_list[2] as! String
+    let expiryYear = pigeonVar_list[3] as! String
+
+    return StoredCardPaymentMethodDetailsDTO(
+      brand: brand,
+      lastFour: lastFour,
+      expiryMonth: expiryMonth,
+      expiryYear: expiryYear
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      brand,
+      lastFour,
+      expiryMonth,
+      expiryYear,
+    ]
+  }
+  static func == (lhs: StoredCardPaymentMethodDetailsDTO, rhs: StoredCardPaymentMethodDetailsDTO) -> Bool {
+    return deepEqualsPlatformApi(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashPlatformApi(value: toList(), hasher: &hasher)
+  }
+}
+
+/// [card] is only set when the native SDK returned its dedicated card type.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct StoredPaymentMethodDTO: Hashable {
+  var id: String
+  var type: String
+  var name: String
+  var card: StoredCardPaymentMethodDetailsDTO? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> StoredPaymentMethodDTO? {
+    let id = pigeonVar_list[0] as! String
+    let type = pigeonVar_list[1] as! String
+    let name = pigeonVar_list[2] as! String
+    let card: StoredCardPaymentMethodDetailsDTO? = nilOrValue(pigeonVar_list[3])
+
+    return StoredPaymentMethodDTO(
+      id: id,
+      type: type,
+      name: name,
+      card: card
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      id,
+      type,
+      name,
+      card,
+    ]
+  }
+  static func == (lhs: StoredPaymentMethodDTO, rhs: StoredPaymentMethodDTO) -> Bool {
+    return deepEqualsPlatformApi(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashPlatformApi(value: toList(), hasher: &hasher)
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
 struct CheckoutSetupResultDTO: Hashable {
   var checkoutId: String
-  var regularPaymentMethodsJson: String
-  var storedPaymentMethodsJson: String
+  var regularPaymentMethods: [RegularPaymentMethodDTO]
+  var storedPaymentMethods: [StoredPaymentMethodDTO]
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   static func fromList(_ pigeonVar_list: [Any?]) -> CheckoutSetupResultDTO? {
     let checkoutId = pigeonVar_list[0] as! String
-    let regularPaymentMethodsJson = pigeonVar_list[1] as! String
-    let storedPaymentMethodsJson = pigeonVar_list[2] as! String
+    let regularPaymentMethods = pigeonVar_list[1] as! [RegularPaymentMethodDTO]
+    let storedPaymentMethods = pigeonVar_list[2] as! [StoredPaymentMethodDTO]
 
     return CheckoutSetupResultDTO(
       checkoutId: checkoutId,
-      regularPaymentMethodsJson: regularPaymentMethodsJson,
-      storedPaymentMethodsJson: storedPaymentMethodsJson
+      regularPaymentMethods: regularPaymentMethods,
+      storedPaymentMethods: storedPaymentMethods
     )
   }
   func toList() -> [Any?] {
     return [
       checkoutId,
-      regularPaymentMethodsJson,
-      storedPaymentMethodsJson,
+      regularPaymentMethods,
+      storedPaymentMethods,
     ]
   }
   static func == (lhs: CheckoutSetupResultDTO, rhs: CheckoutSetupResultDTO) -> Bool {
@@ -1361,36 +2034,36 @@ struct AdvancedCheckoutResultDTO: Hashable {
 }
 
 /// Generated class from Pigeon that represents data sent in messages.
-struct UnencryptedCardDTO: Hashable {
-  var cardNumber: String? = nil
+struct CheckoutCardDTO: Hashable {
+  var number: String? = nil
   var expiryMonth: String? = nil
   var expiryYear: String? = nil
-  var cvc: String? = nil
+  var securityCode: String? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
-  static func fromList(_ pigeonVar_list: [Any?]) -> UnencryptedCardDTO? {
-    let cardNumber: String? = nilOrValue(pigeonVar_list[0])
+  static func fromList(_ pigeonVar_list: [Any?]) -> CheckoutCardDTO? {
+    let number: String? = nilOrValue(pigeonVar_list[0])
     let expiryMonth: String? = nilOrValue(pigeonVar_list[1])
     let expiryYear: String? = nilOrValue(pigeonVar_list[2])
-    let cvc: String? = nilOrValue(pigeonVar_list[3])
+    let securityCode: String? = nilOrValue(pigeonVar_list[3])
 
-    return UnencryptedCardDTO(
-      cardNumber: cardNumber,
+    return CheckoutCardDTO(
+      number: number,
       expiryMonth: expiryMonth,
       expiryYear: expiryYear,
-      cvc: cvc
+      securityCode: securityCode
     )
   }
   func toList() -> [Any?] {
     return [
-      cardNumber,
+      number,
       expiryMonth,
       expiryYear,
-      cvc,
+      securityCode,
     ]
   }
-  static func == (lhs: UnencryptedCardDTO, rhs: UnencryptedCardDTO) -> Bool {
+  static func == (lhs: CheckoutCardDTO, rhs: CheckoutCardDTO) -> Bool {
     return deepEqualsPlatformApi(lhs.toList(), rhs.toList())  }
   func hash(into hasher: inout Hasher) {
     deepHashPlatformApi(value: toList(), hasher: &hasher)
@@ -1398,7 +2071,7 @@ struct UnencryptedCardDTO: Hashable {
 }
 
 /// Generated class from Pigeon that represents data sent in messages.
-struct EncryptedCardDTO: Hashable {
+struct CheckoutEncryptedCardDTO: Hashable {
   var encryptedCardNumber: String? = nil
   var encryptedExpiryMonth: String? = nil
   var encryptedExpiryYear: String? = nil
@@ -1406,13 +2079,13 @@ struct EncryptedCardDTO: Hashable {
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
-  static func fromList(_ pigeonVar_list: [Any?]) -> EncryptedCardDTO? {
+  static func fromList(_ pigeonVar_list: [Any?]) -> CheckoutEncryptedCardDTO? {
     let encryptedCardNumber: String? = nilOrValue(pigeonVar_list[0])
     let encryptedExpiryMonth: String? = nilOrValue(pigeonVar_list[1])
     let encryptedExpiryYear: String? = nilOrValue(pigeonVar_list[2])
     let encryptedSecurityCode: String? = nilOrValue(pigeonVar_list[3])
 
-    return EncryptedCardDTO(
+    return CheckoutEncryptedCardDTO(
       encryptedCardNumber: encryptedCardNumber,
       encryptedExpiryMonth: encryptedExpiryMonth,
       encryptedExpiryYear: encryptedExpiryYear,
@@ -1427,7 +2100,7 @@ struct EncryptedCardDTO: Hashable {
       encryptedSecurityCode,
     ]
   }
-  static func == (lhs: EncryptedCardDTO, rhs: EncryptedCardDTO) -> Bool {
+  static func == (lhs: CheckoutEncryptedCardDTO, rhs: CheckoutEncryptedCardDTO) -> Bool {
     return deepEqualsPlatformApi(lhs.toList(), rhs.toList())  }
   func hash(into hasher: inout Hasher) {
     deepHashPlatformApi(value: toList(), hasher: &hasher)
@@ -1569,30 +2242,26 @@ struct CheckoutEventDTO: Hashable {
 struct CheckoutPaymentViewParamsDTO: Hashable {
   var checkoutId: String
   var componentId: String
-  var paymentMethodJson: String
-  var isStoredPaymentMethod: Bool
+  var paymentMethodId: String
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   static func fromList(_ pigeonVar_list: [Any?]) -> CheckoutPaymentViewParamsDTO? {
     let checkoutId = pigeonVar_list[0] as! String
     let componentId = pigeonVar_list[1] as! String
-    let paymentMethodJson = pigeonVar_list[2] as! String
-    let isStoredPaymentMethod = pigeonVar_list[3] as! Bool
+    let paymentMethodId = pigeonVar_list[2] as! String
 
     return CheckoutPaymentViewParamsDTO(
       checkoutId: checkoutId,
       componentId: componentId,
-      paymentMethodJson: paymentMethodJson,
-      isStoredPaymentMethod: isStoredPaymentMethod
+      paymentMethodId: paymentMethodId
     )
   }
   func toList() -> [Any?] {
     return [
       checkoutId,
       componentId,
-      paymentMethodJson,
-      isStoredPaymentMethod,
+      paymentMethodId,
     ]
   }
   static func == (lhs: CheckoutPaymentViewParamsDTO, rhs: CheckoutPaymentViewParamsDTO) -> Bool {
@@ -1614,140 +2283,210 @@ private class PlatformApiPigeonCodecReader: FlutterStandardReader {
     case 130:
       let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
       if let enumResultAsInt = enumResultAsInt {
-        return BillingAddressModeDTO(rawValue: enumResultAsInt)
+        return BillingAddressModeTypeDTO(rawValue: enumResultAsInt)
       }
       return nil
     case 131:
       let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
       if let enumResultAsInt = enumResultAsInt {
-        return FieldVisibilityDTO(rawValue: enumResultAsInt)
+        return CheckoutLogLevelDTO(rawValue: enumResultAsInt)
       }
       return nil
     case 132:
       let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
       if let enumResultAsInt = enumResultAsInt {
-        return GooglePayEnvironmentDTO(rawValue: enumResultAsInt)
+        return CheckoutEncryptorFieldDTO(rawValue: enumResultAsInt)
       }
       return nil
     case 133:
       let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
       if let enumResultAsInt = enumResultAsInt {
-        return TotalPriceStatusDTO(rawValue: enumResultAsInt)
+        return CheckoutFieldVisibilityDTO(rawValue: enumResultAsInt)
       }
       return nil
     case 134:
       let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
       if let enumResultAsInt = enumResultAsInt {
-        return ApplePayShippingTypeDTO(rawValue: enumResultAsInt)
+        return GooglePayEnvironmentDTO(rawValue: enumResultAsInt)
       }
       return nil
     case 135:
       let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
       if let enumResultAsInt = enumResultAsInt {
-        return ApplePayMerchantCapabilityDTO(rawValue: enumResultAsInt)
+        return TotalPriceStatusDTO(rawValue: enumResultAsInt)
       }
       return nil
     case 136:
       let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
       if let enumResultAsInt = enumResultAsInt {
-        return ApplePaySummaryItemTypeDTO(rawValue: enumResultAsInt)
+        return GooglePayButtonThemeDTO(rawValue: enumResultAsInt)
       }
       return nil
     case 137:
       let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
       if let enumResultAsInt = enumResultAsInt {
-        return ApplePayPaymentErrorTypeDTO(rawValue: enumResultAsInt)
+        return GooglePayButtonTypeDTO(rawValue: enumResultAsInt)
       }
       return nil
     case 138:
       let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
       if let enumResultAsInt = enumResultAsInt {
-        return ApplePayButtonThemeDTO(rawValue: enumResultAsInt)
+        return IssuerCountryCodesTypeDTO(rawValue: enumResultAsInt)
       }
       return nil
     case 139:
       let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
       if let enumResultAsInt = enumResultAsInt {
-        return ApplePayButtonTypeDTO(rawValue: enumResultAsInt)
+        return ApplePayShippingTypeDTO(rawValue: enumResultAsInt)
       }
       return nil
     case 140:
       let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
       if let enumResultAsInt = enumResultAsInt {
-        return CheckoutEventTypeDTO(rawValue: enumResultAsInt)
+        return ApplePayMerchantCapabilityDTO(rawValue: enumResultAsInt)
       }
       return nil
     case 141:
-      return SessionResponseDTO.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return ApplePaySummaryItemTypeDTO(rawValue: enumResultAsInt)
+      }
+      return nil
     case 142:
-      return AmountDTO.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return ApplePayPaymentErrorTypeDTO(rawValue: enumResultAsInt)
+      }
+      return nil
     case 143:
-      return AnalyticsConfigurationDTO.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return ApplePayPaymentMethodTypeDTO(rawValue: enumResultAsInt)
+      }
+      return nil
     case 144:
-      return CardConfigurationDTO.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return ApplePayButtonStyleDTO(rawValue: enumResultAsInt)
+      }
+      return nil
     case 145:
-      return MerchantInfoDTO.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return ApplePayButtonTypeDTO(rawValue: enumResultAsInt)
+      }
+      return nil
     case 146:
-      return ShippingAddressParametersDTO.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return CheckoutEventTypeDTO(rawValue: enumResultAsInt)
+      }
+      return nil
     case 147:
-      return GooglePayConfigurationDTO.fromList(self.readValue() as! [Any?])
+      return SessionResponseDTO.fromList(self.readValue() as! [Any?])
     case 148:
-      return ApplePayContactDTO.fromList(self.readValue() as! [Any?])
+      return AmountDTO.fromList(self.readValue() as! [Any?])
     case 149:
-      return ApplePaySummaryItemDTO.fromList(self.readValue() as! [Any?])
+      return AnalyticsConfigurationDTO.fromList(self.readValue() as! [Any?])
     case 150:
-      return ApplePayShippingMethodDTO.fromList(self.readValue() as! [Any?])
+      return CheckoutColorsDTO.fromList(self.readValue() as! [Any?])
     case 151:
-      return ApplePayPaymentErrorDTO.fromList(self.readValue() as! [Any?])
+      return CheckoutThemeDTO.fromList(self.readValue() as! [Any?])
     case 152:
-      return ApplePayAuthorizedPaymentDTO.fromList(self.readValue() as! [Any?])
+      return DropInConfigurationDTO.fromList(self.readValue() as! [Any?])
     case 153:
-      return ApplePayAuthorizationResultDTO.fromList(self.readValue() as! [Any?])
+      return AuthenticationConfigurationDTO.fromList(self.readValue() as! [Any?])
     case 154:
-      return ApplePayShippingMethodUpdateDTO.fromList(self.readValue() as! [Any?])
+      return BillingAddressModeDTO.fromList(self.readValue() as! [Any?])
     case 155:
-      return ApplePayShippingContactUpdateDTO.fromList(self.readValue() as! [Any?])
+      return CardConfigurationDTO.fromList(self.readValue() as! [Any?])
     case 156:
-      return ApplePayCouponCodeUpdateDTO.fromList(self.readValue() as! [Any?])
+      return SoftwareInfoDTO.fromList(self.readValue() as! [Any?])
     case 157:
-      return ApplePayButtonStyleDTO.fromList(self.readValue() as! [Any?])
+      return MerchantInfoDTO.fromList(self.readValue() as! [Any?])
     case 158:
-      return ApplePayConfigurationDTO.fromList(self.readValue() as! [Any?])
+      return BillingAddressParametersDTO.fromList(self.readValue() as! [Any?])
     case 159:
-      return ApplePayCallbacksDTO.fromList(self.readValue() as! [Any?])
+      return IssuerCountryCodesDTO.fromList(self.readValue() as! [Any?])
     case 160:
-      return CardCallbacksDTO.fromList(self.readValue() as! [Any?])
+      return GooglePayAllowedCardDTO.fromList(self.readValue() as! [Any?])
     case 161:
-      return CheckoutCallbacksDTO.fromList(self.readValue() as! [Any?])
+      return GooglePayAllowedPaymentMethodsDTO.fromList(self.readValue() as! [Any?])
     case 162:
-      return CheckoutConfigurationDTO.fromList(self.readValue() as! [Any?])
+      return GooglePayButtonAppearanceDTO.fromList(self.readValue() as! [Any?])
     case 163:
-      return CheckoutSetupResultDTO.fromList(self.readValue() as! [Any?])
+      return ShippingAddressParametersDTO.fromList(self.readValue() as! [Any?])
     case 164:
-      return BeforeSubmitDataDTO.fromList(self.readValue() as! [Any?])
+      return GooglePayConfigurationDTO.fromList(self.readValue() as! [Any?])
     case 165:
-      return BeforeSubmitResultDTO.fromList(self.readValue() as! [Any?])
+      return ApplePayContactDTO.fromList(self.readValue() as! [Any?])
     case 166:
-      return AddressDTO.fromList(self.readValue() as! [Any?])
+      return ApplePaySummaryItemDTO.fromList(self.readValue() as! [Any?])
     case 167:
-      return ShopperNameDTO.fromList(self.readValue() as! [Any?])
+      return ApplePayShippingMethodDTO.fromList(self.readValue() as! [Any?])
     case 168:
-      return ActionComponentDataDTO.fromList(self.readValue() as! [Any?])
+      return ApplePayPaymentErrorDTO.fromList(self.readValue() as! [Any?])
     case 169:
-      return AdditionalDetailsResultDTO.fromList(self.readValue() as! [Any?])
+      return ApplePayAuthorizedPaymentDTO.fromList(self.readValue() as! [Any?])
     case 170:
-      return AdvancedCheckoutResultDTO.fromList(self.readValue() as! [Any?])
+      return ApplePayAuthorizationResultDTO.fromList(self.readValue() as! [Any?])
     case 171:
-      return UnencryptedCardDTO.fromList(self.readValue() as! [Any?])
+      return ApplePayShippingMethodUpdateDTO.fromList(self.readValue() as! [Any?])
     case 172:
-      return EncryptedCardDTO.fromList(self.readValue() as! [Any?])
+      return ApplePayShippingContactUpdateDTO.fromList(self.readValue() as! [Any?])
     case 173:
-      return BinLookupBrandDTO.fromList(self.readValue() as! [Any?])
+      return ApplePayCouponCodeUpdateDTO.fromList(self.readValue() as! [Any?])
     case 174:
-      return BinLookupDataDTO.fromList(self.readValue() as! [Any?])
+      return ApplePayPaymentMethodDTO.fromList(self.readValue() as! [Any?])
     case 175:
-      return CheckoutEventDTO.fromList(self.readValue() as! [Any?])
+      return ApplePayPaymentMethodUpdateDTO.fromList(self.readValue() as! [Any?])
     case 176:
+      return ApplePayButtonAppearanceDTO.fromList(self.readValue() as! [Any?])
+    case 177:
+      return ApplePayConfigurationDTO.fromList(self.readValue() as! [Any?])
+    case 178:
+      return ApplePayCallbacksDTO.fromList(self.readValue() as! [Any?])
+    case 179:
+      return CardCallbacksDTO.fromList(self.readValue() as! [Any?])
+    case 180:
+      return CheckoutCallbacksDTO.fromList(self.readValue() as! [Any?])
+    case 181:
+      return CheckoutConfigurationDTO.fromList(self.readValue() as! [Any?])
+    case 182:
+      return CardPaymentMethodDetailsDTO.fromList(self.readValue() as! [Any?])
+    case 183:
+      return RegularPaymentMethodDTO.fromList(self.readValue() as! [Any?])
+    case 184:
+      return StoredCardPaymentMethodDetailsDTO.fromList(self.readValue() as! [Any?])
+    case 185:
+      return StoredPaymentMethodDTO.fromList(self.readValue() as! [Any?])
+    case 186:
+      return CheckoutSetupResultDTO.fromList(self.readValue() as! [Any?])
+    case 187:
+      return BeforeSubmitDataDTO.fromList(self.readValue() as! [Any?])
+    case 188:
+      return BeforeSubmitResultDTO.fromList(self.readValue() as! [Any?])
+    case 189:
+      return AddressDTO.fromList(self.readValue() as! [Any?])
+    case 190:
+      return ShopperNameDTO.fromList(self.readValue() as! [Any?])
+    case 191:
+      return ActionComponentDataDTO.fromList(self.readValue() as! [Any?])
+    case 192:
+      return AdditionalDetailsResultDTO.fromList(self.readValue() as! [Any?])
+    case 193:
+      return AdvancedCheckoutResultDTO.fromList(self.readValue() as! [Any?])
+    case 194:
+      return CheckoutCardDTO.fromList(self.readValue() as! [Any?])
+    case 195:
+      return CheckoutEncryptedCardDTO.fromList(self.readValue() as! [Any?])
+    case 196:
+      return BinLookupBrandDTO.fromList(self.readValue() as! [Any?])
+    case 197:
+      return BinLookupDataDTO.fromList(self.readValue() as! [Any?])
+    case 198:
+      return CheckoutEventDTO.fromList(self.readValue() as! [Any?])
+    case 199:
       return CheckoutPaymentViewParamsDTO.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
@@ -1760,146 +2499,215 @@ private class PlatformApiPigeonCodecWriter: FlutterStandardWriter {
     if let value = value as? EnvironmentDTO {
       super.writeByte(129)
       super.writeValue(value.rawValue)
-    } else if let value = value as? BillingAddressModeDTO {
+    } else if let value = value as? BillingAddressModeTypeDTO {
       super.writeByte(130)
       super.writeValue(value.rawValue)
-    } else if let value = value as? FieldVisibilityDTO {
+    } else if let value = value as? CheckoutLogLevelDTO {
       super.writeByte(131)
       super.writeValue(value.rawValue)
-    } else if let value = value as? GooglePayEnvironmentDTO {
+    } else if let value = value as? CheckoutEncryptorFieldDTO {
       super.writeByte(132)
       super.writeValue(value.rawValue)
-    } else if let value = value as? TotalPriceStatusDTO {
+    } else if let value = value as? CheckoutFieldVisibilityDTO {
       super.writeByte(133)
       super.writeValue(value.rawValue)
-    } else if let value = value as? ApplePayShippingTypeDTO {
+    } else if let value = value as? GooglePayEnvironmentDTO {
       super.writeByte(134)
       super.writeValue(value.rawValue)
-    } else if let value = value as? ApplePayMerchantCapabilityDTO {
+    } else if let value = value as? TotalPriceStatusDTO {
       super.writeByte(135)
       super.writeValue(value.rawValue)
-    } else if let value = value as? ApplePaySummaryItemTypeDTO {
+    } else if let value = value as? GooglePayButtonThemeDTO {
       super.writeByte(136)
       super.writeValue(value.rawValue)
-    } else if let value = value as? ApplePayPaymentErrorTypeDTO {
+    } else if let value = value as? GooglePayButtonTypeDTO {
       super.writeByte(137)
       super.writeValue(value.rawValue)
-    } else if let value = value as? ApplePayButtonThemeDTO {
+    } else if let value = value as? IssuerCountryCodesTypeDTO {
       super.writeByte(138)
       super.writeValue(value.rawValue)
-    } else if let value = value as? ApplePayButtonTypeDTO {
+    } else if let value = value as? ApplePayShippingTypeDTO {
       super.writeByte(139)
       super.writeValue(value.rawValue)
-    } else if let value = value as? CheckoutEventTypeDTO {
+    } else if let value = value as? ApplePayMerchantCapabilityDTO {
       super.writeByte(140)
       super.writeValue(value.rawValue)
-    } else if let value = value as? SessionResponseDTO {
+    } else if let value = value as? ApplePaySummaryItemTypeDTO {
       super.writeByte(141)
-      super.writeValue(value.toList())
-    } else if let value = value as? AmountDTO {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? ApplePayPaymentErrorTypeDTO {
       super.writeByte(142)
-      super.writeValue(value.toList())
-    } else if let value = value as? AnalyticsConfigurationDTO {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? ApplePayPaymentMethodTypeDTO {
       super.writeByte(143)
-      super.writeValue(value.toList())
-    } else if let value = value as? CardConfigurationDTO {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? ApplePayButtonStyleDTO {
       super.writeByte(144)
-      super.writeValue(value.toList())
-    } else if let value = value as? MerchantInfoDTO {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? ApplePayButtonTypeDTO {
       super.writeByte(145)
-      super.writeValue(value.toList())
-    } else if let value = value as? ShippingAddressParametersDTO {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? CheckoutEventTypeDTO {
       super.writeByte(146)
-      super.writeValue(value.toList())
-    } else if let value = value as? GooglePayConfigurationDTO {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? SessionResponseDTO {
       super.writeByte(147)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePayContactDTO {
+    } else if let value = value as? AmountDTO {
       super.writeByte(148)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePaySummaryItemDTO {
+    } else if let value = value as? AnalyticsConfigurationDTO {
       super.writeByte(149)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePayShippingMethodDTO {
+    } else if let value = value as? CheckoutColorsDTO {
       super.writeByte(150)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePayPaymentErrorDTO {
+    } else if let value = value as? CheckoutThemeDTO {
       super.writeByte(151)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePayAuthorizedPaymentDTO {
+    } else if let value = value as? DropInConfigurationDTO {
       super.writeByte(152)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePayAuthorizationResultDTO {
+    } else if let value = value as? AuthenticationConfigurationDTO {
       super.writeByte(153)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePayShippingMethodUpdateDTO {
+    } else if let value = value as? BillingAddressModeDTO {
       super.writeByte(154)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePayShippingContactUpdateDTO {
+    } else if let value = value as? CardConfigurationDTO {
       super.writeByte(155)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePayCouponCodeUpdateDTO {
+    } else if let value = value as? SoftwareInfoDTO {
       super.writeByte(156)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePayButtonStyleDTO {
+    } else if let value = value as? MerchantInfoDTO {
       super.writeByte(157)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePayConfigurationDTO {
+    } else if let value = value as? BillingAddressParametersDTO {
       super.writeByte(158)
       super.writeValue(value.toList())
-    } else if let value = value as? ApplePayCallbacksDTO {
+    } else if let value = value as? IssuerCountryCodesDTO {
       super.writeByte(159)
       super.writeValue(value.toList())
-    } else if let value = value as? CardCallbacksDTO {
+    } else if let value = value as? GooglePayAllowedCardDTO {
       super.writeByte(160)
       super.writeValue(value.toList())
-    } else if let value = value as? CheckoutCallbacksDTO {
+    } else if let value = value as? GooglePayAllowedPaymentMethodsDTO {
       super.writeByte(161)
       super.writeValue(value.toList())
-    } else if let value = value as? CheckoutConfigurationDTO {
+    } else if let value = value as? GooglePayButtonAppearanceDTO {
       super.writeByte(162)
       super.writeValue(value.toList())
-    } else if let value = value as? CheckoutSetupResultDTO {
+    } else if let value = value as? ShippingAddressParametersDTO {
       super.writeByte(163)
       super.writeValue(value.toList())
-    } else if let value = value as? BeforeSubmitDataDTO {
+    } else if let value = value as? GooglePayConfigurationDTO {
       super.writeByte(164)
       super.writeValue(value.toList())
-    } else if let value = value as? BeforeSubmitResultDTO {
+    } else if let value = value as? ApplePayContactDTO {
       super.writeByte(165)
       super.writeValue(value.toList())
-    } else if let value = value as? AddressDTO {
+    } else if let value = value as? ApplePaySummaryItemDTO {
       super.writeByte(166)
       super.writeValue(value.toList())
-    } else if let value = value as? ShopperNameDTO {
+    } else if let value = value as? ApplePayShippingMethodDTO {
       super.writeByte(167)
       super.writeValue(value.toList())
-    } else if let value = value as? ActionComponentDataDTO {
+    } else if let value = value as? ApplePayPaymentErrorDTO {
       super.writeByte(168)
       super.writeValue(value.toList())
-    } else if let value = value as? AdditionalDetailsResultDTO {
+    } else if let value = value as? ApplePayAuthorizedPaymentDTO {
       super.writeByte(169)
       super.writeValue(value.toList())
-    } else if let value = value as? AdvancedCheckoutResultDTO {
+    } else if let value = value as? ApplePayAuthorizationResultDTO {
       super.writeByte(170)
       super.writeValue(value.toList())
-    } else if let value = value as? UnencryptedCardDTO {
+    } else if let value = value as? ApplePayShippingMethodUpdateDTO {
       super.writeByte(171)
       super.writeValue(value.toList())
-    } else if let value = value as? EncryptedCardDTO {
+    } else if let value = value as? ApplePayShippingContactUpdateDTO {
       super.writeByte(172)
       super.writeValue(value.toList())
-    } else if let value = value as? BinLookupBrandDTO {
+    } else if let value = value as? ApplePayCouponCodeUpdateDTO {
       super.writeByte(173)
       super.writeValue(value.toList())
-    } else if let value = value as? BinLookupDataDTO {
+    } else if let value = value as? ApplePayPaymentMethodDTO {
       super.writeByte(174)
       super.writeValue(value.toList())
-    } else if let value = value as? CheckoutEventDTO {
+    } else if let value = value as? ApplePayPaymentMethodUpdateDTO {
       super.writeByte(175)
       super.writeValue(value.toList())
-    } else if let value = value as? CheckoutPaymentViewParamsDTO {
+    } else if let value = value as? ApplePayButtonAppearanceDTO {
       super.writeByte(176)
+      super.writeValue(value.toList())
+    } else if let value = value as? ApplePayConfigurationDTO {
+      super.writeByte(177)
+      super.writeValue(value.toList())
+    } else if let value = value as? ApplePayCallbacksDTO {
+      super.writeByte(178)
+      super.writeValue(value.toList())
+    } else if let value = value as? CardCallbacksDTO {
+      super.writeByte(179)
+      super.writeValue(value.toList())
+    } else if let value = value as? CheckoutCallbacksDTO {
+      super.writeByte(180)
+      super.writeValue(value.toList())
+    } else if let value = value as? CheckoutConfigurationDTO {
+      super.writeByte(181)
+      super.writeValue(value.toList())
+    } else if let value = value as? CardPaymentMethodDetailsDTO {
+      super.writeByte(182)
+      super.writeValue(value.toList())
+    } else if let value = value as? RegularPaymentMethodDTO {
+      super.writeByte(183)
+      super.writeValue(value.toList())
+    } else if let value = value as? StoredCardPaymentMethodDetailsDTO {
+      super.writeByte(184)
+      super.writeValue(value.toList())
+    } else if let value = value as? StoredPaymentMethodDTO {
+      super.writeByte(185)
+      super.writeValue(value.toList())
+    } else if let value = value as? CheckoutSetupResultDTO {
+      super.writeByte(186)
+      super.writeValue(value.toList())
+    } else if let value = value as? BeforeSubmitDataDTO {
+      super.writeByte(187)
+      super.writeValue(value.toList())
+    } else if let value = value as? BeforeSubmitResultDTO {
+      super.writeByte(188)
+      super.writeValue(value.toList())
+    } else if let value = value as? AddressDTO {
+      super.writeByte(189)
+      super.writeValue(value.toList())
+    } else if let value = value as? ShopperNameDTO {
+      super.writeByte(190)
+      super.writeValue(value.toList())
+    } else if let value = value as? ActionComponentDataDTO {
+      super.writeByte(191)
+      super.writeValue(value.toList())
+    } else if let value = value as? AdditionalDetailsResultDTO {
+      super.writeByte(192)
+      super.writeValue(value.toList())
+    } else if let value = value as? AdvancedCheckoutResultDTO {
+      super.writeByte(193)
+      super.writeValue(value.toList())
+    } else if let value = value as? CheckoutCardDTO {
+      super.writeByte(194)
+      super.writeValue(value.toList())
+    } else if let value = value as? CheckoutEncryptedCardDTO {
+      super.writeByte(195)
+      super.writeValue(value.toList())
+    } else if let value = value as? BinLookupBrandDTO {
+      super.writeByte(196)
+      super.writeValue(value.toList())
+    } else if let value = value as? BinLookupDataDTO {
+      super.writeByte(197)
+      super.writeValue(value.toList())
+    } else if let value = value as? CheckoutEventDTO {
+      super.writeByte(198)
+      super.writeValue(value.toList())
+    } else if let value = value as? CheckoutPaymentViewParamsDTO {
+      super.writeByte(199)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -1932,11 +2740,12 @@ protocol CheckoutHostApi {
   /// when Dart tracks no active checkout but the platform still holds one
   /// (for example after a hot restart or an interrupted action flow).
   func clearActiveCheckout() throws
+  func isPaymentMethodAvailable(checkoutId: String, paymentMethodId: String, completion: @escaping (Result<Bool, Error>) -> Void)
   func startDropIn(checkoutId: String, completion: @escaping (Result<Void, Error>) -> Void)
   func handleAction(actionId: String, actionJson: String, configuration: CheckoutConfigurationDTO, completion: @escaping (Result<AdvancedCheckoutResultDTO, Error>) -> Void)
-  func enableConsoleLogging(enabled: Bool) throws
-  func encryptCard(card: UnencryptedCardDTO, publicKey: String, completion: @escaping (Result<EncryptedCardDTO, Error>) -> Void)
-  func encryptBin(bin: String, publicKey: String, completion: @escaping (Result<String, Error>) -> Void)
+  func setLogLevel(level: CheckoutLogLevelDTO) throws
+  func encryptCard(card: CheckoutCardDTO, publicKey: String, completion: @escaping (Result<CheckoutEncryptedCardDTO, Error>) -> Void)
+  func encryptField(field: CheckoutEncryptorFieldDTO, value: String, publicKey: String, completion: @escaping (Result<String, Error>) -> Void)
   func validateCardNumber(cardNumber: String, enableLuhnCheck: Bool) throws -> Bool
   func validateCardExpiryDate(expiryMonth: String, expiryYear: String) throws -> Bool
   func validateCardSecurityCode(securityCode: String, cardBrand: String?) throws -> Bool
@@ -1999,6 +2808,24 @@ class CheckoutHostApiSetup {
     } else {
       clearActiveCheckoutChannel.setMessageHandler(nil)
     }
+    let isPaymentMethodAvailableChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.isPaymentMethodAvailable\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      isPaymentMethodAvailableChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let checkoutIdArg = args[0] as! String
+        let paymentMethodIdArg = args[1] as! String
+        api.isPaymentMethodAvailable(checkoutId: checkoutIdArg, paymentMethodId: paymentMethodIdArg) { result in
+          switch result {
+          case .success(let res):
+            reply(wrapResult(res))
+          case .failure(let error):
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      isPaymentMethodAvailableChannel.setMessageHandler(nil)
+    }
     let startDropInChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.startDropIn\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       startDropInChannel.setMessageHandler { message, reply in
@@ -2035,26 +2862,26 @@ class CheckoutHostApiSetup {
     } else {
       handleActionChannel.setMessageHandler(nil)
     }
-    let enableConsoleLoggingChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.enableConsoleLogging\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    let setLogLevelChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.setLogLevel\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
-      enableConsoleLoggingChannel.setMessageHandler { message, reply in
+      setLogLevelChannel.setMessageHandler { message, reply in
         let args = message as! [Any?]
-        let enabledArg = args[0] as! Bool
+        let levelArg = args[0] as! CheckoutLogLevelDTO
         do {
-          try api.enableConsoleLogging(enabled: enabledArg)
+          try api.setLogLevel(level: levelArg)
           reply(wrapResult(nil))
         } catch {
           reply(wrapError(error))
         }
       }
     } else {
-      enableConsoleLoggingChannel.setMessageHandler(nil)
+      setLogLevelChannel.setMessageHandler(nil)
     }
     let encryptCardChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.encryptCard\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       encryptCardChannel.setMessageHandler { message, reply in
         let args = message as! [Any?]
-        let cardArg = args[0] as! UnencryptedCardDTO
+        let cardArg = args[0] as! CheckoutCardDTO
         let publicKeyArg = args[1] as! String
         api.encryptCard(card: cardArg, publicKey: publicKeyArg) { result in
           switch result {
@@ -2068,13 +2895,14 @@ class CheckoutHostApiSetup {
     } else {
       encryptCardChannel.setMessageHandler(nil)
     }
-    let encryptBinChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.encryptBin\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    let encryptFieldChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.encryptField\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
-      encryptBinChannel.setMessageHandler { message, reply in
+      encryptFieldChannel.setMessageHandler { message, reply in
         let args = message as! [Any?]
-        let binArg = args[0] as! String
-        let publicKeyArg = args[1] as! String
-        api.encryptBin(bin: binArg, publicKey: publicKeyArg) { result in
+        let fieldArg = args[0] as! CheckoutEncryptorFieldDTO
+        let valueArg = args[1] as! String
+        let publicKeyArg = args[2] as! String
+        api.encryptField(field: fieldArg, value: valueArg, publicKey: publicKeyArg) { result in
           switch result {
           case .success(let res):
             reply(wrapResult(res))
@@ -2084,7 +2912,7 @@ class CheckoutHostApiSetup {
         }
       }
     } else {
-      encryptBinChannel.setMessageHandler(nil)
+      encryptFieldChannel.setMessageHandler(nil)
     }
     let validateCardNumberChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.validateCardNumber\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
@@ -2203,6 +3031,7 @@ protocol CheckoutCallbacksFlutterApiProtocol {
   func onApplePaySelectShippingMethod(checkoutId checkoutIdArg: String, shippingMethod shippingMethodArg: ApplePayShippingMethodDTO, currentSummaryItems currentSummaryItemsArg: [ApplePaySummaryItemDTO], completion: @escaping (Result<ApplePayShippingMethodUpdateDTO, AdyenPigeonError>) -> Void)
   func onApplePaySelectShippingContact(checkoutId checkoutIdArg: String, contact contactArg: ApplePayContactDTO, currentSummaryItems currentSummaryItemsArg: [ApplePaySummaryItemDTO], completion: @escaping (Result<ApplePayShippingContactUpdateDTO, AdyenPigeonError>) -> Void)
   func onApplePayChangeCouponCode(checkoutId checkoutIdArg: String, couponCode couponCodeArg: String, currentSummaryItems currentSummaryItemsArg: [ApplePaySummaryItemDTO], completion: @escaping (Result<ApplePayCouponCodeUpdateDTO, AdyenPigeonError>) -> Void)
+  func onApplePaySelectPaymentMethod(checkoutId checkoutIdArg: String, paymentMethod paymentMethodArg: ApplePayPaymentMethodDTO, currentSummaryItems currentSummaryItemsArg: [ApplePaySummaryItemDTO], completion: @escaping (Result<ApplePayPaymentMethodUpdateDTO, AdyenPigeonError>) -> Void)
   func onApplePayAuthorize(checkoutId checkoutIdArg: String, payment paymentArg: ApplePayAuthorizedPaymentDTO, completion: @escaping (Result<ApplePayAuthorizationResultDTO, AdyenPigeonError>) -> Void)
 }
 class CheckoutCallbacksFlutterApi: CheckoutCallbacksFlutterApiProtocol {
@@ -2295,6 +3124,27 @@ class CheckoutCallbacksFlutterApi: CheckoutCallbacksFlutterApiProtocol {
         completion(.failure(AdyenPigeonError(code: "null-error", message: "Flutter api returned null value for non-null return value.", details: "")))
       } else {
         let result = listResponse[0] as! ApplePayCouponCodeUpdateDTO
+        completion(.success(result))
+      }
+    }
+  }
+  func onApplePaySelectPaymentMethod(checkoutId checkoutIdArg: String, paymentMethod paymentMethodArg: ApplePayPaymentMethodDTO, currentSummaryItems currentSummaryItemsArg: [ApplePaySummaryItemDTO], completion: @escaping (Result<ApplePayPaymentMethodUpdateDTO, AdyenPigeonError>) -> Void) {
+    let channelName: String = "dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePaySelectPaymentMethod\(messageChannelSuffix)"
+    let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
+    channel.sendMessage([checkoutIdArg, paymentMethodArg, currentSummaryItemsArg] as [Any?]) { response in
+      guard let listResponse = response as? [Any?] else {
+        completion(.failure(createConnectionError(withChannelName: channelName)))
+        return
+      }
+      if listResponse.count > 1 {
+        let code: String = listResponse[0] as! String
+        let message: String? = nilOrValue(listResponse[1])
+        let details: String? = nilOrValue(listResponse[2])
+        completion(.failure(AdyenPigeonError(code: code, message: message, details: details)))
+      } else if listResponse[0] == nil {
+        completion(.failure(AdyenPigeonError(code: "null-error", message: "Flutter api returned null value for non-null return value.", details: "")))
+      } else {
+        let result = listResponse[0] as! ApplePayPaymentMethodUpdateDTO
         completion(.success(result))
       }
     }

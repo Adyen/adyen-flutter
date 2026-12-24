@@ -9,6 +9,7 @@ import com.adyen.checkout.core.common.CheckoutContext
 import com.adyen.checkout.core.components.CheckoutCallbacks
 import com.adyen.checkout.core.components.paymentmethod.PaymentMethod
 import com.adyen.checkout.flutter.components.view.DynamicComponentView
+import com.adyen.checkout.flutter.generated.CheckoutThemeDTO
 import io.flutter.plugin.platform.PlatformView
 
 internal class CheckoutPaymentView(
@@ -20,6 +21,7 @@ internal class CheckoutPaymentView(
     checkoutContext: CheckoutContext,
     callbacks: CheckoutCallbacks,
     actionData: MutableState<ActionData?>,
+    theme: CheckoutThemeDTO?,
     eventHandler: ComponentPlatformEventHandler,
     registry: CheckoutComponentRegistry,
 ) : PlatformView {
@@ -39,6 +41,7 @@ internal class CheckoutPaymentView(
             checkoutContext = checkoutContext,
             callbacks = callbacks,
             actionData = actionData,
+            theme = theme,
         )
     }
 

@@ -15,11 +15,22 @@ class BeforeSubmitData {
   });
 }
 
+/// The result of an `OnBeforeSubmitCallback`.
 sealed class BeforeSubmitResult {
   const BeforeSubmitResult();
+
+  /// Continues the payment with [data] and, optionally, [sessionData].
+  const factory BeforeSubmitResult.proceed({
+    required BeforeSubmitData data,
+    String? sessionData,
+  }) = BeforeSubmitProceed;
+
+  /// Aborts the payment before it is submitted.
+  const factory BeforeSubmitResult.abort() = BeforeSubmitAbort;
 }
 
-class BeforeSubmitProceed extends BeforeSubmitResult {
+/// The [BeforeSubmitResult.proceed] result.
+final class BeforeSubmitProceed extends BeforeSubmitResult {
   final BeforeSubmitData data;
   final String? sessionData;
 
@@ -29,7 +40,8 @@ class BeforeSubmitProceed extends BeforeSubmitResult {
   });
 }
 
-class BeforeSubmitAbort extends BeforeSubmitResult {
+/// The [BeforeSubmitResult.abort] result.
+final class BeforeSubmitAbort extends BeforeSubmitResult {
   const BeforeSubmitAbort();
 }
 

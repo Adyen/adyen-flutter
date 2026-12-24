@@ -5,20 +5,40 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'common/model/action.dart';
+import 'common/model/action_only_checkout.dart';
 import 'common/model/checkout.dart';
 import 'common/model/checkout_callbacks.dart';
+import 'common/model/checkout_card.dart';
 import 'common/model/checkout_configuration.dart';
+import 'common/model/checkout_encrypted_card.dart';
+import 'common/model/checkout_encryptor.dart';
+import 'common/model/checkout_encryptor_error.dart';
 import 'common/model/checkout_error.dart';
+import 'common/model/checkout_log_level.dart';
+import 'common/model/checkout_result_code.dart';
 import 'common/model/checkout_results.dart';
-import 'common/model/cse/encrypted_card.dart';
-import 'common/model/cse/unencrypted_card.dart';
 import 'common/model/session_response.dart';
 import 'generated/platform_api.g.dart';
 import 'util/dto_mapper.dart';
 
 Stream<CheckoutEventDTO> _nativeCheckoutEvents() => events();
 
+const Set<String> _encryptorErrorCodes = {
+  CheckoutEncryptorError.invalidCardCode,
+  CheckoutEncryptorError.invalidPublicKeyCode,
+  CheckoutEncryptorError.encryptionFailedCode,
+};
+
 final class CheckoutRuntime {
+  static CheckoutRuntime? _sharedInstance;
+
+  /// The runtime that the public API shares. It is created on first use.
+  static CheckoutRuntime get instance => _sharedInstance ??= CheckoutRuntime();
+
+  /// Replaces the shared runtime. Pass null to restore the default runtime.
+  @visibleForTesting
+  static set instance(CheckoutRuntime? runtime) => _sharedInstance = runtime;
+
   final CheckoutHostApi _checkoutHostApi;
   final ComponentHostApi _componentHostApi;
   final StreamController<CheckoutEventDTO> _eventController =
@@ -48,8 +68,13 @@ final class CheckoutRuntime {
   bool requiresExternalController(String checkoutId) =>
       _recordFor(checkoutId)?.configuration.showSubmitButton == false;
 
-  _CheckoutRecord? _recordFor(String checkoutId) =>
-      _checkout?.checkout.id == checkoutId ? _checkout : null;
+  _CheckoutRecord? _recordFor(String checkoutId) {
+    final record = _checkout;
+    if (record == null || checkoutIdOf(record.checkout) != checkoutId) {
+      return null;
+    }
+    return record;
+  }
 
   Future<Checkout> setupSession({
     required SessionResponse sessionResponse,
@@ -65,17 +90,14 @@ final class CheckoutRuntime {
             callbacks.toDTO(),
           );
           checkoutId = result.checkoutId;
-          final methods = result.toPaymentMethods();
           final checkout = createCheckout(
             id: result.checkoutId,
-            paymentMethods: methods.regular,
-            storedPaymentMethods: methods.stored,
+            paymentMethods: result.toPaymentMethods(),
             callbacks: callbacks,
             runtime: this,
           );
           _checkout = _CheckoutRecord.session(
             checkout: checkout,
-            callbacks: callbacks,
             configuration: configuration,
           );
           return checkout;
@@ -84,6 +106,19 @@ final class CheckoutRuntime {
           rethrow;
         }
       });
+
+  /// Creates an action-only checkout. Fails fast when another flow is already tracked. No native call is made.
+  Future<ActionOnlyCheckout> setupActionOnly({
+    required CheckoutConfiguration configuration,
+    required ActionOnlyCheckoutCallbacks callbacks,
+  }) async {
+    _throwIfTrackedFlow();
+    return createActionOnlyCheckout(
+      configuration: configuration,
+      callbacks: callbacks,
+      runtime: this,
+    );
+  }
 
   // Runs a checkout setup. Fails fast when another flow is already tracked and
   // recovers once from a stale native checkout that still blocks setup
@@ -146,7 +181,9 @@ final class CheckoutRuntime {
       final failure = _actionFailure;
       _actionFailure = null;
       if (failure != null) throw failure;
-      return AdvancedCheckoutResult(resultCode: result.resultCode);
+      return AdvancedCheckoutResult(
+        resultCode: CheckoutResultCode(result.resultCode),
+      );
     } catch (error, stackTrace) {
       throw _asCheckoutError(error, stackTrace);
     } finally {
@@ -155,24 +192,71 @@ final class CheckoutRuntime {
     }
   }
 
-  Future<EncryptedCard> encryptCard({
-    required UnencryptedCard card,
+  /// Runs [action] for an action-only checkout and reports the outcome through [callbacks]. Never throws.
+  void handleActionOnly({
+    required Action action,
+    required CheckoutConfiguration configuration,
+    required ActionOnlyCheckoutCallbacks callbacks,
+  }) {
+    unawaited(
+      handleAction(
+        action: action,
+        configuration: configuration,
+        onAdditionalDetails: callbacks.onAdditionalDetails,
+      ).then<void>(
+        (result) => _invokeCallback(() {
+          callbacks.onComplete?.call(result);
+        }),
+        onError: (Object error, StackTrace stackTrace) => _invokeCallback(() {
+          callbacks.onFailure(_asCheckoutError(error, stackTrace));
+        }),
+      ),
+    );
+  }
+
+  Future<CheckoutEncryptedCard> encryptCard({
+    required CheckoutCard card,
     required String publicKey,
   }) async {
     try {
       return (await _checkoutHostApi.encryptCard(card.toDTO(), publicKey))
           .toModel();
     } catch (error, stackTrace) {
-      throw _asCheckoutError(error, stackTrace);
+      throw _encryptorError(error, stackTrace);
     }
   }
 
-  Future<String> encryptBin({
-    required String bin,
+  Future<String> encryptField({
+    required CheckoutEncryptorField field,
+    required String value,
     required String publicKey,
   }) async {
     try {
-      return await _checkoutHostApi.encryptBin(bin, publicKey);
+      return await _checkoutHostApi.encryptField(
+        field.toDTO(),
+        value,
+        publicKey,
+      );
+    } catch (error, stackTrace) {
+      throw _encryptorError(error, stackTrace);
+    }
+  }
+
+  Future<bool> isPaymentMethodAvailable({
+    required String checkoutId,
+    required String paymentMethodId,
+  }) async {
+    if (_recordFor(checkoutId) == null) {
+      throw const CheckoutError(
+        code: CheckoutError.genericCode,
+        message: 'The checkout is no longer active.',
+      );
+    }
+    try {
+      return await _checkoutHostApi.isPaymentMethodAvailable(
+        checkoutId,
+        paymentMethodId,
+      );
     } catch (error, stackTrace) {
       throw _asCheckoutError(error, stackTrace);
     }
@@ -204,8 +288,13 @@ final class CheckoutRuntime {
   Future<String> getThreeDS2SdkVersion() =>
       _checkoutHostApi.getThreeDS2SdkVersion();
 
-  Future<void> enableConsoleLogging({required bool enabled}) =>
-      _checkoutHostApi.enableConsoleLogging(enabled);
+  Future<void> setLogLevel(CheckoutLogLevel level) async {
+    try {
+      await _checkoutHostApi.setLogLevel(level.toDTO());
+    } catch (error, stackTrace) {
+      throw _asCheckoutError(error, stackTrace);
+    }
+  }
 
   Future<void> startDropIn(String checkoutId) async {
     final record = _recordFor(checkoutId);
@@ -315,8 +404,9 @@ final class CheckoutRuntime {
     if (record == null || record.terminal || record.disposed) return;
     final resultCode = event.resultCode;
     final sessionId = event.sessionId;
+    // A missing session result is valid: the native SDK does not always provide one.
     final sessionResult = event.sessionResult;
-    if (resultCode == null || sessionId == null || sessionResult == null) {
+    if (resultCode == null || sessionId == null) {
       _terminalFailure(
         event.checkoutId,
         const CheckoutError(
@@ -330,7 +420,7 @@ final class CheckoutRuntime {
       record,
       () => record.callbacks.onComplete(
         CheckoutResult(
-          resultCode: resultCode,
+          resultCode: CheckoutResultCode(resultCode),
           sessionId: sessionId,
           sessionResult: sessionResult,
         ),
@@ -352,7 +442,7 @@ final class CheckoutRuntime {
     record.terminal = true;
     // Dispose before invoking the callback so merchants can start a new
     // checkout inside onComplete/onFailure without hitting CheckoutAlreadyActive.
-    disposeCheckout(record.checkout.id);
+    disposeCheckout(checkoutIdOf(record.checkout));
     try {
       callback();
     } catch (error, stackTrace) {
@@ -472,6 +562,28 @@ final class CheckoutRuntime {
     }
   }
 
+  Future<ApplePayPaymentMethodUpdateDTO> _onApplePaySelectPaymentMethod(
+    String checkoutId,
+    ApplePayPaymentMethodDTO paymentMethod,
+    List<ApplePaySummaryItemDTO> currentSummaryItems,
+  ) async {
+    final callback =
+        _recordFor(checkoutId)?.callbacks.applePay?.onSelectPaymentMethod;
+    if (callback == null) {
+      return ApplePayPaymentMethodUpdateDTO(summaryItems: currentSummaryItems);
+    }
+    try {
+      return (await callback(
+        paymentMethod.toModel(),
+        currentSummaryItems.map((item) => item.toModel()).toList(),
+      ))
+          .toDTO();
+    } catch (error, stackTrace) {
+      _reportError(error, stackTrace);
+      return ApplePayPaymentMethodUpdateDTO(summaryItems: currentSummaryItems);
+    }
+  }
+
   Future<ApplePayAuthorizationResultDTO> _onApplePayAuthorize(
     String checkoutId,
     ApplePayAuthorizedPaymentDTO payment,
@@ -493,6 +605,16 @@ final class CheckoutRuntime {
           ),
         ],
       );
+    }
+  }
+
+  /// Runs a user callback and reports anything it throws, so that it never
+  /// escapes as an unhandled asynchronous error.
+  void _invokeCallback(void Function() callback) {
+    try {
+      callback();
+    } catch (error, stackTrace) {
+      _reportError(error, stackTrace);
     }
   }
 
@@ -523,6 +645,25 @@ final class CheckoutRuntime {
     );
   }
 
+  CheckoutEncryptorError _encryptorError(Object error, StackTrace stackTrace) {
+    if (error is CheckoutEncryptorError) return error;
+    if (error is PlatformException) {
+      return CheckoutEncryptorError(
+        code: _encryptorErrorCodes.contains(error.code)
+            ? error.code
+            : CheckoutEncryptorError.encryptionFailedCode,
+        message: error.message,
+        cause: error,
+      );
+    }
+    _reportError(error, stackTrace);
+    return CheckoutEncryptorError(
+      code: CheckoutEncryptorError.encryptionFailedCode,
+      message: error.toString(),
+      cause: error,
+    );
+  }
+
   String _newId(String prefix) =>
       '$prefix-${DateTime.now().microsecondsSinceEpoch}-${_idCounter++}';
 
@@ -543,9 +684,8 @@ class _CheckoutRecord {
 
   _CheckoutRecord.session({
     required this.checkout,
-    required this.callbacks,
     required this.configuration,
-  });
+  }) : callbacks = checkoutCallbacksOf(checkout);
 
   void Function(CheckoutError) get onFailure => callbacks.onFailure;
 }
@@ -595,6 +735,18 @@ class _CheckoutCallbacksApi extends CheckoutCallbacksFlutterApi {
       runtime._onApplePayChangeCouponCode(
         checkoutId,
         couponCode,
+        currentSummaryItems,
+      );
+
+  @override
+  Future<ApplePayPaymentMethodUpdateDTO> onApplePaySelectPaymentMethod(
+    String checkoutId,
+    ApplePayPaymentMethodDTO paymentMethod,
+    List<ApplePaySummaryItemDTO> currentSummaryItems,
+  ) =>
+      runtime._onApplePaySelectPaymentMethod(
+        checkoutId,
+        paymentMethod,
         currentSummaryItems,
       );
 

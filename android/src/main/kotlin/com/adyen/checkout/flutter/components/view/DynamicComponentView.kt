@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.AttributeSet
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.remember
@@ -22,6 +23,8 @@ import com.adyen.checkout.flutter.components.CheckoutComponentRegistry
 import com.adyen.checkout.flutter.components.ComponentPlatformEventHandler
 import com.adyen.checkout.flutter.generated.CheckoutEventDTO
 import com.adyen.checkout.flutter.generated.CheckoutEventTypeDTO
+import com.adyen.checkout.flutter.generated.CheckoutThemeDTO
+import com.adyen.checkout.flutter.utils.toNativeTheme
 import kotlin.math.ceil
 
 internal class DynamicComponentView
@@ -70,12 +73,14 @@ internal class DynamicComponentView
             checkoutContext: CheckoutContext,
             callbacks: CheckoutCallbacks,
             actionData: MutableState<ActionData?>,
+            theme: CheckoutThemeDTO?,
         ) {
             val view =
                 ComposeView(activity).apply {
                     setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
                     setContent {
                         val coroutineScope = rememberCoroutineScope()
+                        val nativeTheme = theme?.toNativeTheme(isSystemInDarkTheme())
                         val controller =
                             remember(paymentMethod, checkoutContext, callbacks) {
                                 when {
@@ -110,9 +115,9 @@ internal class DynamicComponentView
                         }
 
                         if (actionData.value != null) {
-                            CheckoutAction(controller = controller)
+                            CheckoutAction(controller = controller, theme = nativeTheme)
                         } else {
-                            CheckoutPaymentMethod(controller = controller)
+                            CheckoutPaymentMethod(controller = controller, theme = nativeTheme)
                         }
                     }
                 }

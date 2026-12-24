@@ -1,8 +1,10 @@
+/// Controls the analytics data that the native SDKs send.
 class AnalyticsConfiguration {
-  final bool enabled;
+  /// Whether analytics data is sent. Defaults to true.
+  final bool isEnabled;
 
-  const AnalyticsConfiguration({this.enabled = true});
+  const AnalyticsConfiguration({this.isEnabled = true});
 
   @override
-  String toString() => 'AnalyticsConfiguration(enabled: $enabled)';
+  String toString() => 'AnalyticsConfiguration(isEnabled: $isEnabled)';
 }

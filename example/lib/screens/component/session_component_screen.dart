@@ -45,7 +45,8 @@ class _SessionComponentScreenState extends State<SessionComponentScreen> {
         callbacks: CheckoutCallbacks(
           onComplete: _onComplete,
           onFailure: _onFailure,
-          onBeforeSubmit: (data) async => BeforeSubmitProceed(data: data),
+          onBeforeSubmit: (data) async =>
+              BeforeSubmitResult.proceed(data: data),
         ),
       );
       if (!mounted) {
@@ -67,7 +68,7 @@ class _SessionComponentScreenState extends State<SessionComponentScreen> {
     if (!mounted) return;
     DialogBuilder.showPaymentResultDialog(
       'Payment Result',
-      'Result code: ${result.resultCode}',
+      'Result code: ${result.resultCode.value}',
       context,
     );
   }
@@ -94,7 +95,7 @@ class _SessionComponentScreenState extends State<SessionComponentScreen> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    final paymentMethod = _checkout?.paymentMethods
+    final paymentMethod = _checkout?.paymentMethods.regular
         .firstWhereOrNull((method) => method.type == widget.txVariant);
     if (paymentMethod == null) {
       debugPrint('${widget.title} payment method not found');
@@ -104,7 +105,7 @@ class _SessionComponentScreenState extends State<SessionComponentScreen> {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: CheckoutPaymentComponent(
-        key: ValueKey(paymentMethod.data),
+        key: ValueKey(paymentMethod.id),
         checkout: _checkout!,
         paymentMethod: paymentMethod,
       ),

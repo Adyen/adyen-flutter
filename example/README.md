@@ -6,11 +6,11 @@ payment methods and demonstrates the checkout-owned callback lifecycle.
 
 ## Requirements
 
-- Flutter 3.24 or later.
+- Flutter 3.27 or later.
 - Android API 24 or later with a `FlutterFragmentActivity` host.
 - iOS 16 or later with Swift Package Manager enabled.
-- An Adyen test account and a backend that exposes Sessions, Payment Methods, Payments, and Payment
-  Details endpoints.
+- An Adyen test account and a backend that exposes the Sessions endpoint. The custom card screen
+  also needs the Payments, Payment Details, and Card Details endpoints.
 
 ## Local configuration
 

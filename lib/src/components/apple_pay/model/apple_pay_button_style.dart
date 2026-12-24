@@ -1,14 +1,14 @@
-import 'apple_pay_button_theme.dart';
-import 'apple_pay_button_type.dart';
+/// The style of the Apple Pay button.
+enum ApplePayButtonStyle {
+  /// A black button.
+  black,
 
-class ApplePayButtonStyle {
-  final ApplePayButtonTheme? theme;
-  final ApplePayButtonType? type;
-  final double? cornerRadius;
+  /// A white button.
+  white,
 
-  const ApplePayButtonStyle({
-    this.theme,
-    this.type,
-    this.cornerRadius,
-  });
+  /// A white button with an outline.
+  whiteOutline,
+
+  /// The style follows the appearance of the system.
+  automatic,
 }

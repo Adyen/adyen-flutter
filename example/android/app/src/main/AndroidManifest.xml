@@ -38,6 +38,25 @@
                     android:scheme="adyencheckout" />
             </intent-filter>
         </activity>
+
+        <!-- Receives redirect returns for Drop-in. The path must differ from the one used by
+             MainActivity, otherwise Android shows the shopper a chooser. -->
+        <activity
+            android:name="com.adyen.checkout.dropin.DropInRedirectHandlingActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="${applicationId}"
+                    android:path="/dropin"
+                    android:scheme="adyencheckout" />
+            </intent-filter>
+        </activity>
+
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

@@ -66,7 +66,8 @@ class _CardBottomSheetContentState extends State<CardBottomSheetContent> {
         callbacks: CheckoutCallbacks(
           onComplete: _onComplete,
           onFailure: _onFailure,
-          onBeforeSubmit: (data) async => BeforeSubmitProceed(data: data),
+          onBeforeSubmit: (data) async =>
+              BeforeSubmitResult.proceed(data: data),
         ),
       );
       if (!mounted) {
@@ -90,7 +91,7 @@ class _CardBottomSheetContentState extends State<CardBottomSheetContent> {
     if (!mounted) return;
     DialogBuilder.showPaymentResultDialog(
       'Payment Result',
-      'Result code: ${result.resultCode}',
+      'Result code: ${result.resultCode.value}',
       context,
     );
   }
@@ -106,9 +107,11 @@ class _CardBottomSheetContentState extends State<CardBottomSheetContent> {
 
   Widget _buildCardComponents(Checkout checkout) {
     final paymentMethods = <PaymentMethod>[
-      ...checkout.paymentMethods.where((method) => method.type == 'scheme'),
-      ...checkout.storedPaymentMethods.where(
-        (method) => method.type == 'scheme',
+      ...checkout.paymentMethods.regular.where(
+        (method) => method.type == PaymentMethodTypes.scheme,
+      ),
+      ...checkout.paymentMethods.stored.where(
+        (method) => method.type == PaymentMethodTypes.scheme,
       ),
     ];
     if (paymentMethods.isEmpty) {
@@ -121,7 +124,7 @@ class _CardBottomSheetContentState extends State<CardBottomSheetContent> {
       children: [
         for (final paymentMethod in paymentMethods)
           CheckoutPaymentComponent(
-            key: ValueKey(paymentMethod.data),
+            key: ValueKey(paymentMethod.id),
             checkout: checkout,
             paymentMethod: paymentMethod,
           ),

@@ -29,8 +29,8 @@ class CardStateNotifier extends ValueNotifier<CardState> {
       );
       return;
     }
-    final isValid = await AdyenCheckout.instance.validateCardNumber(
-      cardNumber: trimmed,
+    final isValid = await CardNumberValidator.isValid(
+      trimmed,
       enableLuhnCheck: true,
     );
     triggerFormValidationThrottled();
@@ -66,7 +66,7 @@ class CardStateNotifier extends ValueNotifier<CardState> {
       return;
     }
 
-    final isValid = await AdyenCheckout.instance.validateCardExpiryDate(
+    final isValid = await CardExpiryDateValidator.isValid(
       expiryMonth: expiryMonth,
       expiryYear: rawYear,
     );
@@ -86,8 +86,8 @@ class CardStateNotifier extends ValueNotifier<CardState> {
       );
       return;
     }
-    final isValid = await AdyenCheckout.instance.validateCardSecurityCode(
-      securityCode: securityCode,
+    final isValid = await CardSecurityCodeValidator.isValid(
+      securityCode,
       cardBrand: value.relatedCardBrands?.firstOrNull,
     );
     triggerFormValidationThrottled();
@@ -116,8 +116,7 @@ class CardStateNotifier extends ValueNotifier<CardState> {
     try {
       final settings = settingsNotifier.value;
       final encryptedCard = await _createEncryptedCard();
-      final threeDS2SdkVersion =
-          await AdyenCheckout.instance.getThreeDS2SdkVersion();
+      final threeDS2SdkVersion = await Checkout.getThreeDS2SdkVersion();
       final paymentsResponse = await repository.service.postPayments({
         'merchantAccount': Config.merchantAccount,
         'shopperReference': Config.shopperReference,
@@ -150,7 +149,7 @@ class CardStateNotifier extends ValueNotifier<CardState> {
           actionJson: Map<String, dynamic>.from(action),
           onAdditionalDetails: repository.onAdditionalDetails,
         );
-        return result.resultCode;
+        return result.resultCode.value;
       }
 
       return paymentsResponse['resultCode'] as String? ?? 'Authorised';
@@ -159,17 +158,17 @@ class CardStateNotifier extends ValueNotifier<CardState> {
     }
   }
 
-  Future<EncryptedCard> _createEncryptedCard() async {
+  Future<CheckoutEncryptedCard> _createEncryptedCard() async {
     final year = value.expiryYear;
     final fullYear = year != null && year.length == 2 ? '20$year' : year;
-    final unencryptedCard = UnencryptedCard(
-      cardNumber: value.cardNumber,
+    final card = CheckoutCard(
+      number: value.cardNumber,
       expiryMonth: value.expiryMonth,
       expiryYear: fullYear,
-      cvc: value.securityCode,
+      securityCode: value.securityCode,
     );
-    return AdyenCheckout.instance.encryptCard(
-      card: unencryptedCard,
+    return CheckoutEncryptor.encryptCard(
+      card: card,
       publicKey: Config.publicKey,
     );
   }
@@ -178,8 +177,8 @@ class CardStateNotifier extends ValueNotifier<CardState> {
     if (cardNumber.length < cardDetailsTriggerThreshold) return;
 
     try {
-      final encryptedCard = await AdyenCheckout.instance.encryptCard(
-        card: UnencryptedCard(cardNumber: cardNumber),
+      final encryptedCard = await CheckoutEncryptor.encryptCard(
+        card: CheckoutCard(number: cardNumber),
         publicKey: Config.publicKey,
       );
       final encryptedCardNumber = encryptedCard.encryptedCardNumber;
@@ -196,20 +195,20 @@ class CardStateNotifier extends ValueNotifier<CardState> {
     }
   }
 
-  List<String>? _mapToRelatedCardBrands(Map<String, dynamic> jsonResponse) {
+  List<CardBrand>? _mapToRelatedCardBrands(Map<String, dynamic> jsonResponse) {
     final brands = jsonResponse['brands'] as List<dynamic>?;
     if (brands == null || brands.isEmpty) return [];
 
     return brands
         .where((brand) => brand['supported'] == true)
-        .map<String>((brand) => brand['type'].toString())
+        .map<CardBrand>((brand) => CardBrand(brand['type'].toString()))
         .toSet()
         .toList();
   }
 
   Future<bool> _validateInput() async {
-    final isCardNumberValid = await AdyenCheckout.instance.validateCardNumber(
-      cardNumber: value.cardNumber ?? '',
+    final isCardNumberValid = await CardNumberValidator.isValid(
+      value.cardNumber ?? '',
       enableLuhnCheck: true,
     );
     final expiryYear = value.expiryYear ?? '';
@@ -217,14 +216,12 @@ class CardStateNotifier extends ValueNotifier<CardState> {
         expiryYear.length == 4 && expiryYear.startsWith('20')
             ? expiryYear.substring(2)
             : expiryYear;
-    final isExpiryDateValid =
-        await AdyenCheckout.instance.validateCardExpiryDate(
+    final isExpiryDateValid = await CardExpiryDateValidator.isValid(
       expiryMonth: value.expiryMonth ?? '',
       expiryYear: normalizedExpiryYear,
     );
-    final isSecurityCodeValid =
-        await AdyenCheckout.instance.validateCardSecurityCode(
-      securityCode: value.securityCode ?? '',
+    final isSecurityCodeValid = await CardSecurityCodeValidator.isValid(
+      value.securityCode ?? '',
       cardBrand: value.relatedCardBrands?.firstOrNull,
     );
 

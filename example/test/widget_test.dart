@@ -28,6 +28,7 @@ class CapturingSessionCheckoutRepository extends SessionCheckoutRepository {
   @override
   Future<Checkout> setupCheckout({
     required CheckoutCallbacks callbacks,
+    bool isDropIn = false,
   }) {
     this.callbacks = callbacks;
     return _setupCompleter.future;
@@ -57,11 +58,6 @@ class FakeService implements Service {
       {};
 
   @override
-  Future<Map<String, dynamic>> fetchPaymentMethods(
-          Map<String, dynamic> body) async =>
-      {};
-
-  @override
   Future<Map<String, dynamic>> postPayments(Map<String, dynamic> body) async =>
       {};
 
@@ -82,13 +78,16 @@ void main() {
             service: FakeService(), settingsNotifier: SettingsNotifier())
         .buildConfiguration();
 
-    final applePay = sessionConfiguration.applePayConfiguration;
+    final applePay = sessionConfiguration.applePay;
     expect(applePay?.amount.currency, Config.amount.currency);
     expect(applePay?.amount.value, Config.amount.value);
     expect(applePay?.countryCode, Config.countryCode);
-    expect(applePay?.buttonStyle?.type, ApplePayButtonType.buy);
     expect(
-      sessionConfiguration.googlePayConfiguration?.countryCode,
+      applePay?.buttonAppearance?.buttonType,
+      ApplePayButtonType.buy,
+    );
+    expect(
+      sessionConfiguration.googlePay?.countryCode,
       Config.countryCode,
     );
   });
@@ -102,23 +101,28 @@ void main() {
         .buildConfiguration();
 
     expect(
-      configuration.googlePayConfiguration?.countryCode,
+      configuration.googlePay?.countryCode,
       Config.countryCode,
     );
   });
 
   test('instant screens resolve the full v1 payment method set in order', () {
-    final paymentMethods = [
-      PaymentMethod(type: 'twint', name: 'TWINT'),
-      PaymentMethod(type: 'scheme', name: 'Card'),
-      PaymentMethod(type: 'paybybank', name: 'Pay by Bank'),
-      PaymentMethod(type: 'ideal', name: 'iDEAL'),
-      PaymentMethod(type: 'klarna', name: 'Klarna'),
-      PaymentMethod(type: 'paypal', name: 'PayPal'),
+    // Payment method objects cannot be created outside the SDK, so the ordering
+    // is checked on their types.
+    final paymentMethodTypes = [
+      PaymentMethodTypes.twint,
+      PaymentMethodTypes.scheme,
+      PaymentMethodTypes.paybybank,
+      PaymentMethodTypes.ideal,
+      'klarna',
+      'paypal',
     ];
 
     expect(
-      resolveInstantPaymentMethods(paymentMethods).map((method) => method.type),
+      orderInstantPaymentMethods<String>(
+        paymentMethodTypes,
+        typeOf: (type) => type,
+      ),
       ['ideal', 'paypal', 'klarna', 'paybybank', 'twint'],
     );
   });
@@ -145,6 +149,29 @@ void main() {
       apiOnlyRepository.determineReturnUrl(platform: TargetPlatform.iOS),
       'com.mydomain.adyencheckout://adyenPayment',
     );
+  });
+
+  test('Drop-in sessions use their own return URL on Android only', () async {
+    final service = RecordingService();
+    final sessionRepository = SessionCheckoutRepository(
+        service: service, settingsNotifier: SettingsNotifier());
+
+    expect(
+      sessionRepository.determineReturnUrl(
+        platform: TargetPlatform.iOS,
+        isDropIn: true,
+      ),
+      Config.iosReturnUrl,
+    );
+
+    await sessionRepository.createSessionResponse(isDropIn: true);
+    expect(
+      service.sessionRequest?['returnUrl'],
+      'adyencheckout://com.adyen.adyen_checkout_example/dropin',
+    );
+
+    await sessionRepository.createSessionResponse();
+    expect(service.sessionRequest?['returnUrl'], Config.androidReturnUrl);
   });
 
   test('session requests include the shared line items', () async {
@@ -177,7 +204,7 @@ void main() {
 
     repository.callbacks.onFailure(
       const CheckoutError(
-        code: CheckoutError.cancellationCode,
+        code: CheckoutError.cancelledCode,
         message: 'Payment cancelled.',
       ),
     );

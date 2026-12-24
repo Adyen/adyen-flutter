@@ -1,7 +1,9 @@
 package com.adyen.checkout.flutter
 
+import android.content.res.Configuration
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.FragmentActivity
@@ -9,19 +11,20 @@ import androidx.lifecycle.lifecycleScope
 import com.adyen.checkout.core.action.data.Action
 import com.adyen.checkout.core.action.data.ActionComponentData
 import com.adyen.checkout.core.common.CheckoutContext
+import com.adyen.checkout.core.common.CheckoutResultCode
 import com.adyen.checkout.core.components.ActionOnlyCheckoutCallbacks
 import com.adyen.checkout.core.components.AdditionalDetailsResult
 import com.adyen.checkout.core.components.AdvancedCheckoutResult
 import com.adyen.checkout.core.components.Checkout
+import com.adyen.checkout.core.components.CheckoutAction
 import com.adyen.checkout.core.components.CheckoutController
 import com.adyen.checkout.core.components.CheckoutLogLevel
-import com.adyen.checkout.core.common.CheckoutResultCode
-import com.adyen.checkout.core.components.CheckoutAction
 import com.adyen.checkout.core.components.paymentmethod.CardPaymentMethod
 import com.adyen.checkout.core.components.paymentmethod.RegularPaymentMethod
 import com.adyen.checkout.core.components.paymentmethod.StoredCardPaymentMethod
 import com.adyen.checkout.core.components.paymentmethod.StoredPaymentMethod
 import com.adyen.checkout.core.error.CheckoutError
+import com.adyen.checkout.cse.CheckoutEncryptor
 import com.adyen.checkout.dropin.DropIn
 import com.adyen.checkout.dropin.DropInLauncher
 import com.adyen.checkout.dropin.DropInResult
@@ -33,24 +36,33 @@ import com.adyen.checkout.flutter.generated.ActionComponentDataDTO
 import com.adyen.checkout.flutter.generated.ActionOnlyFlutterApi
 import com.adyen.checkout.flutter.generated.AdyenPigeonError
 import com.adyen.checkout.flutter.generated.AdvancedCheckoutResultDTO
+import com.adyen.checkout.flutter.generated.CardPaymentMethodDetailsDTO
 import com.adyen.checkout.flutter.generated.CheckoutCallbacksDTO
+import com.adyen.checkout.flutter.generated.CheckoutCardDTO
 import com.adyen.checkout.flutter.generated.CheckoutConfigurationDTO
+import com.adyen.checkout.flutter.generated.CheckoutEncryptedCardDTO
+import com.adyen.checkout.flutter.generated.CheckoutEncryptorFieldDTO
 import com.adyen.checkout.flutter.generated.CheckoutEventDTO
 import com.adyen.checkout.flutter.generated.CheckoutEventTypeDTO
 import com.adyen.checkout.flutter.generated.CheckoutHostApi
+import com.adyen.checkout.flutter.generated.CheckoutLogLevelDTO
 import com.adyen.checkout.flutter.generated.CheckoutSetupResultDTO
-import com.adyen.checkout.flutter.generated.EncryptedCardDTO
+import com.adyen.checkout.flutter.generated.CheckoutThemeDTO
+import com.adyen.checkout.flutter.generated.RegularPaymentMethodDTO
 import com.adyen.checkout.flutter.generated.SessionResponseDTO
-import com.adyen.checkout.flutter.generated.UnencryptedCardDTO
+import com.adyen.checkout.flutter.generated.StoredCardPaymentMethodDetailsDTO
+import com.adyen.checkout.flutter.generated.StoredPaymentMethodDTO
 import com.adyen.checkout.flutter.session.CheckoutHolder
 import com.adyen.checkout.flutter.utils.ConfigurationMapper.toCheckoutConfiguration
 import com.adyen.checkout.flutter.utils.ErrorCodes
-import com.google.android.gms.wallet.WalletConstants
+import com.adyen.checkout.flutter.utils.findPaymentMethod
+import com.adyen.checkout.flutter.utils.toNativeTheme
+import com.adyen.checkout.ui.theme.CheckoutTheme
 import com.adyen.threeds2.ThreeDS2Service
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
-import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 import kotlin.coroutines.resume
@@ -92,7 +104,12 @@ internal class CheckoutPlatformApi(
                     is Checkout.Result.Success -> {
                         val checkoutId = UUID.randomUUID().toString()
                         val reply = result.checkoutContext.toSessionSetupResult(checkoutId)
-                        checkoutHolder.put(checkoutId, result.checkoutContext, callbacks.card)
+                        checkoutHolder.put(
+                            checkoutId = checkoutId,
+                            context = result.checkoutContext,
+                            cardCallbacks = callbacks.card,
+                            theme = configuration.theme,
+                        )
                         callback(Result.success(reply))
                     }
                 }
@@ -113,6 +130,29 @@ internal class CheckoutPlatformApi(
         dropInCheckoutId = null
         checkoutHolder.clear()
         componentRegistry.clear()
+    }
+
+    override fun isPaymentMethodAvailable(
+        checkoutId: String,
+        paymentMethodId: String,
+        callback: (Result<Boolean>) -> Unit,
+    ) {
+        activity.lifecycleScope.launch {
+            val reply =
+                try {
+                    val context =
+                        checkoutHolder.get(checkoutId)
+                            ?: throw AdyenPigeonError(ErrorCodes.CHECKOUT_NOT_FOUND, "Checkout is no longer active.")
+                    val paymentMethod = context.findPaymentMethod(paymentMethodId)
+                    Result.success(Checkout.isPaymentMethodAvailable(paymentMethod, context))
+                } catch (error: CancellationException) {
+                    callback(Result.failure(error.toPigeonError()))
+                    throw error
+                } catch (error: Throwable) {
+                    Result.failure(error.toPigeonError())
+                }
+            callback(reply)
+        }
     }
 
     override fun startDropIn(
@@ -146,7 +186,8 @@ internal class CheckoutPlatformApi(
             else -> {
                 try {
                     dropInCheckoutId = checkoutId
-                    DropIn.start(launcher, context)
+                    val theme = checkoutHolder.getTheme(checkoutId)?.toNativeTheme(isNightMode()) ?: CheckoutTheme()
+                    DropIn.start(launcher, context, theme)
                     callback(Result.success(Unit))
                 } catch (error: Throwable) {
                     dropInCheckoutId = null
@@ -175,7 +216,7 @@ internal class CheckoutPlatformApi(
                         sessionId = sessionId,
                         // TODO - Recheck on a newer native release: sessionResult is not propagated by
                         //  Android Drop-in yet (DropInResult.Completed only carries the result code).
-                        sessionResult = "",
+                        sessionResult = null,
                     )
                 }
 
@@ -262,7 +303,7 @@ internal class CheckoutPlatformApi(
                         coroutineScope = activity.lifecycleScope,
                     )
                 actionController = controller
-                showAction(controller)
+                showAction(controller, configuration.theme)
                 val checkoutResult = result.await()
                 callback(Result.success(AdvancedCheckoutResultDTO(checkoutResult.resultCode.value)))
             } catch (error: Throwable) {
@@ -275,14 +316,19 @@ internal class CheckoutPlatformApi(
         }
     }
 
-    override fun enableConsoleLogging(enabled: Boolean) {
-        Checkout.setLogLevel(if (enabled) CheckoutLogLevel.VERBOSE else CheckoutLogLevel.OFF)
+    override fun setLogLevel(level: CheckoutLogLevelDTO) {
+        Checkout.setLogLevel(
+            when (level) {
+                CheckoutLogLevelDTO.VERBOSE -> CheckoutLogLevel.VERBOSE
+                CheckoutLogLevelDTO.OFF -> CheckoutLogLevel.OFF
+            },
+        )
     }
 
     override fun encryptCard(
-        card: UnencryptedCardDTO,
+        card: CheckoutCardDTO,
         publicKey: String,
-        callback: (Result<EncryptedCardDTO>) -> Unit,
+        callback: (Result<CheckoutEncryptedCardDTO>) -> Unit,
     ) {
         try {
             callback(Result.success(AdyenCSE.encryptCard(card, publicKey)))
@@ -291,13 +337,14 @@ internal class CheckoutPlatformApi(
         }
     }
 
-    override fun encryptBin(
-        bin: String,
+    override fun encryptField(
+        field: CheckoutEncryptorFieldDTO,
+        value: String,
         publicKey: String,
         callback: (Result<String>) -> Unit,
     ) {
         try {
-            callback(Result.success(AdyenCSE.encryptBin(bin, publicKey)))
+            callback(Result.success(AdyenCSE.encryptField(field, value, publicKey)))
         } catch (error: Throwable) {
             callback(Result.failure(error.toPigeonError()))
         }
@@ -352,12 +399,15 @@ internal class CheckoutPlatformApi(
             continuation.invokeOnCancellation { }
         }
 
-    private fun showAction(controller: CheckoutController) {
+    private fun showAction(
+        controller: CheckoutController,
+        theme: CheckoutThemeDTO?,
+    ) {
         val view =
             ComposeView(activity).apply {
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool)
                 setContent {
-                    CheckoutAction(controller = controller)
+                    CheckoutAction(controller = controller, theme = theme?.toNativeTheme(isSystemInDarkTheme()))
                 }
             }
         actionView = view
@@ -377,6 +427,10 @@ internal class CheckoutPlatformApi(
         actionView = null
     }
 
+    private fun isNightMode(): Boolean =
+        (activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+
     private fun SessionResponseDTO.toNativeSessionResponse(): com.adyen.checkout.core.sessions.SessionResponse =
         com.adyen.checkout.core.sessions
             .SessionResponse(id, sessionData)
@@ -384,53 +438,46 @@ internal class CheckoutPlatformApi(
     private fun CheckoutContext.Sessions.toSessionSetupResult(checkoutId: String): CheckoutSetupResultDTO =
         CheckoutSetupResultDTO(
             checkoutId = checkoutId,
-            regularPaymentMethodsJson = serializeRegularMethods(paymentMethods.regular),
-            storedPaymentMethodsJson = serializeStoredMethods(paymentMethods.stored),
+            regularPaymentMethods = paymentMethods.regular.map { it.toDTO() },
+            storedPaymentMethods = paymentMethods.stored.map { it.toDTO() },
         )
 
-    private fun serializeRegularMethods(methods: List<RegularPaymentMethod>): String {
-        val array = JSONArray()
-        methods.forEach { method ->
-            val json =
-                JSONObject().apply {
-                    put("id", method.id)
-                    put("type", method.type)
-                    put("name", method.name)
-                    if (method is CardPaymentMethod) {
-                        put("brands", JSONArray(method.brands.map { it.txVariant }))
-                        method.fundingSource?.let { put("fundingSource", it.value) }
-                    }
-                }
-            array.put(json)
-        }
-        return array.toString()
-    }
+    private fun RegularPaymentMethod.toDTO(): RegularPaymentMethodDTO =
+        RegularPaymentMethodDTO(
+            id = id,
+            type = type,
+            name = name,
+            card =
+                (this as? CardPaymentMethod)?.let {
+                    CardPaymentMethodDetailsDTO(
+                        brands = it.brands.map { brand -> brand.txVariant },
+                        fundingSource = it.fundingSource?.value,
+                    )
+                },
+        )
 
-    private fun serializeStoredMethods(methods: List<StoredPaymentMethod>): String {
-        val array = JSONArray()
-        methods.forEach { method ->
-            val json =
-                JSONObject().apply {
-                    put("id", method.id)
-                    put("type", method.type)
-                    put("name", method.name)
-                    if (method is StoredCardPaymentMethod) {
-                        put("brand", method.brand.txVariant)
-                        put("lastFour", method.lastFour)
-                        put("expiryMonth", method.expiryMonth)
-                        put("expiryYear", method.expiryYear)
-                    }
-                }
-            array.put(json)
-        }
-        return array.toString()
-    }
+    private fun StoredPaymentMethod.toDTO(): StoredPaymentMethodDTO =
+        StoredPaymentMethodDTO(
+            id = id,
+            type = type,
+            name = name,
+            card =
+                (this as? StoredCardPaymentMethod)?.let {
+                    StoredCardPaymentMethodDetailsDTO(
+                        brand = it.brand.txVariant,
+                        lastFour = it.lastFour,
+                        expiryMonth = it.expiryMonth,
+                        expiryYear = it.expiryYear,
+                    )
+                },
+        )
 
     private fun CheckoutError.toPigeonError(): AdyenPigeonError = AdyenPigeonError(code = code, message = message)
 
     private fun Throwable.toPigeonError(): AdyenPigeonError =
         when (this) {
             is AdyenPigeonError -> this
+            is CheckoutEncryptor.Error -> AdyenPigeonError(code = code, message = message)
             else ->
                 AdyenPigeonError(
                     code = ErrorCodes.GENERIC,

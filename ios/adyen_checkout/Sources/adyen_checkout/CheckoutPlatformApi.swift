@@ -84,7 +84,7 @@ final class CheckoutPlatformApi: CheckoutHostApi {
                     configuration: configuration.toCheckoutConfiguration(),
                     callbacks: checkoutCallbacks
                 )
-                let reply = try checkout.setupResult(checkoutId: checkoutId)
+                let reply = checkout.setupResult(checkoutId: checkoutId)
                 holder.store(checkout, id: checkoutId)
                 completion(.success(reply))
             } catch {
@@ -106,6 +106,28 @@ final class CheckoutPlatformApi: CheckoutHostApi {
         dropInComponents.removeAll()
         presentationDelegates.removeAll()
         actionCompletion = nil
+    }
+
+    func isPaymentMethodAvailable(
+        checkoutId: String,
+        paymentMethodId: String,
+        completion: @escaping (Result<Bool, Error>) -> Void
+    ) {
+        do {
+            guard let checkout = holder.checkout(for: checkoutId) else {
+                throw AdyenPigeonError(code: ErrorCodes.checkoutNotFound, message: "Checkout is no longer active.", details: nil)
+            }
+            guard let paymentMethod = checkout.paymentMethod(withId: paymentMethodId) else {
+                throw AdyenPigeonError(
+                    code: ErrorCodes.paymentMethodFailure,
+                    message: "Payment method not found: \(paymentMethodId).",
+                    details: nil
+                )
+            }
+            completion(.success(checkout.isPaymentMethodAvailable(for: paymentMethod)))
+        } catch {
+            completion(.failure(asPigeonError(error)))
+        }
     }
 
     func startDropIn(checkoutId: String, completion: @escaping (Result<Void, Error>) -> Void) {
@@ -181,14 +203,17 @@ final class CheckoutPlatformApi: CheckoutHostApi {
         }
     }
 
-    func enableConsoleLogging(enabled: Bool) throws {
-        Checkout.setLogLevel(enabled ? .verbose : .off)
+    func setLogLevel(level: CheckoutLogLevelDTO) throws {
+        switch level {
+        case .verbose: Checkout.setLogLevel(.verbose)
+        case .off: Checkout.setLogLevel(.off)
+        }
     }
 
     func encryptCard(
-        card: UnencryptedCardDTO,
+        card: CheckoutCardDTO,
         publicKey: String,
-        completion: @escaping (Result<EncryptedCardDTO, Error>) -> Void
+        completion: @escaping (Result<CheckoutEncryptedCardDTO, Error>) -> Void
     ) {
         do {
             let encrypted = try CheckoutEncryptor.encrypt(card: card.toCard(), publicKey: publicKey)
@@ -198,16 +223,18 @@ final class CheckoutPlatformApi: CheckoutHostApi {
         }
     }
 
-    func encryptBin(
-        bin: String,
+    func encryptField(
+        field: CheckoutEncryptorFieldDTO,
+        value: String,
         publicKey: String,
         completion: @escaping (Result<String, Error>) -> Void
     ) {
-        completion(.failure(AdyenPigeonError(
-            code: ErrorCodes.unsupported,
-            message: "BIN encryption is not supported on iOS because the native SDK does not expose it publicly.",
-            details: nil
-        )))
+        do {
+            let encrypted = try CheckoutEncryptor.encrypt(field: field.toNativeField(), value: value, publicKey: publicKey)
+            completion(.success(encrypted))
+        } catch {
+            completion(.failure(asPigeonError(error)))
+        }
     }
 
     func validateCardNumber(cardNumber: String, enableLuhnCheck: Bool) throws -> Bool {
@@ -372,6 +399,9 @@ private final class AsyncResult<Value> {
 private func asPigeonError(_ error: Error) -> AdyenPigeonError {
     if let error = error as? AdyenPigeonError {
         return error
+    }
+    if let error = error as? CheckoutEncryptor.Error {
+        return AdyenPigeonError(code: error.code.rawValue, message: error.message, details: nil)
     }
     if let error = error as? CheckoutError {
         return AdyenPigeonError(code: error.code.rawValue, message: error.message, details: nil)

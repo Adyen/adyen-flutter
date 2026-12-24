@@ -16,9 +16,12 @@ class SessionCheckoutRepository {
   String get channel =>
       defaultTargetPlatform == TargetPlatform.iOS ? 'iOS' : 'Android';
 
-  String determineReturnUrl({TargetPlatform? platform}) {
+  String determineReturnUrl({
+    TargetPlatform? platform,
+    bool isDropIn = false,
+  }) {
     if ((platform ?? defaultTargetPlatform) == TargetPlatform.android) {
-      return Config.androidReturnUrl;
+      return isDropIn ? Config.androidDropInReturnUrl : Config.androidReturnUrl;
     }
     return Config.iosReturnUrl;
   }
@@ -28,34 +31,35 @@ class SessionCheckoutRepository {
     return CheckoutConfiguration(
       environment: Config.environment,
       clientKey: Config.clientKey,
-      cardConfiguration: const CardConfiguration(
+      card: const CardConfiguration(
         showCardholderName: true,
         showStorePaymentMethod: false,
-        showSupportedCardBrandLogos: true,
       ),
-      googlePayConfiguration: GooglePayConfiguration(
+      googlePay: GooglePayConfiguration(
         googlePayEnvironment: Config.googlePayEnvironment,
         countryCode: settings.countryCode,
-        emailRequired: true,
+        isEmailRequired: true,
       ),
-      applePayConfiguration: ApplePayConfiguration(
+      applePay: ApplePayConfiguration(
         merchantId: Config.merchantId,
         merchantName: Config.merchantName,
         amount: settings.amount,
         countryCode: settings.countryCode,
-        buttonStyle: const ApplePayButtonStyle(type: ApplePayButtonType.buy),
+        buttonAppearance: const ApplePayButtonAppearance(
+          buttonType: ApplePayButtonType.buy,
+        ),
       ),
     );
   }
 
-  Future<SessionResponse> createSessionResponse() async {
+  Future<SessionResponse> createSessionResponse({bool isDropIn = false}) async {
     final settings = settingsNotifier.value;
     final response = await service.createSession({
       'merchantAccount': Config.merchantAccount,
       'amount': settings.amount.toJson(),
       'countryCode': settings.countryCode,
       'shopperLocale': settings.shopperLocale,
-      'returnUrl': determineReturnUrl(),
+      'returnUrl': determineReturnUrl(isDropIn: isDropIn),
       'lineItems': Config.lineItemsFor(settings.amount),
       'reference': 'flutter-session-${DateTime.now().millisecondsSinceEpoch}',
       'channel': channel,
@@ -65,9 +69,10 @@ class SessionCheckoutRepository {
 
   Future<Checkout> setupCheckout({
     required CheckoutCallbacks callbacks,
+    bool isDropIn = false,
   }) async {
-    final sessionResponse = await createSessionResponse();
-    return AdyenCheckout.instance.setup(
+    final sessionResponse = await createSessionResponse(isDropIn: isDropIn);
+    return Checkout.setup(
       sessionResponse: sessionResponse,
       configuration: buildConfiguration(),
       callbacks: callbacks,

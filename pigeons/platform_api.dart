@@ -25,12 +25,28 @@ enum EnvironmentDTO {
   liveNea,
 }
 
-enum BillingAddressModeDTO {
+enum BillingAddressModeTypeDTO {
   none,
   postalCode,
+  full,
 }
 
-enum FieldVisibilityDTO {
+enum CheckoutLogLevelDTO {
+  verbose,
+  off,
+}
+
+enum CheckoutEncryptorFieldDTO {
+  cardNumber,
+  expiryMonth,
+  expiryYear,
+  securityCode,
+  kcpPassword,
+  bankAccountNumber,
+  bankRoutingNumber,
+}
+
+enum CheckoutFieldVisibilityDTO {
   show,
   hide,
   auto,
@@ -45,6 +61,29 @@ enum TotalPriceStatusDTO {
   notCurrentlyKnown,
   estimated,
   finalPrice,
+}
+
+enum GooglePayButtonThemeDTO {
+  light,
+  dark,
+}
+
+enum GooglePayButtonTypeDTO {
+  book,
+  buy,
+  checkout,
+  donate,
+  order,
+  pay,
+  plain,
+  subscribe,
+  pix,
+  ewallet,
+}
+
+enum IssuerCountryCodesTypeDTO {
+  allowed,
+  blocked,
 }
 
 enum ApplePayShippingTypeDTO {
@@ -74,10 +113,19 @@ enum ApplePayPaymentErrorTypeDTO {
   unknown,
 }
 
-enum ApplePayButtonThemeDTO {
+enum ApplePayPaymentMethodTypeDTO {
+  unknown,
+  debit,
+  credit,
+  prepaid,
+  store,
+  eMoney,
+}
+
+enum ApplePayButtonStyleDTO {
   black,
   white,
-  whiteWithLine,
+  whiteOutline,
   automatic,
 }
 
@@ -130,22 +178,94 @@ class AmountDTO {
 }
 
 class AnalyticsConfigurationDTO {
-  final bool enabled;
+  final bool isEnabled;
 
   AnalyticsConfigurationDTO({
-    required this.enabled,
+    required this.isEnabled,
+  });
+}
+
+class CheckoutColorsDTO {
+  final int? background;
+  final int? container;
+  final int? containerOutline;
+  final int? primary;
+  final int? textOnPrimary;
+  final int? highlight;
+  final int? destructive;
+  final int? textOnDestructive;
+  final int? disabled;
+  final int? textOnDisabled;
+  final int? separator;
+  final int? text;
+  final int? textSecondary;
+
+  CheckoutColorsDTO({
+    this.background,
+    this.container,
+    this.containerOutline,
+    this.primary,
+    this.textOnPrimary,
+    this.highlight,
+    this.destructive,
+    this.textOnDestructive,
+    this.disabled,
+    this.textOnDisabled,
+    this.separator,
+    this.text,
+    this.textSecondary,
+  });
+}
+
+class CheckoutThemeDTO {
+  final CheckoutColorsDTO colors;
+  final CheckoutColorsDTO? darkColors;
+
+  CheckoutThemeDTO({
+    required this.colors,
+    this.darkColors,
+  });
+}
+
+class DropInConfigurationDTO {
+  final bool hideStoredPaymentMethods;
+  final bool startWithLastStoredPaymentMethod;
+
+  DropInConfigurationDTO({
+    required this.hideStoredPaymentMethods,
+    required this.startWithLastStoredPaymentMethod,
+  });
+}
+
+class AuthenticationConfigurationDTO {
+  final String? threeDSRequestorAppURL;
+
+  AuthenticationConfigurationDTO({
+    this.threeDSRequestorAppURL,
+  });
+}
+
+class BillingAddressModeDTO {
+  final BillingAddressModeTypeDTO type;
+  final List<String> supportedCountryCodes;
+  final List<String> hideForCardBrands;
+
+  BillingAddressModeDTO({
+    required this.type,
+    required this.supportedCountryCodes,
+    required this.hideForCardBrands,
   });
 }
 
 class CardConfigurationDTO {
   final BillingAddressModeDTO billingAddressMode;
-  final FieldVisibilityDTO koreanAuthenticationVisibility;
+  final CheckoutFieldVisibilityDTO koreanAuthenticationVisibility;
   final bool showCardholderName;
   final bool showSecurityCode;
   final bool showSecurityCodeForStoredCard;
   final bool showStorePaymentMethod;
-  final bool showSupportedCardBrandLogos;
-  final FieldVisibilityDTO socialSecurityNumberVisibility;
+  final bool showCardScanner;
+  final CheckoutFieldVisibilityDTO socialSecurityNumberVisibility;
   final List<String>? supportedCardBrands;
 
   CardConfigurationDTO({
@@ -155,17 +275,91 @@ class CardConfigurationDTO {
     required this.showSecurityCode,
     required this.showSecurityCodeForStoredCard,
     required this.showStorePaymentMethod,
-    required this.showSupportedCardBrandLogos,
+    required this.showCardScanner,
     required this.socialSecurityNumberVisibility,
     this.supportedCardBrands,
   });
 }
 
+class SoftwareInfoDTO {
+  final String id;
+  final String version;
+
+  SoftwareInfoDTO({
+    required this.id,
+    required this.version,
+  });
+}
+
 class MerchantInfoDTO {
   final String? merchantName;
+  final SoftwareInfoDTO? softwareInfo;
 
   MerchantInfoDTO({
     this.merchantName,
+    this.softwareInfo,
+  });
+}
+
+class BillingAddressParametersDTO {
+  final String? format;
+  final bool isPhoneNumberRequired;
+
+  BillingAddressParametersDTO({
+    this.format,
+    required this.isPhoneNumberRequired,
+  });
+}
+
+class IssuerCountryCodesDTO {
+  final IssuerCountryCodesTypeDTO type;
+  final List<String> codes;
+
+  IssuerCountryCodesDTO({
+    required this.type,
+    required this.codes,
+  });
+}
+
+class GooglePayAllowedCardDTO {
+  final List<String>? allowedAuthMethods;
+  final List<String>? allowedCardNetworks;
+  final bool? allowPrepaidCards;
+  final bool? allowCreditCards;
+  final IssuerCountryCodesDTO? issuerCountryCodes;
+  final bool? assuranceDetailsRequired;
+  final bool? billingAddressRequired;
+  final BillingAddressParametersDTO? billingAddressParameters;
+
+  GooglePayAllowedCardDTO({
+    this.allowedAuthMethods,
+    this.allowedCardNetworks,
+    this.allowPrepaidCards,
+    this.allowCreditCards,
+    this.issuerCountryCodes,
+    this.assuranceDetailsRequired,
+    this.billingAddressRequired,
+    this.billingAddressParameters,
+  });
+}
+
+class GooglePayAllowedPaymentMethodsDTO {
+  final GooglePayAllowedCardDTO? card;
+
+  GooglePayAllowedPaymentMethodsDTO({
+    this.card,
+  });
+}
+
+class GooglePayButtonAppearanceDTO {
+  final GooglePayButtonThemeDTO? theme;
+  final GooglePayButtonTypeDTO? type;
+  final int? cornerRadius;
+
+  GooglePayButtonAppearanceDTO({
+    this.theme,
+    this.type,
+    this.cornerRadius,
   });
 }
 
@@ -185,10 +379,13 @@ class GooglePayConfigurationDTO {
   final String? merchantAccount;
   final MerchantInfoDTO? merchantInfo;
   final TotalPriceStatusDTO? totalPriceStatus;
-  final bool? emailRequired;
-  final bool? existingPaymentMethodRequired;
-  final bool? shippingAddressRequired;
+  final bool? isEmailRequired;
+  final bool? isExistingPaymentMethodRequired;
+  final bool? isShippingAddressRequired;
   final ShippingAddressParametersDTO? shippingAddressParameters;
+  final GooglePayAllowedPaymentMethodsDTO? allowedPaymentMethods;
+  final String? checkoutOption;
+  final GooglePayButtonAppearanceDTO? appearance;
 
   GooglePayConfigurationDTO({
     required this.googlePayEnvironment,
@@ -196,10 +393,13 @@ class GooglePayConfigurationDTO {
     this.merchantAccount,
     this.merchantInfo,
     this.totalPriceStatus,
-    this.emailRequired,
-    this.existingPaymentMethodRequired,
-    this.shippingAddressRequired,
+    this.isEmailRequired,
+    this.isExistingPaymentMethodRequired,
+    this.isShippingAddressRequired,
     this.shippingAddressParameters,
+    this.allowedPaymentMethods,
+    this.checkoutOption,
+    this.appearance,
   });
 }
 
@@ -337,14 +537,36 @@ class ApplePayCouponCodeUpdateDTO {
   });
 }
 
-class ApplePayButtonStyleDTO {
-  final ApplePayButtonThemeDTO? theme;
-  final ApplePayButtonTypeDTO? type;
+class ApplePayPaymentMethodDTO {
+  final ApplePayPaymentMethodTypeDTO type;
+  final String? displayName;
+  final String? network;
+
+  ApplePayPaymentMethodDTO({
+    required this.type,
+    this.displayName,
+    this.network,
+  });
+}
+
+class ApplePayPaymentMethodUpdateDTO {
+  final List<ApplePaySummaryItemDTO> summaryItems;
+  final List<ApplePayPaymentErrorDTO>? errors;
+
+  ApplePayPaymentMethodUpdateDTO({
+    required this.summaryItems,
+    this.errors,
+  });
+}
+
+class ApplePayButtonAppearanceDTO {
+  final ApplePayButtonTypeDTO buttonType;
+  final ApplePayButtonStyleDTO buttonStyle;
   final double? cornerRadius;
 
-  ApplePayButtonStyleDTO({
-    this.theme,
-    this.type,
+  ApplePayButtonAppearanceDTO({
+    required this.buttonType,
+    required this.buttonStyle,
     this.cornerRadius,
   });
 }
@@ -368,7 +590,7 @@ class ApplePayConfigurationDTO {
   final ApplePayMerchantCapabilityDTO? merchantCapability;
   final bool? supportsCouponCode;
   final String? couponCode;
-  final ApplePayButtonStyleDTO? buttonStyle;
+  final ApplePayButtonAppearanceDTO? buttonAppearance;
 
   ApplePayConfigurationDTO({
     required this.merchantId,
@@ -389,7 +611,7 @@ class ApplePayConfigurationDTO {
     this.merchantCapability,
     this.supportsCouponCode,
     this.couponCode,
-    this.buttonStyle,
+    this.buttonAppearance,
   });
 }
 
@@ -398,12 +620,14 @@ class ApplePayCallbacksDTO {
   final bool hasOnSelectShippingContact;
   final bool hasOnChangeCouponCode;
   final bool hasOnAuthorize;
+  final bool hasOnSelectPaymentMethod;
 
   ApplePayCallbacksDTO({
     required this.hasOnSelectShippingMethod,
     required this.hasOnSelectShippingContact,
     required this.hasOnChangeCouponCode,
     required this.hasOnAuthorize,
+    required this.hasOnSelectPaymentMethod,
   });
 }
 
@@ -432,30 +656,90 @@ class CheckoutConfigurationDTO {
   final String clientKey;
   final AnalyticsConfigurationDTO analyticsConfiguration;
   final bool showSubmitButton;
-  final CardConfigurationDTO? cardConfiguration;
-  final ApplePayConfigurationDTO? applePayConfiguration;
-  final GooglePayConfigurationDTO? googlePayConfiguration;
+  final CheckoutThemeDTO? theme;
+  final CardConfigurationDTO? card;
+  final ApplePayConfigurationDTO? applePay;
+  final GooglePayConfigurationDTO? googlePay;
+  final DropInConfigurationDTO? dropIn;
+  final AuthenticationConfigurationDTO? authentication;
 
   CheckoutConfigurationDTO({
     required this.environment,
     required this.clientKey,
     required this.analyticsConfiguration,
     required this.showSubmitButton,
-    this.cardConfiguration,
-    this.applePayConfiguration,
-    this.googlePayConfiguration,
+    this.theme,
+    this.card,
+    this.applePay,
+    this.googlePay,
+    this.dropIn,
+    this.authentication,
+  });
+}
+
+class CardPaymentMethodDetailsDTO {
+  final List<String> brands;
+  final String? fundingSource;
+
+  CardPaymentMethodDetailsDTO({
+    required this.brands,
+    this.fundingSource,
+  });
+}
+
+/// [card] is only set when the native SDK returned its dedicated card type.
+class RegularPaymentMethodDTO {
+  final String id;
+  final String type;
+  final String name;
+  final CardPaymentMethodDetailsDTO? card;
+
+  RegularPaymentMethodDTO({
+    required this.id,
+    required this.type,
+    required this.name,
+    this.card,
+  });
+}
+
+class StoredCardPaymentMethodDetailsDTO {
+  final String brand;
+  final String lastFour;
+  final String expiryMonth;
+  final String expiryYear;
+
+  StoredCardPaymentMethodDetailsDTO({
+    required this.brand,
+    required this.lastFour,
+    required this.expiryMonth,
+    required this.expiryYear,
+  });
+}
+
+/// [card] is only set when the native SDK returned its dedicated card type.
+class StoredPaymentMethodDTO {
+  final String id;
+  final String type;
+  final String name;
+  final StoredCardPaymentMethodDetailsDTO? card;
+
+  StoredPaymentMethodDTO({
+    required this.id,
+    required this.type,
+    required this.name,
+    this.card,
   });
 }
 
 class CheckoutSetupResultDTO {
   final String checkoutId;
-  final String regularPaymentMethodsJson;
-  final String storedPaymentMethodsJson;
+  final List<RegularPaymentMethodDTO> regularPaymentMethods;
+  final List<StoredPaymentMethodDTO> storedPaymentMethods;
 
   CheckoutSetupResultDTO({
     required this.checkoutId,
-    required this.regularPaymentMethodsJson,
-    required this.storedPaymentMethodsJson,
+    required this.regularPaymentMethods,
+    required this.storedPaymentMethods,
   });
 }
 
@@ -541,27 +825,27 @@ class AdvancedCheckoutResultDTO {
   });
 }
 
-class UnencryptedCardDTO {
-  final String? cardNumber;
+class CheckoutCardDTO {
+  final String? number;
   final String? expiryMonth;
   final String? expiryYear;
-  final String? cvc;
+  final String? securityCode;
 
-  UnencryptedCardDTO({
-    this.cardNumber,
+  CheckoutCardDTO({
+    this.number,
     this.expiryMonth,
     this.expiryYear,
-    this.cvc,
+    this.securityCode,
   });
 }
 
-class EncryptedCardDTO {
+class CheckoutEncryptedCardDTO {
   final String? encryptedCardNumber;
   final String? encryptedExpiryMonth;
   final String? encryptedExpiryYear;
   final String? encryptedSecurityCode;
 
-  EncryptedCardDTO({
+  CheckoutEncryptedCardDTO({
     this.encryptedCardNumber,
     this.encryptedExpiryMonth,
     this.encryptedExpiryYear,
@@ -624,14 +908,12 @@ class CheckoutEventDTO {
 class CheckoutPaymentViewParamsDTO {
   final String checkoutId;
   final String componentId;
-  final String paymentMethodJson;
-  final bool isStoredPaymentMethod;
+  final String paymentMethodId;
 
   CheckoutPaymentViewParamsDTO({
     required this.checkoutId,
     required this.componentId,
-    required this.paymentMethodJson,
-    required this.isStoredPaymentMethod,
+    required this.paymentMethodId,
   });
 }
 
@@ -652,6 +934,9 @@ abstract class CheckoutHostApi {
   void clearActiveCheckout();
 
   @async
+  bool isPaymentMethodAvailable(String checkoutId, String paymentMethodId);
+
+  @async
   void startDropIn(String checkoutId);
 
   @async
@@ -661,16 +946,20 @@ abstract class CheckoutHostApi {
     CheckoutConfigurationDTO configuration,
   );
 
-  void enableConsoleLogging(bool enabled);
+  void setLogLevel(CheckoutLogLevelDTO level);
 
   @async
-  EncryptedCardDTO encryptCard(
-    UnencryptedCardDTO card,
+  CheckoutEncryptedCardDTO encryptCard(
+    CheckoutCardDTO card,
     String publicKey,
   );
 
   @async
-  String encryptBin(String bin, String publicKey);
+  String encryptField(
+    CheckoutEncryptorFieldDTO field,
+    String value,
+    String publicKey,
+  );
 
   bool validateCardNumber(String cardNumber, bool enableLuhnCheck);
 
@@ -715,6 +1004,13 @@ abstract class CheckoutCallbacksFlutterApi {
   ApplePayCouponCodeUpdateDTO onApplePayChangeCouponCode(
     String checkoutId,
     String couponCode,
+    List<ApplePaySummaryItemDTO> currentSummaryItems,
+  );
+
+  @async
+  ApplePayPaymentMethodUpdateDTO onApplePaySelectPaymentMethod(
+    String checkoutId,
+    ApplePayPaymentMethodDTO paymentMethod,
     List<ApplePaySummaryItemDTO> currentSummaryItems,
   );
 

@@ -42,7 +42,8 @@ class _InstantSessionComponentScreenState
         callbacks: CheckoutCallbacks(
           onComplete: _onComplete,
           onFailure: _onFailure,
-          onBeforeSubmit: (data) async => BeforeSubmitProceed(data: data),
+          onBeforeSubmit: (data) async =>
+              BeforeSubmitResult.proceed(data: data),
         ),
       );
       if (!mounted) {
@@ -64,7 +65,7 @@ class _InstantSessionComponentScreenState
     if (!mounted) return;
     DialogBuilder.showPaymentResultDialog(
       'Payment Result',
-      'Result code: ${result.resultCode}',
+      'Result code: ${result.resultCode.value}',
       context,
     );
   }
@@ -99,7 +100,7 @@ class _InstantSessionComponentScreenState
     }
 
     final paymentMethods =
-        resolveInstantPaymentMethods(checkout.paymentMethods);
+        resolveInstantPaymentMethods(checkout.paymentMethods.regular);
     if (paymentMethods.isEmpty) {
       return const ComponentUnavailableMessage(
         paymentMethodName: 'Instant component',

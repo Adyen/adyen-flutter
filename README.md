@@ -13,18 +13,25 @@ The first release is `2.0.0-alpha.1` because the native SDK dependencies are alp
 
 ## Supported flows
 
-- **Sessions**: the native SDK handles the `/sessions` payment lifecycle.
-- **Action-only**: `AdyenCheckout.instance.handleAction` handles an action returned by your backend.
-- **Payment components**: `CheckoutPaymentComponent` renders the selected native payment method.
-  Card, stored cards, BLIK, Google Pay on Android, Apple Pay on iOS, and native direct methods use
-  the same generic component API. On iOS, Apple Pay renders the native SDK's Apple Pay button, styled
-  with `ApplePayButtonStyle`. The button fills the component width and has a fixed height; wrap
-  `CheckoutPaymentComponent` in a `SizedBox` to control its width. `buttonWidth` and `buttonHeight`
-  are deprecated and ignored until the native iOS SDK supports a custom button size.
-- **Card utilities**: client-side encryption and card validation remain on `AdyenCheckout`.
+- **Sessions**: `Checkout.setup` creates a checkout for a session. The native SDK handles the
+  `/sessions` payment lifecycle.
+- **Drop-in for Sessions**: `checkout.startDropIn()` presents the native Drop-in.
+- **Action-only**: `Checkout.setupActionOnly` handles an action returned by your backend, such as a
+  3D Secure 2 challenge. Call `ActionOnlyCheckout.handle` with the action.
+- **Payment components**: `CheckoutPaymentComponent` renders a payment method. Card, stored cards,
+  BLIK, Google Pay on Android, Apple Pay on iOS, and direct methods (iDEAL, PayPal, Klarna, Pay by
+  Bank, and TWINT) use the same generic component API. On iOS, Apple Pay renders the native Apple Pay
+  button, styled with `ApplePayButtonAppearance`. The button fills the component width and has a
+  fixed height. Wrap `CheckoutPaymentComponent` in a `SizedBox` to control its width.
+- **Availability**: `checkout.isPaymentMethodAvailable(paymentMethod)` checks whether a payment method
+  can be used in the checkout.
+- **Theming**: `CheckoutTheme` sets the colors of the native payment components, with separate light
+  and dark colors. See [doc/CUSTOMIZATION.md](doc/CUSTOMIZATION.md).
+- **Card utilities**: `CheckoutEncryptor` encrypts card data on the device. `CardNumberValidator`,
+  `CardExpiryDateValidator`, and `CardSecurityCodeValidator` validate card fields.
 
-Drop-in, separate Instant APIs, partial payments, checkout theming, and web or desktop platforms are
-not part of this alpha.
+The Advanced flow, partial payments and orders, the separate Instant API, and web or desktop
+platforms are not part of this alpha.
 
 ## Requirements
 
@@ -83,7 +90,7 @@ backend and app URL scheme.
 ## Sessions
 
 ```dart
-final checkout = await AdyenCheckout.instance.setup(
+final checkout = await Checkout.setup(
   sessionResponse: SessionResponse(
     id: sessionJson['id'] as String,
     sessionData: sessionJson['sessionData'] as String,
@@ -95,19 +102,33 @@ final checkout = await AdyenCheckout.instance.setup(
   ),
 );
 
-CheckoutPaymentComponent(
-  checkout: checkout,
-  paymentMethod: checkout.paymentMethods.first,
-);
+final card = checkout.paymentMethods.regular
+    .whereType<CardPaymentMethod>()
+    .first;
+
+if (await checkout.isPaymentMethodAvailable(card)) {
+  // In your widget tree:
+  CheckoutPaymentComponent(
+    checkout: checkout,
+    paymentMethod: card,
+  );
+}
 ```
+
+`checkout.paymentMethods` has two lists: `regular` for new payments and `stored` for the cards and
+other methods that the shopper saved. Compare `PaymentMethod.type` with the constants in
+`PaymentMethodTypes`, and use the typed classes such as `CardPaymentMethod` and `StoredCardPaymentMethod`
+where they apply.
+
+`checkout.dispose()` releases the native checkout. A completion or failure callback also disposes it.
 
 Payment-method callbacks are passed through `CheckoutCallbacks`, like the native v6 SDKs:
 `CheckoutCallbacks(card: CardCallbacks(onBinLookup: ...), applePay: ApplePayCallbacks(onAuthorize: ...))`.
 
-Native components render their own submit button by default. The v1 Instant methods—iDEAL, PayPal,
-Klarna, Pay by Bank, and TWINT—use this same generic component and show a native pay button inside
-the platform view; no Flutter-side button is needed. Keep the component mounted while native
-Checkout owns the payment and action lifecycle.
+Native components render their own submit button by default. Direct methods (iDEAL, PayPal, Klarna,
+Pay by Bank, and TWINT) use this same generic component and show the native pay button inside the
+platform view. Keep the component mounted while native Checkout owns the payment and action
+lifecycle.
 
 ```dart
 CheckoutPaymentComponent(
@@ -122,13 +143,85 @@ lifecycle state. When `showSubmitButton` is `false`, direct/no-input methods col
 height and the merchant's own button submits through the controller. Dispose a merchant-created
 controller with the owning widget.
 
+## Drop-in
+
+```dart
+await checkout.startDropIn();
+```
+
+Drop-in reports results through the callbacks passed to `Checkout.setup`. `onComplete` receives the
+result, and `onFailure` receives the error. When the shopper dismisses Drop-in, `onFailure` receives
+an error whose `code` is `CheckoutError.cancelledCode`. On Android, `CheckoutResult.sessionResult` is
+null for Drop-in completions. Redirect payment methods in Drop-in need extra setup on Android, see
+[doc/RETURN_URL.md](doc/RETURN_URL.md#drop-in-on-android). Configure Drop-in with `DropInConfiguration`, described below.
+
 ## Configuration
 
-`CheckoutConfiguration` accepts the shared environment, client key, analytics configuration,
-submit-button visibility, and the applicable Card, Apple Pay, or Google Pay configuration. The
-amount and country code live on the payment methods that need them: `ApplePayConfiguration`
+`CheckoutConfiguration` takes the environment and client key. Every other setting is optional, and an
+omitted setting keeps the native default.
+
+| Parameter | Type | Purpose |
+|-----------|------|---------|
+| `analyticsConfiguration` | `AnalyticsConfiguration` | Whether the native SDKs send analytics data (`isEnabled`). |
+| `showSubmitButton` | `bool` | Whether native components render their own submit button. |
+| `theme` | `CheckoutTheme` | The colors of the native payment components. |
+| `card` | `CardConfiguration` | Card fields, billing address mode, accepted card brands, and the card scanner. |
+| `applePay` | `ApplePayConfiguration` | Apple Pay on iOS: merchant details, amount, country code, and button appearance. |
+| `googlePay` | `GooglePayConfiguration` | Google Pay on Android: country code, payment options, and button appearance. |
+| `dropIn` | `DropInConfiguration` | Drop-in options for stored payment methods. |
+| `authentication` | `AuthenticationConfiguration` | 3D Secure 2 options, such as the app URL for app-to-app challenges. |
+
+```dart
+final configuration = CheckoutConfiguration(
+  environment: Environment.test,
+  clientKey: clientKey,
+  theme: const CheckoutTheme(
+    colors: CheckoutColors(primary: Color(0xFF00112C)),
+  ),
+  card: const CardConfiguration(
+    showCardholderName: true,
+    billingAddressMode: BillingAddressMode.full(
+      supportedCountryCodes: {'NL', 'DE'},
+    ),
+    supportedCardBrands: [CardBrand.visa, CardBrand.mastercard],
+  ),
+  dropIn: const DropInConfiguration(startWithLastStoredPaymentMethod: false),
+);
+```
+
+`BillingAddressMode` has three modes: `BillingAddressMode.none()` (the default),
+`BillingAddressMode.postalCode()`, and `BillingAddressMode.full()`. Both `postalCode` and `full` take
+`hideForCardBrands`, and `full` also takes `supportedCountryCodes`.
+
+The amount and country code live on the payment methods that need them: `ApplePayConfiguration`
 (`amount`, `countryCode`) and `GooglePayConfiguration` (`countryCode`). Sessions supply the amount
-natively. Unsupported native options are intentionally not exposed.
+natively. Options that only one native SDK provides are not exposed, except in the Google Pay and
+Apple Pay configurations.
+
+## Card encryption and validation
+
+```dart
+final isValid = await CardNumberValidator.isValid(cardNumber);
+
+final encryptedCard = await CheckoutEncryptor.encryptCard(
+  card: CheckoutCard(
+    number: cardNumber,
+    expiryMonth: '03',
+    expiryYear: '30',
+    securityCode: cvc,
+  ),
+  publicKey: publicKey,
+);
+
+final encryptedExpiryMonth = await CheckoutEncryptor.encryptField(
+  field: CheckoutEncryptorField.expiryMonth,
+  value: '03',
+  publicKey: publicKey,
+);
+```
+
+Encryption failures throw `CheckoutEncryptorError`. Use `CardExpiryDateValidator.isValid` and
+`CardSecurityCodeValidator.isValid` to validate the other card fields.
 
 ## Migration
 

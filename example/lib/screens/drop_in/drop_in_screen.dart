@@ -33,10 +33,12 @@ class _DropInScreenState extends State<DropInScreen> {
 
     try {
       final checkout = await widget.repository.setupCheckout(
+        isDropIn: true,
         callbacks: CheckoutCallbacks(
           onComplete: _onComplete,
           onFailure: _onFailure,
-          onBeforeSubmit: (data) async => BeforeSubmitProceed(data: data),
+          onBeforeSubmit: (data) async =>
+              BeforeSubmitResult.proceed(data: data),
         ),
       );
       if (!mounted) {
@@ -67,7 +69,7 @@ class _DropInScreenState extends State<DropInScreen> {
     if (!mounted) return;
     DialogBuilder.showPaymentResultDialog(
       'Payment Result',
-      'Result code: ${result.resultCode}',
+      'Result code: ${result.resultCode.value}',
       context,
     );
     // The checkout is terminal after completion; set up a fresh session so

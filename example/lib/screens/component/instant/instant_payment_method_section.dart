@@ -24,7 +24,7 @@ class InstantPaymentMethodSection extends StatelessWidget {
           ),
         ),
         CheckoutPaymentComponent(
-          key: ValueKey(paymentMethod.data),
+          key: ValueKey(paymentMethod.id),
           checkout: checkout,
           paymentMethod: paymentMethod,
         ),

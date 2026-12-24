@@ -1,21 +1,34 @@
 import 'package:adyen_checkout/adyen_checkout.dart';
 import 'package:collection/collection.dart';
 
+/// The instant payment method types, in display order.
 const instantPaymentMethodTypes = [
-  'ideal',
+  PaymentMethodTypes.ideal,
   'paypal',
   'klarna',
-  'paybybank',
-  'twint',
+  PaymentMethodTypes.paybybank,
+  PaymentMethodTypes.twint,
 ];
 
-List<PaymentMethod> resolveInstantPaymentMethods(
-  List<PaymentMethod> paymentMethods,
+List<RegularPaymentMethod> resolveInstantPaymentMethods(
+  List<RegularPaymentMethod> paymentMethods,
 ) =>
+    orderInstantPaymentMethods(
+      paymentMethods,
+      typeOf: (paymentMethod) => paymentMethod.type,
+    );
+
+/// Returns the [items] whose type is in [instantPaymentMethodTypes], in the order of that list.
+///
+/// Generic over the item type so that the ordering can be tested without payment method instances, which the
+/// public API does not let callers create.
+List<T> orderInstantPaymentMethods<T>(
+  List<T> items, {
+  required String Function(T item) typeOf,
+}) =>
     instantPaymentMethodTypes
         .map(
-          (type) => paymentMethods
-              .firstWhereOrNull((paymentMethod) => paymentMethod.type == type),
+          (type) => items.firstWhereOrNull((item) => typeOf(item) == type),
         )
-        .whereType<PaymentMethod>()
+        .whereType<T>()
         .toList();

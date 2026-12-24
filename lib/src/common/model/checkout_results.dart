@@ -1,12 +1,20 @@
+import 'checkout_result_code.dart';
+
+/// The result of a completed Sessions checkout.
 class CheckoutResult {
-  final String resultCode;
+  /// The result code of the payment.
+  final CheckoutResultCode resultCode;
+
+  /// The identifier of the session that was completed.
   final String sessionId;
-  final String sessionResult;
+
+  /// The session result, or null when the native SDK does not provide one.
+  final String? sessionResult;
 
   const CheckoutResult({
     required this.resultCode,
     required this.sessionId,
-    required this.sessionResult,
+    this.sessionResult,
   });
 
   @override
@@ -14,8 +22,10 @@ class CheckoutResult {
       'CheckoutResult(resultCode: $resultCode, sessionId: $sessionId)';
 }
 
+/// The result of an action that an action-only checkout handled.
 class AdvancedCheckoutResult {
-  final String resultCode;
+  /// The result code of the action.
+  final CheckoutResultCode resultCode;
 
   const AdvancedCheckoutResult({required this.resultCode});
 
@@ -23,13 +33,16 @@ class AdvancedCheckoutResult {
   String toString() => 'AdvancedCheckoutResult(resultCode: $resultCode)';
 }
 
+/// The outcome of the additional details of an action, returned from `AdditionalDetailsCallback`.
 sealed class AdditionalDetailsResult {
   const AdditionalDetailsResult._();
 
+  /// Completes the action with [resultCode], as returned by the Adyen API.
   const factory AdditionalDetailsResult.completion(
       {required String resultCode}) = AdditionalDetailsCompletion;
 }
 
+/// The [AdditionalDetailsResult.completion] outcome.
 final class AdditionalDetailsCompletion extends AdditionalDetailsResult {
   final String resultCode;
 

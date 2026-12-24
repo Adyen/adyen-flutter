@@ -51,12 +51,28 @@ enum EnvironmentDTO {
   liveNea,
 }
 
-enum BillingAddressModeDTO {
+enum BillingAddressModeTypeDTO {
   none,
   postalCode,
+  full,
 }
 
-enum FieldVisibilityDTO {
+enum CheckoutLogLevelDTO {
+  verbose,
+  off,
+}
+
+enum CheckoutEncryptorFieldDTO {
+  cardNumber,
+  expiryMonth,
+  expiryYear,
+  securityCode,
+  kcpPassword,
+  bankAccountNumber,
+  bankRoutingNumber,
+}
+
+enum CheckoutFieldVisibilityDTO {
   show,
   hide,
   auto,
@@ -71,6 +87,29 @@ enum TotalPriceStatusDTO {
   notCurrentlyKnown,
   estimated,
   finalPrice,
+}
+
+enum GooglePayButtonThemeDTO {
+  light,
+  dark,
+}
+
+enum GooglePayButtonTypeDTO {
+  book,
+  buy,
+  checkout,
+  donate,
+  order,
+  pay,
+  plain,
+  subscribe,
+  pix,
+  ewallet,
+}
+
+enum IssuerCountryCodesTypeDTO {
+  allowed,
+  blocked,
 }
 
 enum ApplePayShippingTypeDTO {
@@ -100,10 +139,19 @@ enum ApplePayPaymentErrorTypeDTO {
   unknown,
 }
 
-enum ApplePayButtonThemeDTO {
+enum ApplePayPaymentMethodTypeDTO {
+  unknown,
+  debit,
+  credit,
+  prepaid,
+  store,
+  eMoney,
+}
+
+enum ApplePayButtonStyleDTO {
   black,
   white,
-  whiteWithLine,
+  whiteOutline,
   automatic,
 }
 
@@ -229,14 +277,14 @@ class AmountDTO {
 
 class AnalyticsConfigurationDTO {
   AnalyticsConfigurationDTO({
-    required this.enabled,
+    required this.isEnabled,
   });
 
-  bool enabled;
+  bool isEnabled;
 
   List<Object?> _toList() {
     return <Object?>[
-      enabled,
+      isEnabled,
     ];
   }
 
@@ -247,7 +295,7 @@ class AnalyticsConfigurationDTO {
   static AnalyticsConfigurationDTO decode(Object result) {
     result as List<Object?>;
     return AnalyticsConfigurationDTO(
-      enabled: result[0]! as bool,
+      isEnabled: result[0]! as bool,
     );
   }
 
@@ -269,6 +317,292 @@ class AnalyticsConfigurationDTO {
   int get hashCode => Object.hashAll(_toList());
 }
 
+class CheckoutColorsDTO {
+  CheckoutColorsDTO({
+    this.background,
+    this.container,
+    this.containerOutline,
+    this.primary,
+    this.textOnPrimary,
+    this.highlight,
+    this.destructive,
+    this.textOnDestructive,
+    this.disabled,
+    this.textOnDisabled,
+    this.separator,
+    this.text,
+    this.textSecondary,
+  });
+
+  int? background;
+
+  int? container;
+
+  int? containerOutline;
+
+  int? primary;
+
+  int? textOnPrimary;
+
+  int? highlight;
+
+  int? destructive;
+
+  int? textOnDestructive;
+
+  int? disabled;
+
+  int? textOnDisabled;
+
+  int? separator;
+
+  int? text;
+
+  int? textSecondary;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      background,
+      container,
+      containerOutline,
+      primary,
+      textOnPrimary,
+      highlight,
+      destructive,
+      textOnDestructive,
+      disabled,
+      textOnDisabled,
+      separator,
+      text,
+      textSecondary,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static CheckoutColorsDTO decode(Object result) {
+    result as List<Object?>;
+    return CheckoutColorsDTO(
+      background: result[0] as int?,
+      container: result[1] as int?,
+      containerOutline: result[2] as int?,
+      primary: result[3] as int?,
+      textOnPrimary: result[4] as int?,
+      highlight: result[5] as int?,
+      destructive: result[6] as int?,
+      textOnDestructive: result[7] as int?,
+      disabled: result[8] as int?,
+      textOnDisabled: result[9] as int?,
+      separator: result[10] as int?,
+      text: result[11] as int?,
+      textSecondary: result[12] as int?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! CheckoutColorsDTO || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList());
+}
+
+class CheckoutThemeDTO {
+  CheckoutThemeDTO({
+    required this.colors,
+    this.darkColors,
+  });
+
+  CheckoutColorsDTO colors;
+
+  CheckoutColorsDTO? darkColors;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      colors,
+      darkColors,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static CheckoutThemeDTO decode(Object result) {
+    result as List<Object?>;
+    return CheckoutThemeDTO(
+      colors: result[0]! as CheckoutColorsDTO,
+      darkColors: result[1] as CheckoutColorsDTO?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! CheckoutThemeDTO || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList());
+}
+
+class DropInConfigurationDTO {
+  DropInConfigurationDTO({
+    required this.hideStoredPaymentMethods,
+    required this.startWithLastStoredPaymentMethod,
+  });
+
+  bool hideStoredPaymentMethods;
+
+  bool startWithLastStoredPaymentMethod;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      hideStoredPaymentMethods,
+      startWithLastStoredPaymentMethod,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static DropInConfigurationDTO decode(Object result) {
+    result as List<Object?>;
+    return DropInConfigurationDTO(
+      hideStoredPaymentMethods: result[0]! as bool,
+      startWithLastStoredPaymentMethod: result[1]! as bool,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! DropInConfigurationDTO || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList());
+}
+
+class AuthenticationConfigurationDTO {
+  AuthenticationConfigurationDTO({
+    this.threeDSRequestorAppURL,
+  });
+
+  String? threeDSRequestorAppURL;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      threeDSRequestorAppURL,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static AuthenticationConfigurationDTO decode(Object result) {
+    result as List<Object?>;
+    return AuthenticationConfigurationDTO(
+      threeDSRequestorAppURL: result[0] as String?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! AuthenticationConfigurationDTO ||
+        other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList());
+}
+
+class BillingAddressModeDTO {
+  BillingAddressModeDTO({
+    required this.type,
+    required this.supportedCountryCodes,
+    required this.hideForCardBrands,
+  });
+
+  BillingAddressModeTypeDTO type;
+
+  List<String> supportedCountryCodes;
+
+  List<String> hideForCardBrands;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      type,
+      supportedCountryCodes,
+      hideForCardBrands,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static BillingAddressModeDTO decode(Object result) {
+    result as List<Object?>;
+    return BillingAddressModeDTO(
+      type: result[0]! as BillingAddressModeTypeDTO,
+      supportedCountryCodes: (result[1] as List<Object?>?)!.cast<String>(),
+      hideForCardBrands: (result[2] as List<Object?>?)!.cast<String>(),
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! BillingAddressModeDTO || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList());
+}
+
 class CardConfigurationDTO {
   CardConfigurationDTO({
     required this.billingAddressMode,
@@ -277,14 +611,14 @@ class CardConfigurationDTO {
     required this.showSecurityCode,
     required this.showSecurityCodeForStoredCard,
     required this.showStorePaymentMethod,
-    required this.showSupportedCardBrandLogos,
+    required this.showCardScanner,
     required this.socialSecurityNumberVisibility,
     this.supportedCardBrands,
   });
 
   BillingAddressModeDTO billingAddressMode;
 
-  FieldVisibilityDTO koreanAuthenticationVisibility;
+  CheckoutFieldVisibilityDTO koreanAuthenticationVisibility;
 
   bool showCardholderName;
 
@@ -294,9 +628,9 @@ class CardConfigurationDTO {
 
   bool showStorePaymentMethod;
 
-  bool showSupportedCardBrandLogos;
+  bool showCardScanner;
 
-  FieldVisibilityDTO socialSecurityNumberVisibility;
+  CheckoutFieldVisibilityDTO socialSecurityNumberVisibility;
 
   List<String>? supportedCardBrands;
 
@@ -308,7 +642,7 @@ class CardConfigurationDTO {
       showSecurityCode,
       showSecurityCodeForStoredCard,
       showStorePaymentMethod,
-      showSupportedCardBrandLogos,
+      showCardScanner,
       socialSecurityNumberVisibility,
       supportedCardBrands,
     ];
@@ -322,13 +656,13 @@ class CardConfigurationDTO {
     result as List<Object?>;
     return CardConfigurationDTO(
       billingAddressMode: result[0]! as BillingAddressModeDTO,
-      koreanAuthenticationVisibility: result[1]! as FieldVisibilityDTO,
+      koreanAuthenticationVisibility: result[1]! as CheckoutFieldVisibilityDTO,
       showCardholderName: result[2]! as bool,
       showSecurityCode: result[3]! as bool,
       showSecurityCodeForStoredCard: result[4]! as bool,
       showStorePaymentMethod: result[5]! as bool,
-      showSupportedCardBrandLogos: result[6]! as bool,
-      socialSecurityNumberVisibility: result[7]! as FieldVisibilityDTO,
+      showCardScanner: result[6]! as bool,
+      socialSecurityNumberVisibility: result[7]! as CheckoutFieldVisibilityDTO,
       supportedCardBrands: (result[8] as List<Object?>?)?.cast<String>(),
     );
   }
@@ -350,16 +684,66 @@ class CardConfigurationDTO {
   int get hashCode => Object.hashAll(_toList());
 }
 
+class SoftwareInfoDTO {
+  SoftwareInfoDTO({
+    required this.id,
+    required this.version,
+  });
+
+  String id;
+
+  String version;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      id,
+      version,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static SoftwareInfoDTO decode(Object result) {
+    result as List<Object?>;
+    return SoftwareInfoDTO(
+      id: result[0]! as String,
+      version: result[1]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! SoftwareInfoDTO || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList());
+}
+
 class MerchantInfoDTO {
   MerchantInfoDTO({
     this.merchantName,
+    this.softwareInfo,
   });
 
   String? merchantName;
 
+  SoftwareInfoDTO? softwareInfo;
+
   List<Object?> _toList() {
     return <Object?>[
       merchantName,
+      softwareInfo,
     ];
   }
 
@@ -371,6 +755,7 @@ class MerchantInfoDTO {
     result as List<Object?>;
     return MerchantInfoDTO(
       merchantName: result[0] as String?,
+      softwareInfo: result[1] as SoftwareInfoDTO?,
     );
   }
 
@@ -378,6 +763,269 @@ class MerchantInfoDTO {
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
     if (other is! MerchantInfoDTO || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList());
+}
+
+class BillingAddressParametersDTO {
+  BillingAddressParametersDTO({
+    this.format,
+    required this.isPhoneNumberRequired,
+  });
+
+  String? format;
+
+  bool isPhoneNumberRequired;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      format,
+      isPhoneNumberRequired,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static BillingAddressParametersDTO decode(Object result) {
+    result as List<Object?>;
+    return BillingAddressParametersDTO(
+      format: result[0] as String?,
+      isPhoneNumberRequired: result[1]! as bool,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! BillingAddressParametersDTO ||
+        other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList());
+}
+
+class IssuerCountryCodesDTO {
+  IssuerCountryCodesDTO({
+    required this.type,
+    required this.codes,
+  });
+
+  IssuerCountryCodesTypeDTO type;
+
+  List<String> codes;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      type,
+      codes,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static IssuerCountryCodesDTO decode(Object result) {
+    result as List<Object?>;
+    return IssuerCountryCodesDTO(
+      type: result[0]! as IssuerCountryCodesTypeDTO,
+      codes: (result[1] as List<Object?>?)!.cast<String>(),
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! IssuerCountryCodesDTO || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList());
+}
+
+class GooglePayAllowedCardDTO {
+  GooglePayAllowedCardDTO({
+    this.allowedAuthMethods,
+    this.allowedCardNetworks,
+    this.allowPrepaidCards,
+    this.allowCreditCards,
+    this.issuerCountryCodes,
+    this.assuranceDetailsRequired,
+    this.billingAddressRequired,
+    this.billingAddressParameters,
+  });
+
+  List<String>? allowedAuthMethods;
+
+  List<String>? allowedCardNetworks;
+
+  bool? allowPrepaidCards;
+
+  bool? allowCreditCards;
+
+  IssuerCountryCodesDTO? issuerCountryCodes;
+
+  bool? assuranceDetailsRequired;
+
+  bool? billingAddressRequired;
+
+  BillingAddressParametersDTO? billingAddressParameters;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      allowedAuthMethods,
+      allowedCardNetworks,
+      allowPrepaidCards,
+      allowCreditCards,
+      issuerCountryCodes,
+      assuranceDetailsRequired,
+      billingAddressRequired,
+      billingAddressParameters,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static GooglePayAllowedCardDTO decode(Object result) {
+    result as List<Object?>;
+    return GooglePayAllowedCardDTO(
+      allowedAuthMethods: (result[0] as List<Object?>?)?.cast<String>(),
+      allowedCardNetworks: (result[1] as List<Object?>?)?.cast<String>(),
+      allowPrepaidCards: result[2] as bool?,
+      allowCreditCards: result[3] as bool?,
+      issuerCountryCodes: result[4] as IssuerCountryCodesDTO?,
+      assuranceDetailsRequired: result[5] as bool?,
+      billingAddressRequired: result[6] as bool?,
+      billingAddressParameters: result[7] as BillingAddressParametersDTO?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! GooglePayAllowedCardDTO || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList());
+}
+
+class GooglePayAllowedPaymentMethodsDTO {
+  GooglePayAllowedPaymentMethodsDTO({
+    this.card,
+  });
+
+  GooglePayAllowedCardDTO? card;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      card,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static GooglePayAllowedPaymentMethodsDTO decode(Object result) {
+    result as List<Object?>;
+    return GooglePayAllowedPaymentMethodsDTO(
+      card: result[0] as GooglePayAllowedCardDTO?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! GooglePayAllowedPaymentMethodsDTO ||
+        other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList());
+}
+
+class GooglePayButtonAppearanceDTO {
+  GooglePayButtonAppearanceDTO({
+    this.theme,
+    this.type,
+    this.cornerRadius,
+  });
+
+  GooglePayButtonThemeDTO? theme;
+
+  GooglePayButtonTypeDTO? type;
+
+  int? cornerRadius;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      theme,
+      type,
+      cornerRadius,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static GooglePayButtonAppearanceDTO decode(Object result) {
+    result as List<Object?>;
+    return GooglePayButtonAppearanceDTO(
+      theme: result[0] as GooglePayButtonThemeDTO?,
+      type: result[1] as GooglePayButtonTypeDTO?,
+      cornerRadius: result[2] as int?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! GooglePayButtonAppearanceDTO ||
+        other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
@@ -445,10 +1093,13 @@ class GooglePayConfigurationDTO {
     this.merchantAccount,
     this.merchantInfo,
     this.totalPriceStatus,
-    this.emailRequired,
-    this.existingPaymentMethodRequired,
-    this.shippingAddressRequired,
+    this.isEmailRequired,
+    this.isExistingPaymentMethodRequired,
+    this.isShippingAddressRequired,
     this.shippingAddressParameters,
+    this.allowedPaymentMethods,
+    this.checkoutOption,
+    this.appearance,
   });
 
   GooglePayEnvironmentDTO googlePayEnvironment;
@@ -461,13 +1112,19 @@ class GooglePayConfigurationDTO {
 
   TotalPriceStatusDTO? totalPriceStatus;
 
-  bool? emailRequired;
+  bool? isEmailRequired;
 
-  bool? existingPaymentMethodRequired;
+  bool? isExistingPaymentMethodRequired;
 
-  bool? shippingAddressRequired;
+  bool? isShippingAddressRequired;
 
   ShippingAddressParametersDTO? shippingAddressParameters;
+
+  GooglePayAllowedPaymentMethodsDTO? allowedPaymentMethods;
+
+  String? checkoutOption;
+
+  GooglePayButtonAppearanceDTO? appearance;
 
   List<Object?> _toList() {
     return <Object?>[
@@ -476,10 +1133,13 @@ class GooglePayConfigurationDTO {
       merchantAccount,
       merchantInfo,
       totalPriceStatus,
-      emailRequired,
-      existingPaymentMethodRequired,
-      shippingAddressRequired,
+      isEmailRequired,
+      isExistingPaymentMethodRequired,
+      isShippingAddressRequired,
       shippingAddressParameters,
+      allowedPaymentMethods,
+      checkoutOption,
+      appearance,
     ];
   }
 
@@ -495,10 +1155,13 @@ class GooglePayConfigurationDTO {
       merchantAccount: result[2] as String?,
       merchantInfo: result[3] as MerchantInfoDTO?,
       totalPriceStatus: result[4] as TotalPriceStatusDTO?,
-      emailRequired: result[5] as bool?,
-      existingPaymentMethodRequired: result[6] as bool?,
-      shippingAddressRequired: result[7] as bool?,
+      isEmailRequired: result[5] as bool?,
+      isExistingPaymentMethodRequired: result[6] as bool?,
+      isShippingAddressRequired: result[7] as bool?,
       shippingAddressParameters: result[8] as ShippingAddressParametersDTO?,
+      allowedPaymentMethods: result[9] as GooglePayAllowedPaymentMethodsDTO?,
+      checkoutOption: result[10] as String?,
+      appearance: result[11] as GooglePayButtonAppearanceDTO?,
     );
   }
 
@@ -1055,23 +1718,123 @@ class ApplePayCouponCodeUpdateDTO {
   int get hashCode => Object.hashAll(_toList());
 }
 
-class ApplePayButtonStyleDTO {
-  ApplePayButtonStyleDTO({
-    this.theme,
-    this.type,
+class ApplePayPaymentMethodDTO {
+  ApplePayPaymentMethodDTO({
+    required this.type,
+    this.displayName,
+    this.network,
+  });
+
+  ApplePayPaymentMethodTypeDTO type;
+
+  String? displayName;
+
+  String? network;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      type,
+      displayName,
+      network,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static ApplePayPaymentMethodDTO decode(Object result) {
+    result as List<Object?>;
+    return ApplePayPaymentMethodDTO(
+      type: result[0]! as ApplePayPaymentMethodTypeDTO,
+      displayName: result[1] as String?,
+      network: result[2] as String?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! ApplePayPaymentMethodDTO ||
+        other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList());
+}
+
+class ApplePayPaymentMethodUpdateDTO {
+  ApplePayPaymentMethodUpdateDTO({
+    required this.summaryItems,
+    this.errors,
+  });
+
+  List<ApplePaySummaryItemDTO> summaryItems;
+
+  List<ApplePayPaymentErrorDTO>? errors;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      summaryItems,
+      errors,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static ApplePayPaymentMethodUpdateDTO decode(Object result) {
+    result as List<Object?>;
+    return ApplePayPaymentMethodUpdateDTO(
+      summaryItems:
+          (result[0] as List<Object?>?)!.cast<ApplePaySummaryItemDTO>(),
+      errors: (result[1] as List<Object?>?)?.cast<ApplePayPaymentErrorDTO>(),
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! ApplePayPaymentMethodUpdateDTO ||
+        other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList());
+}
+
+class ApplePayButtonAppearanceDTO {
+  ApplePayButtonAppearanceDTO({
+    required this.buttonType,
+    required this.buttonStyle,
     this.cornerRadius,
   });
 
-  ApplePayButtonThemeDTO? theme;
+  ApplePayButtonTypeDTO buttonType;
 
-  ApplePayButtonTypeDTO? type;
+  ApplePayButtonStyleDTO buttonStyle;
 
   double? cornerRadius;
 
   List<Object?> _toList() {
     return <Object?>[
-      theme,
-      type,
+      buttonType,
+      buttonStyle,
       cornerRadius,
     ];
   }
@@ -1080,11 +1843,11 @@ class ApplePayButtonStyleDTO {
     return _toList();
   }
 
-  static ApplePayButtonStyleDTO decode(Object result) {
+  static ApplePayButtonAppearanceDTO decode(Object result) {
     result as List<Object?>;
-    return ApplePayButtonStyleDTO(
-      theme: result[0] as ApplePayButtonThemeDTO?,
-      type: result[1] as ApplePayButtonTypeDTO?,
+    return ApplePayButtonAppearanceDTO(
+      buttonType: result[0]! as ApplePayButtonTypeDTO,
+      buttonStyle: result[1]! as ApplePayButtonStyleDTO,
       cornerRadius: result[2] as double?,
     );
   }
@@ -1092,7 +1855,8 @@ class ApplePayButtonStyleDTO {
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! ApplePayButtonStyleDTO || other.runtimeType != runtimeType) {
+    if (other is! ApplePayButtonAppearanceDTO ||
+        other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
@@ -1126,7 +1890,7 @@ class ApplePayConfigurationDTO {
     this.merchantCapability,
     this.supportsCouponCode,
     this.couponCode,
-    this.buttonStyle,
+    this.buttonAppearance,
   });
 
   String merchantId;
@@ -1165,7 +1929,7 @@ class ApplePayConfigurationDTO {
 
   String? couponCode;
 
-  ApplePayButtonStyleDTO? buttonStyle;
+  ApplePayButtonAppearanceDTO? buttonAppearance;
 
   List<Object?> _toList() {
     return <Object?>[
@@ -1187,7 +1951,7 @@ class ApplePayConfigurationDTO {
       merchantCapability,
       supportsCouponCode,
       couponCode,
-      buttonStyle,
+      buttonAppearance,
     ];
   }
 
@@ -1220,7 +1984,7 @@ class ApplePayConfigurationDTO {
       merchantCapability: result[15] as ApplePayMerchantCapabilityDTO?,
       supportsCouponCode: result[16] as bool?,
       couponCode: result[17] as String?,
-      buttonStyle: result[18] as ApplePayButtonStyleDTO?,
+      buttonAppearance: result[18] as ApplePayButtonAppearanceDTO?,
     );
   }
 
@@ -1248,6 +2012,7 @@ class ApplePayCallbacksDTO {
     required this.hasOnSelectShippingContact,
     required this.hasOnChangeCouponCode,
     required this.hasOnAuthorize,
+    required this.hasOnSelectPaymentMethod,
   });
 
   bool hasOnSelectShippingMethod;
@@ -1258,12 +2023,15 @@ class ApplePayCallbacksDTO {
 
   bool hasOnAuthorize;
 
+  bool hasOnSelectPaymentMethod;
+
   List<Object?> _toList() {
     return <Object?>[
       hasOnSelectShippingMethod,
       hasOnSelectShippingContact,
       hasOnChangeCouponCode,
       hasOnAuthorize,
+      hasOnSelectPaymentMethod,
     ];
   }
 
@@ -1278,6 +2046,7 @@ class ApplePayCallbacksDTO {
       hasOnSelectShippingContact: result[1]! as bool,
       hasOnChangeCouponCode: result[2]! as bool,
       hasOnAuthorize: result[3]! as bool,
+      hasOnSelectPaymentMethod: result[4]! as bool,
     );
   }
 
@@ -1396,9 +2165,12 @@ class CheckoutConfigurationDTO {
     required this.clientKey,
     required this.analyticsConfiguration,
     required this.showSubmitButton,
-    this.cardConfiguration,
-    this.applePayConfiguration,
-    this.googlePayConfiguration,
+    this.theme,
+    this.card,
+    this.applePay,
+    this.googlePay,
+    this.dropIn,
+    this.authentication,
   });
 
   EnvironmentDTO environment;
@@ -1409,11 +2181,17 @@ class CheckoutConfigurationDTO {
 
   bool showSubmitButton;
 
-  CardConfigurationDTO? cardConfiguration;
+  CheckoutThemeDTO? theme;
 
-  ApplePayConfigurationDTO? applePayConfiguration;
+  CardConfigurationDTO? card;
 
-  GooglePayConfigurationDTO? googlePayConfiguration;
+  ApplePayConfigurationDTO? applePay;
+
+  GooglePayConfigurationDTO? googlePay;
+
+  DropInConfigurationDTO? dropIn;
+
+  AuthenticationConfigurationDTO? authentication;
 
   List<Object?> _toList() {
     return <Object?>[
@@ -1421,9 +2199,12 @@ class CheckoutConfigurationDTO {
       clientKey,
       analyticsConfiguration,
       showSubmitButton,
-      cardConfiguration,
-      applePayConfiguration,
-      googlePayConfiguration,
+      theme,
+      card,
+      applePay,
+      googlePay,
+      dropIn,
+      authentication,
     ];
   }
 
@@ -1438,9 +2219,12 @@ class CheckoutConfigurationDTO {
       clientKey: result[1]! as String,
       analyticsConfiguration: result[2]! as AnalyticsConfigurationDTO,
       showSubmitButton: result[3]! as bool,
-      cardConfiguration: result[4] as CardConfigurationDTO?,
-      applePayConfiguration: result[5] as ApplePayConfigurationDTO?,
-      googlePayConfiguration: result[6] as GooglePayConfigurationDTO?,
+      theme: result[4] as CheckoutThemeDTO?,
+      card: result[5] as CardConfigurationDTO?,
+      applePay: result[6] as ApplePayConfigurationDTO?,
+      googlePay: result[7] as GooglePayConfigurationDTO?,
+      dropIn: result[8] as DropInConfigurationDTO?,
+      authentication: result[9] as AuthenticationConfigurationDTO?,
     );
   }
 
@@ -1462,24 +2246,242 @@ class CheckoutConfigurationDTO {
   int get hashCode => Object.hashAll(_toList());
 }
 
+class CardPaymentMethodDetailsDTO {
+  CardPaymentMethodDetailsDTO({
+    required this.brands,
+    this.fundingSource,
+  });
+
+  List<String> brands;
+
+  String? fundingSource;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      brands,
+      fundingSource,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static CardPaymentMethodDetailsDTO decode(Object result) {
+    result as List<Object?>;
+    return CardPaymentMethodDetailsDTO(
+      brands: (result[0] as List<Object?>?)!.cast<String>(),
+      fundingSource: result[1] as String?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! CardPaymentMethodDetailsDTO ||
+        other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList());
+}
+
+/// [card] is only set when the native SDK returned its dedicated card type.
+class RegularPaymentMethodDTO {
+  RegularPaymentMethodDTO({
+    required this.id,
+    required this.type,
+    required this.name,
+    this.card,
+  });
+
+  String id;
+
+  String type;
+
+  String name;
+
+  CardPaymentMethodDetailsDTO? card;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      id,
+      type,
+      name,
+      card,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static RegularPaymentMethodDTO decode(Object result) {
+    result as List<Object?>;
+    return RegularPaymentMethodDTO(
+      id: result[0]! as String,
+      type: result[1]! as String,
+      name: result[2]! as String,
+      card: result[3] as CardPaymentMethodDetailsDTO?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! RegularPaymentMethodDTO || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList());
+}
+
+class StoredCardPaymentMethodDetailsDTO {
+  StoredCardPaymentMethodDetailsDTO({
+    required this.brand,
+    required this.lastFour,
+    required this.expiryMonth,
+    required this.expiryYear,
+  });
+
+  String brand;
+
+  String lastFour;
+
+  String expiryMonth;
+
+  String expiryYear;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      brand,
+      lastFour,
+      expiryMonth,
+      expiryYear,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static StoredCardPaymentMethodDetailsDTO decode(Object result) {
+    result as List<Object?>;
+    return StoredCardPaymentMethodDetailsDTO(
+      brand: result[0]! as String,
+      lastFour: result[1]! as String,
+      expiryMonth: result[2]! as String,
+      expiryYear: result[3]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! StoredCardPaymentMethodDetailsDTO ||
+        other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList());
+}
+
+/// [card] is only set when the native SDK returned its dedicated card type.
+class StoredPaymentMethodDTO {
+  StoredPaymentMethodDTO({
+    required this.id,
+    required this.type,
+    required this.name,
+    this.card,
+  });
+
+  String id;
+
+  String type;
+
+  String name;
+
+  StoredCardPaymentMethodDetailsDTO? card;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      id,
+      type,
+      name,
+      card,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static StoredPaymentMethodDTO decode(Object result) {
+    result as List<Object?>;
+    return StoredPaymentMethodDTO(
+      id: result[0]! as String,
+      type: result[1]! as String,
+      name: result[2]! as String,
+      card: result[3] as StoredCardPaymentMethodDetailsDTO?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! StoredPaymentMethodDTO || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList());
+}
+
 class CheckoutSetupResultDTO {
   CheckoutSetupResultDTO({
     required this.checkoutId,
-    required this.regularPaymentMethodsJson,
-    required this.storedPaymentMethodsJson,
+    required this.regularPaymentMethods,
+    required this.storedPaymentMethods,
   });
 
   String checkoutId;
 
-  String regularPaymentMethodsJson;
+  List<RegularPaymentMethodDTO> regularPaymentMethods;
 
-  String storedPaymentMethodsJson;
+  List<StoredPaymentMethodDTO> storedPaymentMethods;
 
   List<Object?> _toList() {
     return <Object?>[
       checkoutId,
-      regularPaymentMethodsJson,
-      storedPaymentMethodsJson,
+      regularPaymentMethods,
+      storedPaymentMethods,
     ];
   }
 
@@ -1491,8 +2493,10 @@ class CheckoutSetupResultDTO {
     result as List<Object?>;
     return CheckoutSetupResultDTO(
       checkoutId: result[0]! as String,
-      regularPaymentMethodsJson: result[1]! as String,
-      storedPaymentMethodsJson: result[2]! as String,
+      regularPaymentMethods:
+          (result[1] as List<Object?>?)!.cast<RegularPaymentMethodDTO>(),
+      storedPaymentMethods:
+          (result[2] as List<Object?>?)!.cast<StoredPaymentMethodDTO>(),
     );
   }
 
@@ -1867,28 +2871,28 @@ class AdvancedCheckoutResultDTO {
   int get hashCode => Object.hashAll(_toList());
 }
 
-class UnencryptedCardDTO {
-  UnencryptedCardDTO({
-    this.cardNumber,
+class CheckoutCardDTO {
+  CheckoutCardDTO({
+    this.number,
     this.expiryMonth,
     this.expiryYear,
-    this.cvc,
+    this.securityCode,
   });
 
-  String? cardNumber;
+  String? number;
 
   String? expiryMonth;
 
   String? expiryYear;
 
-  String? cvc;
+  String? securityCode;
 
   List<Object?> _toList() {
     return <Object?>[
-      cardNumber,
+      number,
       expiryMonth,
       expiryYear,
-      cvc,
+      securityCode,
     ];
   }
 
@@ -1896,20 +2900,20 @@ class UnencryptedCardDTO {
     return _toList();
   }
 
-  static UnencryptedCardDTO decode(Object result) {
+  static CheckoutCardDTO decode(Object result) {
     result as List<Object?>;
-    return UnencryptedCardDTO(
-      cardNumber: result[0] as String?,
+    return CheckoutCardDTO(
+      number: result[0] as String?,
       expiryMonth: result[1] as String?,
       expiryYear: result[2] as String?,
-      cvc: result[3] as String?,
+      securityCode: result[3] as String?,
     );
   }
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! UnencryptedCardDTO || other.runtimeType != runtimeType) {
+    if (other is! CheckoutCardDTO || other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
@@ -1923,8 +2927,8 @@ class UnencryptedCardDTO {
   int get hashCode => Object.hashAll(_toList());
 }
 
-class EncryptedCardDTO {
-  EncryptedCardDTO({
+class CheckoutEncryptedCardDTO {
+  CheckoutEncryptedCardDTO({
     this.encryptedCardNumber,
     this.encryptedExpiryMonth,
     this.encryptedExpiryYear,
@@ -1952,9 +2956,9 @@ class EncryptedCardDTO {
     return _toList();
   }
 
-  static EncryptedCardDTO decode(Object result) {
+  static CheckoutEncryptedCardDTO decode(Object result) {
     result as List<Object?>;
-    return EncryptedCardDTO(
+    return CheckoutEncryptedCardDTO(
       encryptedCardNumber: result[0] as String?,
       encryptedExpiryMonth: result[1] as String?,
       encryptedExpiryYear: result[2] as String?,
@@ -1965,7 +2969,8 @@ class EncryptedCardDTO {
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! EncryptedCardDTO || other.runtimeType != runtimeType) {
+    if (other is! CheckoutEncryptedCardDTO ||
+        other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
@@ -2176,24 +3181,20 @@ class CheckoutPaymentViewParamsDTO {
   CheckoutPaymentViewParamsDTO({
     required this.checkoutId,
     required this.componentId,
-    required this.paymentMethodJson,
-    required this.isStoredPaymentMethod,
+    required this.paymentMethodId,
   });
 
   String checkoutId;
 
   String componentId;
 
-  String paymentMethodJson;
-
-  bool isStoredPaymentMethod;
+  String paymentMethodId;
 
   List<Object?> _toList() {
     return <Object?>[
       checkoutId,
       componentId,
-      paymentMethodJson,
-      isStoredPaymentMethod,
+      paymentMethodId,
     ];
   }
 
@@ -2206,8 +3207,7 @@ class CheckoutPaymentViewParamsDTO {
     return CheckoutPaymentViewParamsDTO(
       checkoutId: result[0]! as String,
       componentId: result[1]! as String,
-      paymentMethodJson: result[2]! as String,
-      isStoredPaymentMethod: result[3]! as bool,
+      paymentMethodId: result[2]! as String,
     );
   }
 
@@ -2239,146 +3239,215 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is EnvironmentDTO) {
       buffer.putUint8(129);
       writeValue(buffer, value.index);
-    } else if (value is BillingAddressModeDTO) {
+    } else if (value is BillingAddressModeTypeDTO) {
       buffer.putUint8(130);
       writeValue(buffer, value.index);
-    } else if (value is FieldVisibilityDTO) {
+    } else if (value is CheckoutLogLevelDTO) {
       buffer.putUint8(131);
       writeValue(buffer, value.index);
-    } else if (value is GooglePayEnvironmentDTO) {
+    } else if (value is CheckoutEncryptorFieldDTO) {
       buffer.putUint8(132);
       writeValue(buffer, value.index);
-    } else if (value is TotalPriceStatusDTO) {
+    } else if (value is CheckoutFieldVisibilityDTO) {
       buffer.putUint8(133);
       writeValue(buffer, value.index);
-    } else if (value is ApplePayShippingTypeDTO) {
+    } else if (value is GooglePayEnvironmentDTO) {
       buffer.putUint8(134);
       writeValue(buffer, value.index);
-    } else if (value is ApplePayMerchantCapabilityDTO) {
+    } else if (value is TotalPriceStatusDTO) {
       buffer.putUint8(135);
       writeValue(buffer, value.index);
-    } else if (value is ApplePaySummaryItemTypeDTO) {
+    } else if (value is GooglePayButtonThemeDTO) {
       buffer.putUint8(136);
       writeValue(buffer, value.index);
-    } else if (value is ApplePayPaymentErrorTypeDTO) {
+    } else if (value is GooglePayButtonTypeDTO) {
       buffer.putUint8(137);
       writeValue(buffer, value.index);
-    } else if (value is ApplePayButtonThemeDTO) {
+    } else if (value is IssuerCountryCodesTypeDTO) {
       buffer.putUint8(138);
       writeValue(buffer, value.index);
-    } else if (value is ApplePayButtonTypeDTO) {
+    } else if (value is ApplePayShippingTypeDTO) {
       buffer.putUint8(139);
       writeValue(buffer, value.index);
-    } else if (value is CheckoutEventTypeDTO) {
+    } else if (value is ApplePayMerchantCapabilityDTO) {
       buffer.putUint8(140);
       writeValue(buffer, value.index);
-    } else if (value is SessionResponseDTO) {
+    } else if (value is ApplePaySummaryItemTypeDTO) {
       buffer.putUint8(141);
-      writeValue(buffer, value.encode());
-    } else if (value is AmountDTO) {
+      writeValue(buffer, value.index);
+    } else if (value is ApplePayPaymentErrorTypeDTO) {
       buffer.putUint8(142);
-      writeValue(buffer, value.encode());
-    } else if (value is AnalyticsConfigurationDTO) {
+      writeValue(buffer, value.index);
+    } else if (value is ApplePayPaymentMethodTypeDTO) {
       buffer.putUint8(143);
-      writeValue(buffer, value.encode());
-    } else if (value is CardConfigurationDTO) {
+      writeValue(buffer, value.index);
+    } else if (value is ApplePayButtonStyleDTO) {
       buffer.putUint8(144);
-      writeValue(buffer, value.encode());
-    } else if (value is MerchantInfoDTO) {
+      writeValue(buffer, value.index);
+    } else if (value is ApplePayButtonTypeDTO) {
       buffer.putUint8(145);
-      writeValue(buffer, value.encode());
-    } else if (value is ShippingAddressParametersDTO) {
+      writeValue(buffer, value.index);
+    } else if (value is CheckoutEventTypeDTO) {
       buffer.putUint8(146);
-      writeValue(buffer, value.encode());
-    } else if (value is GooglePayConfigurationDTO) {
+      writeValue(buffer, value.index);
+    } else if (value is SessionResponseDTO) {
       buffer.putUint8(147);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePayContactDTO) {
+    } else if (value is AmountDTO) {
       buffer.putUint8(148);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePaySummaryItemDTO) {
+    } else if (value is AnalyticsConfigurationDTO) {
       buffer.putUint8(149);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePayShippingMethodDTO) {
+    } else if (value is CheckoutColorsDTO) {
       buffer.putUint8(150);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePayPaymentErrorDTO) {
+    } else if (value is CheckoutThemeDTO) {
       buffer.putUint8(151);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePayAuthorizedPaymentDTO) {
+    } else if (value is DropInConfigurationDTO) {
       buffer.putUint8(152);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePayAuthorizationResultDTO) {
+    } else if (value is AuthenticationConfigurationDTO) {
       buffer.putUint8(153);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePayShippingMethodUpdateDTO) {
+    } else if (value is BillingAddressModeDTO) {
       buffer.putUint8(154);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePayShippingContactUpdateDTO) {
+    } else if (value is CardConfigurationDTO) {
       buffer.putUint8(155);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePayCouponCodeUpdateDTO) {
+    } else if (value is SoftwareInfoDTO) {
       buffer.putUint8(156);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePayButtonStyleDTO) {
+    } else if (value is MerchantInfoDTO) {
       buffer.putUint8(157);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePayConfigurationDTO) {
+    } else if (value is BillingAddressParametersDTO) {
       buffer.putUint8(158);
       writeValue(buffer, value.encode());
-    } else if (value is ApplePayCallbacksDTO) {
+    } else if (value is IssuerCountryCodesDTO) {
       buffer.putUint8(159);
       writeValue(buffer, value.encode());
-    } else if (value is CardCallbacksDTO) {
+    } else if (value is GooglePayAllowedCardDTO) {
       buffer.putUint8(160);
       writeValue(buffer, value.encode());
-    } else if (value is CheckoutCallbacksDTO) {
+    } else if (value is GooglePayAllowedPaymentMethodsDTO) {
       buffer.putUint8(161);
       writeValue(buffer, value.encode());
-    } else if (value is CheckoutConfigurationDTO) {
+    } else if (value is GooglePayButtonAppearanceDTO) {
       buffer.putUint8(162);
       writeValue(buffer, value.encode());
-    } else if (value is CheckoutSetupResultDTO) {
+    } else if (value is ShippingAddressParametersDTO) {
       buffer.putUint8(163);
       writeValue(buffer, value.encode());
-    } else if (value is BeforeSubmitDataDTO) {
+    } else if (value is GooglePayConfigurationDTO) {
       buffer.putUint8(164);
       writeValue(buffer, value.encode());
-    } else if (value is BeforeSubmitResultDTO) {
+    } else if (value is ApplePayContactDTO) {
       buffer.putUint8(165);
       writeValue(buffer, value.encode());
-    } else if (value is AddressDTO) {
+    } else if (value is ApplePaySummaryItemDTO) {
       buffer.putUint8(166);
       writeValue(buffer, value.encode());
-    } else if (value is ShopperNameDTO) {
+    } else if (value is ApplePayShippingMethodDTO) {
       buffer.putUint8(167);
       writeValue(buffer, value.encode());
-    } else if (value is ActionComponentDataDTO) {
+    } else if (value is ApplePayPaymentErrorDTO) {
       buffer.putUint8(168);
       writeValue(buffer, value.encode());
-    } else if (value is AdditionalDetailsResultDTO) {
+    } else if (value is ApplePayAuthorizedPaymentDTO) {
       buffer.putUint8(169);
       writeValue(buffer, value.encode());
-    } else if (value is AdvancedCheckoutResultDTO) {
+    } else if (value is ApplePayAuthorizationResultDTO) {
       buffer.putUint8(170);
       writeValue(buffer, value.encode());
-    } else if (value is UnencryptedCardDTO) {
+    } else if (value is ApplePayShippingMethodUpdateDTO) {
       buffer.putUint8(171);
       writeValue(buffer, value.encode());
-    } else if (value is EncryptedCardDTO) {
+    } else if (value is ApplePayShippingContactUpdateDTO) {
       buffer.putUint8(172);
       writeValue(buffer, value.encode());
-    } else if (value is BinLookupBrandDTO) {
+    } else if (value is ApplePayCouponCodeUpdateDTO) {
       buffer.putUint8(173);
       writeValue(buffer, value.encode());
-    } else if (value is BinLookupDataDTO) {
+    } else if (value is ApplePayPaymentMethodDTO) {
       buffer.putUint8(174);
       writeValue(buffer, value.encode());
-    } else if (value is CheckoutEventDTO) {
+    } else if (value is ApplePayPaymentMethodUpdateDTO) {
       buffer.putUint8(175);
       writeValue(buffer, value.encode());
-    } else if (value is CheckoutPaymentViewParamsDTO) {
+    } else if (value is ApplePayButtonAppearanceDTO) {
       buffer.putUint8(176);
+      writeValue(buffer, value.encode());
+    } else if (value is ApplePayConfigurationDTO) {
+      buffer.putUint8(177);
+      writeValue(buffer, value.encode());
+    } else if (value is ApplePayCallbacksDTO) {
+      buffer.putUint8(178);
+      writeValue(buffer, value.encode());
+    } else if (value is CardCallbacksDTO) {
+      buffer.putUint8(179);
+      writeValue(buffer, value.encode());
+    } else if (value is CheckoutCallbacksDTO) {
+      buffer.putUint8(180);
+      writeValue(buffer, value.encode());
+    } else if (value is CheckoutConfigurationDTO) {
+      buffer.putUint8(181);
+      writeValue(buffer, value.encode());
+    } else if (value is CardPaymentMethodDetailsDTO) {
+      buffer.putUint8(182);
+      writeValue(buffer, value.encode());
+    } else if (value is RegularPaymentMethodDTO) {
+      buffer.putUint8(183);
+      writeValue(buffer, value.encode());
+    } else if (value is StoredCardPaymentMethodDetailsDTO) {
+      buffer.putUint8(184);
+      writeValue(buffer, value.encode());
+    } else if (value is StoredPaymentMethodDTO) {
+      buffer.putUint8(185);
+      writeValue(buffer, value.encode());
+    } else if (value is CheckoutSetupResultDTO) {
+      buffer.putUint8(186);
+      writeValue(buffer, value.encode());
+    } else if (value is BeforeSubmitDataDTO) {
+      buffer.putUint8(187);
+      writeValue(buffer, value.encode());
+    } else if (value is BeforeSubmitResultDTO) {
+      buffer.putUint8(188);
+      writeValue(buffer, value.encode());
+    } else if (value is AddressDTO) {
+      buffer.putUint8(189);
+      writeValue(buffer, value.encode());
+    } else if (value is ShopperNameDTO) {
+      buffer.putUint8(190);
+      writeValue(buffer, value.encode());
+    } else if (value is ActionComponentDataDTO) {
+      buffer.putUint8(191);
+      writeValue(buffer, value.encode());
+    } else if (value is AdditionalDetailsResultDTO) {
+      buffer.putUint8(192);
+      writeValue(buffer, value.encode());
+    } else if (value is AdvancedCheckoutResultDTO) {
+      buffer.putUint8(193);
+      writeValue(buffer, value.encode());
+    } else if (value is CheckoutCardDTO) {
+      buffer.putUint8(194);
+      writeValue(buffer, value.encode());
+    } else if (value is CheckoutEncryptedCardDTO) {
+      buffer.putUint8(195);
+      writeValue(buffer, value.encode());
+    } else if (value is BinLookupBrandDTO) {
+      buffer.putUint8(196);
+      writeValue(buffer, value.encode());
+    } else if (value is BinLookupDataDTO) {
+      buffer.putUint8(197);
+      writeValue(buffer, value.encode());
+    } else if (value is CheckoutEventDTO) {
+      buffer.putUint8(198);
+      writeValue(buffer, value.encode());
+    } else if (value is CheckoutPaymentViewParamsDTO) {
+      buffer.putUint8(199);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -2393,110 +3462,164 @@ class _PigeonCodec extends StandardMessageCodec {
         return value == null ? null : EnvironmentDTO.values[value];
       case 130:
         final int? value = readValue(buffer) as int?;
-        return value == null ? null : BillingAddressModeDTO.values[value];
+        return value == null ? null : BillingAddressModeTypeDTO.values[value];
       case 131:
         final int? value = readValue(buffer) as int?;
-        return value == null ? null : FieldVisibilityDTO.values[value];
+        return value == null ? null : CheckoutLogLevelDTO.values[value];
       case 132:
         final int? value = readValue(buffer) as int?;
-        return value == null ? null : GooglePayEnvironmentDTO.values[value];
+        return value == null ? null : CheckoutEncryptorFieldDTO.values[value];
       case 133:
         final int? value = readValue(buffer) as int?;
-        return value == null ? null : TotalPriceStatusDTO.values[value];
+        return value == null ? null : CheckoutFieldVisibilityDTO.values[value];
       case 134:
         final int? value = readValue(buffer) as int?;
-        return value == null ? null : ApplePayShippingTypeDTO.values[value];
+        return value == null ? null : GooglePayEnvironmentDTO.values[value];
       case 135:
+        final int? value = readValue(buffer) as int?;
+        return value == null ? null : TotalPriceStatusDTO.values[value];
+      case 136:
+        final int? value = readValue(buffer) as int?;
+        return value == null ? null : GooglePayButtonThemeDTO.values[value];
+      case 137:
+        final int? value = readValue(buffer) as int?;
+        return value == null ? null : GooglePayButtonTypeDTO.values[value];
+      case 138:
+        final int? value = readValue(buffer) as int?;
+        return value == null ? null : IssuerCountryCodesTypeDTO.values[value];
+      case 139:
+        final int? value = readValue(buffer) as int?;
+        return value == null ? null : ApplePayShippingTypeDTO.values[value];
+      case 140:
         final int? value = readValue(buffer) as int?;
         return value == null
             ? null
             : ApplePayMerchantCapabilityDTO.values[value];
-      case 136:
+      case 141:
         final int? value = readValue(buffer) as int?;
         return value == null ? null : ApplePaySummaryItemTypeDTO.values[value];
-      case 137:
+      case 142:
         final int? value = readValue(buffer) as int?;
         return value == null ? null : ApplePayPaymentErrorTypeDTO.values[value];
-      case 138:
+      case 143:
         final int? value = readValue(buffer) as int?;
-        return value == null ? null : ApplePayButtonThemeDTO.values[value];
-      case 139:
+        return value == null
+            ? null
+            : ApplePayPaymentMethodTypeDTO.values[value];
+      case 144:
+        final int? value = readValue(buffer) as int?;
+        return value == null ? null : ApplePayButtonStyleDTO.values[value];
+      case 145:
         final int? value = readValue(buffer) as int?;
         return value == null ? null : ApplePayButtonTypeDTO.values[value];
-      case 140:
+      case 146:
         final int? value = readValue(buffer) as int?;
         return value == null ? null : CheckoutEventTypeDTO.values[value];
-      case 141:
-        return SessionResponseDTO.decode(readValue(buffer)!);
-      case 142:
-        return AmountDTO.decode(readValue(buffer)!);
-      case 143:
-        return AnalyticsConfigurationDTO.decode(readValue(buffer)!);
-      case 144:
-        return CardConfigurationDTO.decode(readValue(buffer)!);
-      case 145:
-        return MerchantInfoDTO.decode(readValue(buffer)!);
-      case 146:
-        return ShippingAddressParametersDTO.decode(readValue(buffer)!);
       case 147:
-        return GooglePayConfigurationDTO.decode(readValue(buffer)!);
+        return SessionResponseDTO.decode(readValue(buffer)!);
       case 148:
-        return ApplePayContactDTO.decode(readValue(buffer)!);
+        return AmountDTO.decode(readValue(buffer)!);
       case 149:
-        return ApplePaySummaryItemDTO.decode(readValue(buffer)!);
+        return AnalyticsConfigurationDTO.decode(readValue(buffer)!);
       case 150:
-        return ApplePayShippingMethodDTO.decode(readValue(buffer)!);
+        return CheckoutColorsDTO.decode(readValue(buffer)!);
       case 151:
-        return ApplePayPaymentErrorDTO.decode(readValue(buffer)!);
+        return CheckoutThemeDTO.decode(readValue(buffer)!);
       case 152:
-        return ApplePayAuthorizedPaymentDTO.decode(readValue(buffer)!);
+        return DropInConfigurationDTO.decode(readValue(buffer)!);
       case 153:
-        return ApplePayAuthorizationResultDTO.decode(readValue(buffer)!);
+        return AuthenticationConfigurationDTO.decode(readValue(buffer)!);
       case 154:
-        return ApplePayShippingMethodUpdateDTO.decode(readValue(buffer)!);
+        return BillingAddressModeDTO.decode(readValue(buffer)!);
       case 155:
-        return ApplePayShippingContactUpdateDTO.decode(readValue(buffer)!);
+        return CardConfigurationDTO.decode(readValue(buffer)!);
       case 156:
-        return ApplePayCouponCodeUpdateDTO.decode(readValue(buffer)!);
+        return SoftwareInfoDTO.decode(readValue(buffer)!);
       case 157:
-        return ApplePayButtonStyleDTO.decode(readValue(buffer)!);
+        return MerchantInfoDTO.decode(readValue(buffer)!);
       case 158:
-        return ApplePayConfigurationDTO.decode(readValue(buffer)!);
+        return BillingAddressParametersDTO.decode(readValue(buffer)!);
       case 159:
-        return ApplePayCallbacksDTO.decode(readValue(buffer)!);
+        return IssuerCountryCodesDTO.decode(readValue(buffer)!);
       case 160:
-        return CardCallbacksDTO.decode(readValue(buffer)!);
+        return GooglePayAllowedCardDTO.decode(readValue(buffer)!);
       case 161:
-        return CheckoutCallbacksDTO.decode(readValue(buffer)!);
+        return GooglePayAllowedPaymentMethodsDTO.decode(readValue(buffer)!);
       case 162:
-        return CheckoutConfigurationDTO.decode(readValue(buffer)!);
+        return GooglePayButtonAppearanceDTO.decode(readValue(buffer)!);
       case 163:
-        return CheckoutSetupResultDTO.decode(readValue(buffer)!);
+        return ShippingAddressParametersDTO.decode(readValue(buffer)!);
       case 164:
-        return BeforeSubmitDataDTO.decode(readValue(buffer)!);
+        return GooglePayConfigurationDTO.decode(readValue(buffer)!);
       case 165:
-        return BeforeSubmitResultDTO.decode(readValue(buffer)!);
+        return ApplePayContactDTO.decode(readValue(buffer)!);
       case 166:
-        return AddressDTO.decode(readValue(buffer)!);
+        return ApplePaySummaryItemDTO.decode(readValue(buffer)!);
       case 167:
-        return ShopperNameDTO.decode(readValue(buffer)!);
+        return ApplePayShippingMethodDTO.decode(readValue(buffer)!);
       case 168:
-        return ActionComponentDataDTO.decode(readValue(buffer)!);
+        return ApplePayPaymentErrorDTO.decode(readValue(buffer)!);
       case 169:
-        return AdditionalDetailsResultDTO.decode(readValue(buffer)!);
+        return ApplePayAuthorizedPaymentDTO.decode(readValue(buffer)!);
       case 170:
-        return AdvancedCheckoutResultDTO.decode(readValue(buffer)!);
+        return ApplePayAuthorizationResultDTO.decode(readValue(buffer)!);
       case 171:
-        return UnencryptedCardDTO.decode(readValue(buffer)!);
+        return ApplePayShippingMethodUpdateDTO.decode(readValue(buffer)!);
       case 172:
-        return EncryptedCardDTO.decode(readValue(buffer)!);
+        return ApplePayShippingContactUpdateDTO.decode(readValue(buffer)!);
       case 173:
-        return BinLookupBrandDTO.decode(readValue(buffer)!);
+        return ApplePayCouponCodeUpdateDTO.decode(readValue(buffer)!);
       case 174:
-        return BinLookupDataDTO.decode(readValue(buffer)!);
+        return ApplePayPaymentMethodDTO.decode(readValue(buffer)!);
       case 175:
-        return CheckoutEventDTO.decode(readValue(buffer)!);
+        return ApplePayPaymentMethodUpdateDTO.decode(readValue(buffer)!);
       case 176:
+        return ApplePayButtonAppearanceDTO.decode(readValue(buffer)!);
+      case 177:
+        return ApplePayConfigurationDTO.decode(readValue(buffer)!);
+      case 178:
+        return ApplePayCallbacksDTO.decode(readValue(buffer)!);
+      case 179:
+        return CardCallbacksDTO.decode(readValue(buffer)!);
+      case 180:
+        return CheckoutCallbacksDTO.decode(readValue(buffer)!);
+      case 181:
+        return CheckoutConfigurationDTO.decode(readValue(buffer)!);
+      case 182:
+        return CardPaymentMethodDetailsDTO.decode(readValue(buffer)!);
+      case 183:
+        return RegularPaymentMethodDTO.decode(readValue(buffer)!);
+      case 184:
+        return StoredCardPaymentMethodDetailsDTO.decode(readValue(buffer)!);
+      case 185:
+        return StoredPaymentMethodDTO.decode(readValue(buffer)!);
+      case 186:
+        return CheckoutSetupResultDTO.decode(readValue(buffer)!);
+      case 187:
+        return BeforeSubmitDataDTO.decode(readValue(buffer)!);
+      case 188:
+        return BeforeSubmitResultDTO.decode(readValue(buffer)!);
+      case 189:
+        return AddressDTO.decode(readValue(buffer)!);
+      case 190:
+        return ShopperNameDTO.decode(readValue(buffer)!);
+      case 191:
+        return ActionComponentDataDTO.decode(readValue(buffer)!);
+      case 192:
+        return AdditionalDetailsResultDTO.decode(readValue(buffer)!);
+      case 193:
+        return AdvancedCheckoutResultDTO.decode(readValue(buffer)!);
+      case 194:
+        return CheckoutCardDTO.decode(readValue(buffer)!);
+      case 195:
+        return CheckoutEncryptedCardDTO.decode(readValue(buffer)!);
+      case 196:
+        return BinLookupBrandDTO.decode(readValue(buffer)!);
+      case 197:
+        return BinLookupDataDTO.decode(readValue(buffer)!);
+      case 198:
+        return CheckoutEventDTO.decode(readValue(buffer)!);
+      case 199:
         return CheckoutPaymentViewParamsDTO.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -2610,6 +3733,38 @@ class CheckoutHostApi {
     }
   }
 
+  Future<bool> isPaymentMethodAvailable(
+      String checkoutId, String paymentMethodId) async {
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.isPaymentMethodAvailable$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[checkoutId, paymentMethodId]);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else if (pigeonVar_replyList[0] == null) {
+      throw PlatformException(
+        code: 'null-error',
+        message: 'Host platform returned null value for non-null return value.',
+      );
+    } else {
+      return (pigeonVar_replyList[0] as bool?)!;
+    }
+  }
+
   Future<void> startDropIn(String checkoutId) async {
     final String pigeonVar_channelName =
         'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.startDropIn$pigeonVar_messageChannelSuffix';
@@ -2668,9 +3823,9 @@ class CheckoutHostApi {
     }
   }
 
-  Future<void> enableConsoleLogging(bool enabled) async {
+  Future<void> setLogLevel(CheckoutLogLevelDTO level) async {
     final String pigeonVar_channelName =
-        'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.enableConsoleLogging$pigeonVar_messageChannelSuffix';
+        'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.setLogLevel$pigeonVar_messageChannelSuffix';
     final BasicMessageChannel<Object?> pigeonVar_channel =
         BasicMessageChannel<Object?>(
       pigeonVar_channelName,
@@ -2678,7 +3833,7 @@ class CheckoutHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture =
-        pigeonVar_channel.send(<Object?>[enabled]);
+        pigeonVar_channel.send(<Object?>[level]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2694,8 +3849,8 @@ class CheckoutHostApi {
     }
   }
 
-  Future<EncryptedCardDTO> encryptCard(
-      UnencryptedCardDTO card, String publicKey) async {
+  Future<CheckoutEncryptedCardDTO> encryptCard(
+      CheckoutCardDTO card, String publicKey) async {
     final String pigeonVar_channelName =
         'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.encryptCard$pigeonVar_messageChannelSuffix';
     final BasicMessageChannel<Object?> pigeonVar_channel =
@@ -2722,13 +3877,14 @@ class CheckoutHostApi {
         message: 'Host platform returned null value for non-null return value.',
       );
     } else {
-      return (pigeonVar_replyList[0] as EncryptedCardDTO?)!;
+      return (pigeonVar_replyList[0] as CheckoutEncryptedCardDTO?)!;
     }
   }
 
-  Future<String> encryptBin(String bin, String publicKey) async {
+  Future<String> encryptField(
+      CheckoutEncryptorFieldDTO field, String value, String publicKey) async {
     final String pigeonVar_channelName =
-        'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.encryptBin$pigeonVar_messageChannelSuffix';
+        'dev.flutter.pigeon.adyen_checkout.CheckoutHostApi.encryptField$pigeonVar_messageChannelSuffix';
     final BasicMessageChannel<Object?> pigeonVar_channel =
         BasicMessageChannel<Object?>(
       pigeonVar_channelName,
@@ -2736,7 +3892,7 @@ class CheckoutHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture =
-        pigeonVar_channel.send(<Object?>[bin, publicKey]);
+        pigeonVar_channel.send(<Object?>[field, value, publicKey]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2973,6 +4129,11 @@ abstract class CheckoutCallbacksFlutterApi {
       String couponCode,
       List<ApplePaySummaryItemDTO> currentSummaryItems);
 
+  Future<ApplePayPaymentMethodUpdateDTO> onApplePaySelectPaymentMethod(
+      String checkoutId,
+      ApplePayPaymentMethodDTO paymentMethod,
+      List<ApplePaySummaryItemDTO> currentSummaryItems);
+
   Future<ApplePayAuthorizationResultDTO> onApplePayAuthorize(
       String checkoutId, ApplePayAuthorizedPaymentDTO payment);
 
@@ -3123,6 +4284,45 @@ abstract class CheckoutCallbacksFlutterApi {
             final ApplePayCouponCodeUpdateDTO output =
                 await api.onApplePayChangeCouponCode(
                     arg_checkoutId!, arg_couponCode!, arg_currentSummaryItems!);
+            return wrapResponse(result: output);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          } catch (e) {
+            return wrapResponse(
+                error: PlatformException(code: 'error', message: e.toString()));
+          }
+        });
+      }
+    }
+    {
+      final BasicMessageChannel<
+          Object?> pigeonVar_channel = BasicMessageChannel<
+              Object?>(
+          'dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePaySelectPaymentMethod$messageChannelSuffix',
+          pigeonChannelCodec,
+          binaryMessenger: binaryMessenger);
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          assert(message != null,
+              'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePaySelectPaymentMethod was null.');
+          final List<Object?> args = (message as List<Object?>?)!;
+          final String? arg_checkoutId = (args[0] as String?);
+          assert(arg_checkoutId != null,
+              'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePaySelectPaymentMethod was null, expected non-null String.');
+          final ApplePayPaymentMethodDTO? arg_paymentMethod =
+              (args[1] as ApplePayPaymentMethodDTO?);
+          assert(arg_paymentMethod != null,
+              'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePaySelectPaymentMethod was null, expected non-null ApplePayPaymentMethodDTO.');
+          final List<ApplePaySummaryItemDTO>? arg_currentSummaryItems =
+              (args[2] as List<Object?>?)?.cast<ApplePaySummaryItemDTO>();
+          assert(arg_currentSummaryItems != null,
+              'Argument for dev.flutter.pigeon.adyen_checkout.CheckoutCallbacksFlutterApi.onApplePaySelectPaymentMethod was null, expected non-null List<ApplePaySummaryItemDTO>.');
+          try {
+            final ApplePayPaymentMethodUpdateDTO output =
+                await api.onApplePaySelectPaymentMethod(arg_checkoutId!,
+                    arg_paymentMethod!, arg_currentSummaryItems!);
             return wrapResponse(result: output);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);

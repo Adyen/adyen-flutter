@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -10,7 +9,7 @@ import '../checkout_runtime.dart';
 import '../common/model/checkout.dart';
 import '../common/model/checkout_error.dart';
 import '../common/model/payment_method.dart';
-import '../common/model/stored_payment_method.dart';
+import '../common/model/payment_method_types.dart';
 import '../generated/platform_api.g.dart';
 import '../util/constants.dart';
 import 'platform/android_platform_view.dart';
@@ -57,15 +56,17 @@ class _CheckoutPaymentComponentState extends State<CheckoutPaymentComponent> {
   @override
   void didUpdateWidget(CheckoutPaymentComponent oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // The native view is recreated only when the checkout, the payment method
+    // id or the controller changes.
+    final checkoutChanged =
+        checkoutIdOf(oldWidget.checkout) != checkoutIdOf(widget.checkout);
     final paymentMethodChanged =
-        !identical(oldWidget.paymentMethod, widget.paymentMethod) &&
-            jsonEncode(oldWidget.paymentMethod.data) !=
-                jsonEncode(widget.paymentMethod.data);
-    if (oldWidget.checkout.id != widget.checkout.id ||
+        oldWidget.paymentMethod.id != widget.paymentMethod.id;
+    if (checkoutChanged ||
         paymentMethodChanged ||
         oldWidget.controller != widget.controller) {
       _detach(
-        checkout: oldWidget.checkout,
+        checkoutId: checkoutIdOf(oldWidget.checkout),
         ownController:
             oldWidget.controller == null ? _effectiveController : null,
       );
@@ -86,7 +87,7 @@ class _CheckoutPaymentComponentState extends State<CheckoutPaymentComponent> {
   @override
   void dispose() {
     _detach(
-      checkout: widget.checkout,
+      checkoutId: checkoutIdOf(widget.checkout),
       ownController: widget.controller == null ? _effectiveController : null,
     );
     super.dispose();
@@ -98,35 +99,35 @@ class _CheckoutPaymentComponentState extends State<CheckoutPaymentComponent> {
     _viewportHeight = null;
     _hasError = false;
     _effectiveController = widget.controller ?? CheckoutController();
+    final checkoutId = checkoutIdOf(widget.checkout);
     attachCheckoutController(
       _effectiveController,
-      () => _runtime.submitComponent(widget.checkout.id, _componentId),
+      () => _runtime.submitComponent(checkoutId, _componentId),
     );
     _eventSubscription = _runtime.events
         .where(
           (event) =>
-              event.checkoutId == widget.checkout.id &&
+              event.checkoutId == checkoutId &&
               event.componentId == _componentId,
         )
         .listen(_handleEvent);
   }
 
   void _detach({
-    required Checkout checkout,
+    required String checkoutId,
     required CheckoutController? ownController,
   }) {
     unawaited(_eventSubscription.cancel());
-    _runtime.disposeComponent(checkout.id, _componentId);
+    _runtime.disposeComponent(checkoutId, _componentId);
     detachCheckoutController(_effectiveController);
     ownController?.dispose();
   }
 
   Widget _buildComponentWidget() {
     final creationParams = CheckoutPaymentViewParamsDTO(
-      checkoutId: widget.checkout.id,
+      checkoutId: checkoutIdOf(widget.checkout),
       componentId: _componentId,
-      paymentMethodJson: jsonEncode(widget.paymentMethod.data),
-      isStoredPaymentMethod: widget.paymentMethod is StoredPaymentMethod,
+      paymentMethodId: widget.paymentMethod.id,
     );
 
     switch (defaultTargetPlatform) {
@@ -154,8 +155,8 @@ class _CheckoutPaymentComponentState extends State<CheckoutPaymentComponent> {
   double get _initialViewHeight {
     if (widget.paymentMethod is StoredPaymentMethod) return 80;
     return switch (widget.paymentMethod.type) {
-      'scheme' => 320,
-      'blik' => 220,
+      PaymentMethodTypes.scheme => 320,
+      PaymentMethodTypes.blik => 220,
       // Button-only components are the common case on the v6 generic path;
       // unknown interactive methods grow from here instead of collapsing.
       _ => 64,
@@ -181,10 +182,10 @@ class _CheckoutPaymentComponentState extends State<CheckoutPaymentComponent> {
   void _handleReady(bool? requiresUserInteraction) {
     if (requiresUserInteraction == null) return;
     final needsController =
-        _runtime.requiresExternalController(widget.checkout.id);
+        _runtime.requiresExternalController(checkoutIdOf(widget.checkout));
     if (needsController && widget.controller == null) {
       _runtime.reportComponentFailure(
-        widget.checkout.id,
+        checkoutIdOf(widget.checkout),
         const CheckoutError(
           code: CheckoutError.missingControllerCode,
           message:

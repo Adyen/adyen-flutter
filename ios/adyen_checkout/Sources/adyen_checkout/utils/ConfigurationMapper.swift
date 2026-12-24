@@ -1,10 +1,12 @@
 import Adyen
+import AdyenActions
 import AdyenCard
 import AdyenCheckout
 import AdyenComponents
+import AdyenDropIn
 import AdyenEncryption
+import AdyenUI
 import Foundation
-import PassKit
 
 extension EnvironmentDTO {
     func toNativeEnvironment() -> Adyen.Environment {
@@ -28,20 +30,34 @@ extension AmountDTO {
 
 extension CheckoutConfigurationDTO {
     func toCheckoutConfiguration() throws -> AdyenCheckout.CheckoutConfiguration {
-        let nativeApplePayConfiguration = try applePayConfiguration.map {
-            try mapApplePayConfiguration(
-                dto: $0,
-                amount: $0.amount.toNativeAmount(),
-                countryCode: $0.countryCode
-            )
+        let nativeTheme = theme?.toNativeTheme()
+        let nativeCard = card?.toNativeConfiguration()
+        let nativeApplePay = try applePay.map {
+            try mapApplePayConfiguration(dto: $0, amount: $0.amount.toNativeAmount(), countryCode: $0.countryCode)
         }
-        let configuration = try makeCheckoutConfiguration(
+        let nativeDropIn = dropIn?.toNativeConfiguration()
+        let nativeAuthentication = try authentication?.toNativeConfiguration(theme: nativeTheme)
+        var configuration = try AdyenCheckout.CheckoutConfiguration(
             environment: environment.toNativeEnvironment(),
             clientKey: clientKey,
-            analyticsEnabled: analyticsConfiguration.enabled,
-            card: cardConfiguration?.toNativeConfiguration(),
-            applePay: nativeApplePayConfiguration
-        )
+            analyticsConfiguration: AnalyticsConfiguration(isEnabled: analyticsConfiguration.isEnabled)
+        ) {
+            if let nativeCard {
+                nativeCard
+            }
+            if let nativeApplePay {
+                nativeApplePay
+            }
+            if let nativeDropIn {
+                nativeDropIn
+            }
+            if let nativeAuthentication {
+                nativeAuthentication
+            }
+        }
+        if let nativeTheme {
+            configuration = configuration.theme(nativeTheme)
+        }
         return configuration.showsSubmitButton(showSubmitButton)
     }
 }
@@ -53,55 +69,12 @@ extension CheckoutConfigurationDTO {
         callbacksApi: CheckoutCallbacksFlutterApi,
         checkoutId: String
     ) -> ApplePayCallbacks? {
-        guard let callbacks, let applePayConfiguration else { return nil }
+        guard let callbacks, let applePay else { return nil }
         return callbacks.makeCallbacks(
             callbacksApi: callbacksApi,
             checkoutId: checkoutId,
-            currencyCode: applePayConfiguration.amount.currency
+            currencyCode: applePay.amount.currency
         )
-    }
-}
-
-private func makeCheckoutConfiguration(
-    environment: Adyen.Environment,
-    clientKey: String,
-    analyticsEnabled: Bool,
-    card: AdyenCard.CardConfiguration?,
-    applePay: ApplePayConfiguration?
-) throws -> AdyenCheckout.CheckoutConfiguration {
-    let analyticsConfiguration = AnalyticsConfiguration(isEnabled: analyticsEnabled)
-    switch (card, applePay) {
-    case let (card?, applePay?):
-        return try AdyenCheckout.CheckoutConfiguration(
-            environment: environment,
-            clientKey: clientKey,
-            analyticsConfiguration: analyticsConfiguration
-        ) {
-            card
-            applePay
-        }
-    case let (card?, nil):
-        return try AdyenCheckout.CheckoutConfiguration(
-            environment: environment,
-            clientKey: clientKey,
-            analyticsConfiguration: analyticsConfiguration
-        ) {
-            card
-        }
-    case let (nil, applePay?):
-        return try AdyenCheckout.CheckoutConfiguration(
-            environment: environment,
-            clientKey: clientKey,
-            analyticsConfiguration: analyticsConfiguration
-        ) {
-            applePay
-        }
-    case (nil, nil):
-        return try AdyenCheckout.CheckoutConfiguration(
-            environment: environment,
-            clientKey: clientKey,
-            analyticsConfiguration: analyticsConfiguration
-        ) {}
     }
 }
 
@@ -110,25 +83,29 @@ extension CardConfigurationDTO {
         CardConfiguration()
             .billingAddressMode(billingAddressMode.toNativeBillingAddressMode())
             .koreanAuthenticationVisibility(koreanAuthenticationVisibility.toNativeFieldVisibility())
+            .socialSecurityNumberVisibility(socialSecurityNumberVisibility.toNativeFieldVisibility())
             .showCardholderName(showCardholderName)
+            .showCardScanner(showCardScanner)
             .showSecurityCode(showSecurityCode)
             .showSecurityCodeForStoredCard(showSecurityCodeForStoredCard)
             .showStorePaymentMethod(showStorePaymentMethod)
             .supportedCardBrands(supportedCardBrands?.map { CardBrand(rawValue: $0) })
     }
-
 }
 
 extension BillingAddressModeDTO {
     func toNativeBillingAddressMode() -> AdyenCard.BillingAddressMode {
-        switch self {
+        let hiddenBrands = Set(hideForCardBrands.map { CardBrand(rawValue: $0) })
+        switch type {
         case .none: return .none
-        case .postalCode: return .postalCode()
+        case .postalCode: return .postalCode(hideForCardBrands: hiddenBrands)
+        case .full:
+            return .full(supportedCountryCodes: Set(supportedCountryCodes), hideForCardBrands: hiddenBrands)
         }
     }
 }
 
-extension FieldVisibilityDTO {
+extension CheckoutFieldVisibilityDTO {
     func toNativeFieldVisibility() -> Adyen.CheckoutFieldVisibility {
         switch self {
         case .show: return .show
@@ -138,11 +115,35 @@ extension FieldVisibilityDTO {
     }
 }
 
-extension UnencryptedCardDTO {
+extension DropInConfigurationDTO {
+    func toNativeConfiguration() -> AdyenDropIn.DropInConfiguration {
+        DropInConfiguration()
+            .hideStoredPaymentMethods(hideStoredPaymentMethods)
+            .startWithLastStoredPaymentMethod(startWithLastStoredPaymentMethod)
+    }
+}
+
+extension AuthenticationConfigurationDTO {
+    func toNativeConfiguration(theme: CheckoutTheme?) throws -> AdyenActions.AuthenticationConfiguration {
+        var configuration = AuthenticationConfiguration(theme: theme ?? .default)
+        if let requestorAppURL = threeDSRequestorAppURL {
+            guard let url = URL(string: requestorAppURL), url.scheme != nil else {
+                throw CheckoutError(
+                    code: .invalidConfiguration,
+                    message: "The threeDSRequestorAppURL is not a valid URL: \(requestorAppURL)."
+                )
+            }
+            configuration = configuration.requestorAppURL(url)
+        }
+        return configuration
+    }
+}
+
+extension CheckoutCardDTO {
     func toCard() -> CheckoutCard {
         CheckoutCard(
-            number: cardNumber,
-            securityCode: cvc,
+            number: number,
+            securityCode: securityCode,
             expiryMonth: expiryMonth,
             expiryYear: expiryYear
         )
@@ -150,12 +151,26 @@ extension UnencryptedCardDTO {
 }
 
 extension CheckoutEncryptedCard {
-    func toDTO() -> EncryptedCardDTO {
-        EncryptedCardDTO(
+    func toDTO() -> CheckoutEncryptedCardDTO {
+        CheckoutEncryptedCardDTO(
             encryptedCardNumber: number,
             encryptedExpiryMonth: expiryMonth,
             encryptedExpiryYear: expiryYear,
             encryptedSecurityCode: securityCode
         )
+    }
+}
+
+extension CheckoutEncryptorFieldDTO {
+    func toNativeField() -> CheckoutEncryptor.Field {
+        switch self {
+        case .cardNumber: return .cardNumber
+        case .expiryMonth: return .expiryMonth
+        case .expiryYear: return .expiryYear
+        case .securityCode: return .securityCode
+        case .kcpPassword: return .kcpPassword
+        case .bankAccountNumber: return .bankAccountNumber
+        case .bankRoutingNumber: return .bankRoutingNumber
+        }
     }
 }

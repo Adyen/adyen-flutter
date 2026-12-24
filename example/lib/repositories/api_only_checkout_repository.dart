@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:adyen_checkout/adyen_checkout.dart';
 import 'package:adyen_checkout_example/config.dart';
 import 'package:adyen_checkout_example/network/service.dart';
@@ -5,8 +7,8 @@ import 'package:adyen_checkout_example/settings/settings_notifier.dart';
 import 'package:flutter/foundation.dart';
 
 /// Backs the API-only (custom card / CSE) screen: it calls the payments
-/// endpoint directly and resolves any returned action via the action-only
-/// [AdyenCheckout.instance.handleAction].
+/// endpoint directly and resolves any returned action via an action-only
+/// checkout ([Checkout.setupActionOnly]).
 class ApiOnlyCheckoutRepository {
   final Service service;
   final SettingsNotifier settingsNotifier;
@@ -31,19 +33,18 @@ class ApiOnlyCheckoutRepository {
     return CheckoutConfiguration(
       environment: Config.environment,
       clientKey: Config.clientKey,
-      cardConfiguration: const CardConfiguration(
+      card: const CardConfiguration(
         showCardholderName: true,
         showStorePaymentMethod: false,
-        showSupportedCardBrandLogos: true,
       ),
-      googlePayConfiguration: defaultTargetPlatform == TargetPlatform.android
+      googlePay: defaultTargetPlatform == TargetPlatform.android
           ? GooglePayConfiguration(
               googlePayEnvironment: Config.googlePayEnvironment,
               countryCode: settings.countryCode,
-              emailRequired: true,
+              isEmailRequired: true,
             )
           : null,
-      applePayConfiguration: defaultTargetPlatform == TargetPlatform.iOS &&
+      applePay: defaultTargetPlatform == TargetPlatform.iOS &&
               Config.merchantId.isNotEmpty
           ? ApplePayConfiguration(
               merchantId: Config.merchantId,
@@ -57,10 +58,9 @@ class ApiOnlyCheckoutRepository {
                   type: ApplePaySummaryItemType.definite,
                 ),
               ],
-              buttonStyle:
-                  const ApplePayButtonStyle(type: ApplePayButtonType.buy),
-              buttonWidth: 200,
-              buttonHeight: 48,
+              buttonAppearance: const ApplePayButtonAppearance(
+                buttonType: ApplePayButtonType.buy,
+              ),
             )
           : null,
     );
@@ -75,14 +75,24 @@ class ApiOnlyCheckoutRepository {
     );
   }
 
+  /// Runs [actionJson] in an action-only checkout and completes with its result.
+  ///
+  /// The action-only API reports results through callbacks. This method bridges them to a future, so setup errors and
+  /// action failures complete the future with a `CheckoutError`.
   Future<AdvancedCheckoutResult> handleAction({
     required Map<String, dynamic> actionJson,
-    required Future<AdditionalDetailsResult> Function(ActionComponentData data)
-        onAdditionalDetails,
-  }) =>
-      AdyenCheckout.instance.handleAction(
-        action: Action.fromJson(actionJson),
-        configuration: buildConfiguration(),
+    required AdditionalDetailsCallback onAdditionalDetails,
+  }) async {
+    final result = Completer<AdvancedCheckoutResult>();
+    final checkout = await Checkout.setupActionOnly(
+      configuration: buildConfiguration(),
+      callbacks: ActionOnlyCheckoutCallbacks(
         onAdditionalDetails: onAdditionalDetails,
-      );
+        onComplete: (advancedResult) => result.complete(advancedResult),
+        onFailure: (error) => result.completeError(error),
+      ),
+    );
+    checkout.handle(Action.fromJson(actionJson));
+    return result.future;
+  }
 }
