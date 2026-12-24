@@ -25,6 +25,7 @@ class CardSessionComponent extends BaseCardComponent
     super.adyenLogger,
     super.onBinLookup,
     super.onBinValue,
+    super.onPaymentStarted,
   });
 
   @override

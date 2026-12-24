@@ -16,9 +16,11 @@ open class ComponentAdvancedCallback<T : PaymentComponentState<*>>(
     private val componentFlutterApi: ComponentFlutterInterface,
     private val componentId: String,
     private val assignCurrentComponent: () -> Unit = {},
+    private val onSubmissionStarted: () -> Unit = {},
 ) : ComponentCallback<T> {
     override fun onSubmit(state: T) {
         assignCurrentComponent.invoke()
+        onSubmissionStarted()
         val model =
             ComponentCommunicationModel(
                 ComponentCommunicationType.ON_SUBMIT,
