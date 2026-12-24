@@ -32,6 +32,7 @@ extension AdvancedComponentProtocol {
             let action = try JSONDecoder().decode(Action.self, from: jsonData)
             actionComponent?.handle(action)
         } catch {
+            stopLoadingOnError()
             sendErrorToFlutterLayer(errorMessage: error.localizedDescription)
         }
     }

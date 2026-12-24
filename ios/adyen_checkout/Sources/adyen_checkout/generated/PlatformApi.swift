@@ -63,7 +63,9 @@ private func isNullish(_ value: Any?) -> Bool {
 }
 
 private func nilOrValue<T>(_ value: Any?) -> T? {
-    if value is NSNull { return nil }
+    if value is NSNull {
+        return nil
+    }
     return value as! T?
 }
 
@@ -2773,7 +2775,7 @@ protocol ComponentPlatformInterface {
     func isInstantPaymentSupportedByPlatform(instantPaymentConfigurationDTO: InstantPaymentConfigurationDTO, paymentMethodResponse: String, componentId: String, completion: @escaping (Result<InstantPaymentSetupResultDTO, Error>) -> Void)
     func onInstantPaymentPressed(instantPaymentConfigurationDTO: InstantPaymentConfigurationDTO, encodedPaymentMethod: String, componentId: String) throws
     func handleAction(actionComponentConfiguration: ActionComponentConfigurationDTO, componentId: String, actionResponse: [String?: Any?]?) throws
-    func onDispose(componentId: String) throws
+    func onDispose(componentId: String, viewId: Int64?) throws
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -2890,8 +2892,9 @@ class ComponentPlatformInterfaceSetup {
             onDisposeChannel.setMessageHandler { message, reply in
                 let args = message as! [Any?]
                 let componentIdArg = args[0] as! String
+                let viewIdArg: Int64? = isNullish(args[1]) ? nil : (args[1] is Int64? ? args[1] as! Int64? : Int64(args[1] as! Int32))
                 do {
-                    try api.onDispose(componentId: componentIdArg)
+                    try api.onDispose(componentId: componentIdArg, viewId: viewIdArg)
                     reply(wrapResult(nil))
                 } catch {
                     reply(wrapError(error))
