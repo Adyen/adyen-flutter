@@ -1,11 +1,11 @@
 @_spi(AdyenInternal) import Adyen
+import Flutter
 #if canImport(AdyenCard)
     import AdyenCard
 #endif
 #if canImport(AdyenNetworking)
     import AdyenNetworking
 #endif
-import Flutter
 
 class CardSessionComponent: BaseCardComponent {
     let sessionHolder: SessionHolder
@@ -74,7 +74,9 @@ class CardSessionComponent: BaseCardComponent {
         finalizeAndDismiss(success: success, completion: { [weak self] in
             guard let self else { return }
             completion()
-            self.cardComponent = nil
+            if success {
+                self.cardComponent = nil
+            }
         })
     }
 

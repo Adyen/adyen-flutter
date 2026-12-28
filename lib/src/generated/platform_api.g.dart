@@ -90,6 +90,7 @@ enum ComponentCommunicationType {
   binLookup,
   binValue,
   availability,
+  paymentStarted,
 }
 
 enum PaymentEventType {
@@ -1757,6 +1758,7 @@ class CardComponentConfigurationDTO {
     required this.cardConfiguration,
     this.threeDS2ConfigurationDTO,
     required this.analyticsOptionsDTO,
+    required this.showSubmitButton,
   });
 
   Environment environment;
@@ -1775,6 +1777,8 @@ class CardComponentConfigurationDTO {
 
   AnalyticsOptionsDTO analyticsOptionsDTO;
 
+  bool showSubmitButton;
+
   Object encode() {
     return <Object?>[
       environment,
@@ -1785,6 +1789,7 @@ class CardComponentConfigurationDTO {
       cardConfiguration,
       threeDS2ConfigurationDTO,
       analyticsOptionsDTO,
+      showSubmitButton,
     ];
   }
 
@@ -1799,6 +1804,7 @@ class CardComponentConfigurationDTO {
       cardConfiguration: result[5]! as CardConfigurationDTO,
       threeDS2ConfigurationDTO: result[6] as ThreeDS2ConfigurationDTO?,
       analyticsOptionsDTO: result[7]! as AnalyticsOptionsDTO,
+      showSubmitButton: result[8]! as bool,
     );
   }
 }
@@ -3138,6 +3144,30 @@ class ComponentPlatformInterface {
     }
   }
 
+  Future<void> submitComponent(int viewId) async {
+    final String __pigeon_channelName =
+        'dev.flutter.pigeon.adyen_checkout.ComponentPlatformInterface.submitComponent$__pigeon_messageChannelSuffix';
+    final BasicMessageChannel<Object?> __pigeon_channel =
+        BasicMessageChannel<Object?>(
+      __pigeon_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: __pigeon_binaryMessenger,
+    );
+    final List<Object?>? __pigeon_replyList =
+        await __pigeon_channel.send(<Object?>[viewId]) as List<Object?>?;
+    if (__pigeon_replyList == null) {
+      throw _createConnectionError(__pigeon_channelName);
+    } else if (__pigeon_replyList.length > 1) {
+      throw PlatformException(
+        code: __pigeon_replyList[0]! as String,
+        message: __pigeon_replyList[1] as String?,
+        details: __pigeon_replyList[2],
+      );
+    } else {
+      return;
+    }
+  }
+
   Future<void> onPaymentsResult(
       String componentId, PaymentEventDTO paymentsResult) async {
     final String __pigeon_channelName =
@@ -3286,7 +3316,7 @@ class ComponentPlatformInterface {
     }
   }
 
-  Future<void> onDispose(String componentId) async {
+  Future<void> onDispose(String componentId, int? viewId) async {
     final String __pigeon_channelName =
         'dev.flutter.pigeon.adyen_checkout.ComponentPlatformInterface.onDispose$__pigeon_messageChannelSuffix';
     final BasicMessageChannel<Object?> __pigeon_channel =
@@ -3295,8 +3325,8 @@ class ComponentPlatformInterface {
       pigeonChannelCodec,
       binaryMessenger: __pigeon_binaryMessenger,
     );
-    final List<Object?>? __pigeon_replyList =
-        await __pigeon_channel.send(<Object?>[componentId]) as List<Object?>?;
+    final List<Object?>? __pigeon_replyList = await __pigeon_channel
+        .send(<Object?>[componentId, viewId]) as List<Object?>?;
     if (__pigeon_replyList == null) {
       throw _createConnectionError(__pigeon_channelName);
     } else if (__pigeon_replyList.length > 1) {

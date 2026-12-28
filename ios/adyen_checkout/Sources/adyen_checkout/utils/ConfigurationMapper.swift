@@ -136,7 +136,7 @@ extension DropInConfigurationDTO {
 }
 
 extension CardConfigurationDTO {
-    func mapToCardComponentConfiguration(shopperLocale: String?) -> CardComponent.Configuration {
+    func mapToCardComponentConfiguration(shopperLocale: String?, showsSubmitButton: Bool = true) -> CardComponent.Configuration {
         let cardComponentStyle = AdyenAppearance.cardComponentStyle
         let localizationParameters = shopperLocale != nil ? LocalizationParameters(enforcedLocale: shopperLocale!) : nil
         let koreanAuthenticationMode = kcpFieldVisibility.toCardFieldVisibility()
@@ -147,6 +147,7 @@ extension CardConfigurationDTO {
         let installmentConfiguration = installmentConfiguration?.mapToInstallmentConfiguration()
         return CardComponent.Configuration(
             style: cardComponentStyle,
+            showsSubmitButton: showsSubmitButton,
             localizationParameters: localizationParameters,
             showsHolderNameField: holderNameRequired,
             showsStorePaymentMethodField: showStorePaymentField,

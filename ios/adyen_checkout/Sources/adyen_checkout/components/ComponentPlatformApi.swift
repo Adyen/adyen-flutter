@@ -1,3 +1,5 @@
+import Foundation
+
 class ComponentPlatformApi: ComponentPlatformInterface {
     private let cardComponentManager: CardComponentManager
     private let blikComponentManager: BlikComponentManager
@@ -25,6 +27,17 @@ class ComponentPlatformApi: ComponentPlatformInterface {
     func updateViewHeight(viewId: Int64) {
         cardComponentManager.updateViewHeight(viewId: viewId)
         blikComponentManager.updateViewHeight(viewId: viewId)
+    }
+
+    func submitComponent(viewId: Int64) {
+        let manager = cardComponentManager
+        if Thread.isMainThread {
+            manager.submitComponent(viewId: viewId)
+        } else {
+            DispatchQueue.main.async {
+                manager.submitComponent(viewId: viewId)
+            }
+        }
     }
 
     func onPaymentsResult(componentId: String, paymentsResult: PaymentEventDTO) {
@@ -86,17 +99,17 @@ class ComponentPlatformApi: ComponentPlatformInterface {
         )
     }
 
-    func onDispose(componentId: String) {
+    func onDispose(componentId: String, viewId: Int64?) {
         if isApplePayComponent(componentId: componentId) {
             applePayComponentManager.onDispose()
         } else if isInstantPaymentComponent(componentId: componentId) {
             instantComponentManager.onDispose()
         } else if isActionComponent(componentId: componentId) {
             actionComponentManager.onDispose()
-        } else if isCardComponent(componentId: componentId) {
-            cardComponentManager.onDispose()
-        } else if isBlikComponent(componentId: componentId) {
-            blikComponentManager.onDispose()
+        } else if let viewId, isCardComponent(componentId: componentId) {
+            cardComponentManager.onDispose(viewId: viewId)
+        } else if let viewId, isBlikComponent(componentId: componentId) {
+            blikComponentManager.onDispose(viewId: viewId)
         }
     }
 

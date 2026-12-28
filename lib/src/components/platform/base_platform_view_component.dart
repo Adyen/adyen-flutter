@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:adyen_checkout/src/checkout_controller.dart';
 import 'package:adyen_checkout/src/common/model/payment_result.dart';
 import 'package:adyen_checkout/src/components/component_flutter_api.dart';
 import 'package:adyen_checkout/src/components/component_platform_api.dart';
@@ -17,6 +18,7 @@ abstract class BasePlatformViewComponent extends StatefulWidget {
   final String paymentMethod;
   final Future<void> Function(PaymentResult) onPaymentResult;
   final double initialViewHeight;
+  final CheckoutController? controller;
   final AdyenLogger adyenLogger;
   abstract final String componentId;
   abstract final Map<String, dynamic> creationParams;
@@ -27,6 +29,7 @@ abstract class BasePlatformViewComponent extends StatefulWidget {
     required this.paymentMethod,
     required this.onPaymentResult,
     required this.initialViewHeight,
+    this.controller,
     AdyenLogger? adyenLogger,
   }) : adyenLogger = adyenLogger ?? AdyenLogger.instance;
 
@@ -81,10 +84,16 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
   late StreamSubscription<ComponentCommunicationModel>
       _componentCommunicationStream;
   int? viewportHeight;
+  int? _viewId;
 
   @override
   void initState() {
     super.initState();
+
+    final controller = widget.controller;
+    if (controller != null) {
+      attachCheckoutController(controller, this, _submitComponent);
+    }
 
     _platformWidget = _buildPlatformWidget();
     _componentCommunicationStream = _componentFlutterApi
@@ -92,6 +101,40 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
         .where((communicationModel) =>
             communicationModel.componentId == widget.componentId)
         .listen(_onComponentCommunication);
+  }
+
+  @override
+  void didUpdateWidget(covariant BasePlatformViewComponent oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.controller != widget.controller) {
+      final oldController = oldWidget.controller;
+      if (oldController != null) {
+        detachCheckoutController(oldController, this);
+      }
+      final newController = widget.controller;
+      if (newController != null) {
+        attachCheckoutController(newController, this, _submitComponent);
+      }
+    }
+  }
+
+  @override
+  void deactivate() {
+    final controller = widget.controller;
+    if (controller != null) {
+      detachCheckoutController(controller, this);
+    }
+    super.deactivate();
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    final controller = widget.controller;
+    if (controller != null) {
+      attachCheckoutController(controller, this, _submitComponent);
+    }
   }
 
   @override
@@ -106,7 +149,12 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
 
   @override
   void dispose() {
-    _componentPlatformApi.onDispose(widget.componentId);
+    final controller = widget.controller;
+    if (controller != null) {
+      detachCheckoutController(controller, this);
+    }
+    _componentPlatformApi.onDispose(widget.componentId, _viewId);
+    _viewId = null;
     _componentCommunicationStream.cancel();
     _componentFlutterApi.dispose();
     super.dispose();
@@ -121,7 +169,7 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
           codec: _codec,
           creationParams: widget.creationParams,
           gestureRecognizers: widget.gestureRecognizers,
-          onPlatformViewCreated: _componentPlatformApi.updateViewHeight,
+          onPlatformViewCreated: _onPlatformViewCreated,
         );
       case TargetPlatform.iOS:
         return IosPlatformView(
@@ -130,12 +178,25 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
           codec: _codec,
           creationParams: widget.creationParams,
           gestureRecognizers: widget.gestureRecognizers,
-          onPlatformViewCreated: _componentPlatformApi.updateViewHeight,
+          onPlatformViewCreated: _onPlatformViewCreated,
           componentWidgetKey: _widgetKey,
         );
       default:
         throw UnsupportedError('Unsupported platform');
     }
+  }
+
+  void _onPlatformViewCreated(int viewId) {
+    _viewId = viewId;
+    _componentPlatformApi.updateViewHeight(viewId);
+  }
+
+  Future<void> _submitComponent() async {
+    final viewId = _viewId;
+    if (viewId == null) {
+      throw StateError('Cannot submit before the platform view is created.');
+    }
+    await _componentPlatformApi.submitComponent(viewId);
   }
 
   void _onComponentCommunication(ComponentCommunicationModel event) {
