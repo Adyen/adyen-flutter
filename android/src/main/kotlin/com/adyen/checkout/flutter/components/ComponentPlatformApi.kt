@@ -44,7 +44,7 @@ class ComponentPlatformApi(
             componentFlutterInterface,
             flutterPluginBinding,
             sessionHolder,
-            ::onDispose,
+            { componentId -> onDispose(componentId, null) },
             ::assignCurrentComponent
         )
     private val blikComponentManager: BlikComponentManager =
@@ -53,7 +53,7 @@ class ComponentPlatformApi(
             componentFlutterInterface,
             flutterPluginBinding,
             sessionHolder,
-            ::onDispose,
+            { componentId -> onDispose(componentId, null) },
             ::assignCurrentComponent
         )
     private val googlePayComponentManager: GooglePayComponentManager =
@@ -139,7 +139,10 @@ class ComponentPlatformApi(
         actionResponse: Map<String?, Any?>?
     ) = actionComponentManager.handleAction(actionComponentConfiguration, componentId, actionResponse)
 
-    override fun onDispose(componentId: String) {
+    override fun onDispose(
+        componentId: String,
+        viewId: Long?
+    ) {
         activity.removeOnNewIntentListener(intentListener)
         currentComponent = null
         googlePayComponentManager.onDispose(componentId)

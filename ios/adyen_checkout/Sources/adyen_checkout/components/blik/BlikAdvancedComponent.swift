@@ -33,7 +33,9 @@ class BlikAdvancedComponent: BaseBlikComponent, AdvancedComponentProtocol {
         actionComponentDelegate = ComponentActionHandler(
             componentFlutterApi: componentFlutterApi,
             componentId: componentId,
-            finalizeCallback: finalizeAndDismiss(success:completion:)
+            finalizeCallback: { [weak self] success, completion in
+                self?.finalizeAndDismiss(success: success, completion: completion)
+            }
         )
         setupBlikComponentView()
     }
