@@ -1,7 +1,7 @@
 import Foundation
 
 class BasePlatformViewManager<BaseComponent: BasePlatformViewComponent> {
-    var currentBaseComponent: BaseComponent?
+    weak var currentBaseComponent: BaseComponent?
     private var componentsByViewId: [Int64: WeakComponentBox<BaseComponent>] = [:]
 
     func register(baseComponent: BaseComponent) {
