@@ -52,9 +52,11 @@ jobs:
           path: ios/swiftLintReport.json
           retention-days: 1
 
+      # One simulator only: the runner cannot handle the clones that parallel testing starts, which makes tests time out.
       - name: Run ios unit tests
         run: |
           xcodebuild test \
+          -parallel-testing-enabled NO \
           -workspace Runner.xcworkspace \
           -scheme Runner \
           -skipPackagePluginValidation \
