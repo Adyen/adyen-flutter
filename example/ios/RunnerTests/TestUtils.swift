@@ -193,6 +193,7 @@ func makeBaseCardComponentArguments(
     ] as NSDictionary
 }
 
+@MainActor
 func makeBaseCardComponent(
     viewId: Int64 = 1
 ) -> BaseCardComponent {
