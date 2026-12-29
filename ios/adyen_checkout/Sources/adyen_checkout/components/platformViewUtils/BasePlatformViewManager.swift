@@ -20,7 +20,7 @@ class BasePlatformViewManager<BaseComponent: BasePlatformViewComponent> {
 
     func updateViewHeight(viewId: Int64) {
         pruneReleasedComponents()
-        componentsByViewId[viewId]?.value?.notifyHeightChanged()
+        componentsByViewId[viewId]?.value?.notifyHeightChanged(force: true)
     }
 
     func submitComponent(viewId: Int64) {

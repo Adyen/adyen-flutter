@@ -455,6 +455,7 @@ extension CardComponentConfigurationMapper on CardComponentConfiguration {
         cardConfiguration: cardConfiguration.toDTO(),
         threeDS2ConfigurationDTO: threeDS2Configuration?.toDTO(),
         analyticsOptionsDTO: analyticsOptions.toDTO(sdkVersionNumber),
+        showSubmitButton: true,
       );
 }
 

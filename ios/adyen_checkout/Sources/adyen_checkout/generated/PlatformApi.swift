@@ -1601,6 +1601,7 @@ struct CardComponentConfigurationDTO {
     var cardConfiguration: CardConfigurationDTO
     var threeDS2ConfigurationDTO: ThreeDS2ConfigurationDTO?
     var analyticsOptionsDTO: AnalyticsOptionsDTO
+    var showSubmitButton: Bool
 
     // swift-format-ignore: AlwaysUseLowerCamelCase
     static func fromList(_ __pigeon_list: [Any?]) -> CardComponentConfigurationDTO? {
@@ -1612,6 +1613,7 @@ struct CardComponentConfigurationDTO {
         let cardConfiguration = __pigeon_list[5] as! CardConfigurationDTO
         let threeDS2ConfigurationDTO: ThreeDS2ConfigurationDTO? = nilOrValue(__pigeon_list[6])
         let analyticsOptionsDTO = __pigeon_list[7] as! AnalyticsOptionsDTO
+        let showSubmitButton = __pigeon_list[8] as! Bool
 
         return CardComponentConfigurationDTO(
             environment: environment,
@@ -1621,7 +1623,8 @@ struct CardComponentConfigurationDTO {
             shopperLocale: shopperLocale,
             cardConfiguration: cardConfiguration,
             threeDS2ConfigurationDTO: threeDS2ConfigurationDTO,
-            analyticsOptionsDTO: analyticsOptionsDTO
+            analyticsOptionsDTO: analyticsOptionsDTO,
+            showSubmitButton: showSubmitButton
         )
     }
 
@@ -1634,7 +1637,8 @@ struct CardComponentConfigurationDTO {
             shopperLocale,
             cardConfiguration,
             threeDS2ConfigurationDTO,
-            analyticsOptionsDTO
+            analyticsOptionsDTO,
+            showSubmitButton
         ]
     }
 }

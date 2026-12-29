@@ -8,6 +8,11 @@ import Flutter
 #endif
 
 class BaseCardComponent: BasePlatformViewComponent {
+    private enum HiddenSubmitButtonLayout {
+        static let horizontalPadding: CGFloat = 8
+        static let bottomPadding: CGFloat = 16
+    }
+
     let cardComponentConfigurationKey = "cardComponentConfiguration"
     let isStoredPaymentMethodKey = "isStoredPaymentMethod"
     let cardComponentConfiguration: CardComponentConfigurationDTO?
@@ -16,6 +21,8 @@ class BaseCardComponent: BasePlatformViewComponent {
     let paymentMethod: String?
     var cardComponent: CardComponent?
     var contentOffset: CGPoint?
+    private var hiddenSubmitButtonScrollView: UIScrollView?
+    private var contentSizeObservation: NSKeyValueObservation?
     /// `true` while a payment from Flutter or the SDK pay button is in flight, so repeated submissions are ignored.
     private(set) var isSubmitting = false
     /// `true` from the moment that the card data is submitted until the payment ends. Not set for stored cards.
@@ -52,7 +59,8 @@ class BaseCardComponent: BasePlatformViewComponent {
         guard let cardComponentConfiguration else { throw PlatformError(errorDescription: "Card configuration not found") }
         let adyenContext = try cardComponentConfiguration.createAdyenContext()
         let cardConfiguration = cardComponentConfiguration.cardConfiguration.mapToCardComponentConfiguration(
-            shopperLocale: cardComponentConfiguration.shopperLocale
+            shopperLocale: cardComponentConfiguration.shopperLocale,
+            showsSubmitButton: isStoredPaymentMethod ? true : cardComponentConfiguration.showSubmitButton
         )
         let paymentMethod: AnyCardPaymentMethod = isStoredPaymentMethod
             ? try JSONDecoder().decode(StoredCardPaymentMethod.self, from: Data(paymentMethodString.utf8))
@@ -80,9 +88,62 @@ class BaseCardComponent: BasePlatformViewComponent {
     }
 
     func attachCardView(cardView: UIView) {
-        componentWrapperView.addArrangedSubview(cardView)
+        if usesHiddenSubmitButtonLayout {
+            embedCardViewInHiddenSubmitButtonScrollView(cardView: cardView)
+        } else {
+            componentWrapperView.addArrangedSubview(cardView)
+        }
         disableNativeScrollingAndBouncing(componentView: cardView)
         notifyHeightChanged()
+    }
+
+    /// Without a submit button the form is not embedded in a scroll view, so UIKit reports no preferred height.
+    /// The form is wrapped in a non-scrolling scroll view instead, whose `contentSize` describes the form's natural height.
+    /// Unlike layout margins, this never compresses the form vertically while the height is being updated.
+    /// The card view controller is intentionally not attached as a child, so its `viewDidAppear` does not focus a field.
+    private func embedCardViewInHiddenSubmitButtonScrollView(cardView: UIView) {
+        let scrollView = UIScrollView()
+        scrollView.delegate = self
+        scrollView.isScrollEnabled = false
+        scrollView.bounces = false
+        scrollView.alwaysBounceVertical = false
+        scrollView.showsVerticalScrollIndicator = false
+        scrollView.showsHorizontalScrollIndicator = false
+        scrollView.contentInsetAdjustmentBehavior = .never
+        scrollView.backgroundColor = cardView.backgroundColor
+
+        cardView.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.addSubview(cardView)
+        NSLayoutConstraint.activate([
+            cardView.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
+            cardView.leadingAnchor.constraint(
+                equalTo: scrollView.contentLayoutGuide.leadingAnchor,
+                constant: HiddenSubmitButtonLayout.horizontalPadding
+            ),
+            cardView.trailingAnchor.constraint(
+                equalTo: scrollView.contentLayoutGuide.trailingAnchor,
+                constant: -HiddenSubmitButtonLayout.horizontalPadding
+            ),
+            cardView.bottomAnchor.constraint(
+                equalTo: scrollView.contentLayoutGuide.bottomAnchor,
+                constant: -HiddenSubmitButtonLayout.bottomPadding
+            ),
+            cardView.widthAnchor.constraint(
+                equalTo: scrollView.frameLayoutGuide.widthAnchor,
+                constant: -2 * HiddenSubmitButtonLayout.horizontalPadding
+            )
+        ])
+
+        componentWrapperView.addArrangedSubview(scrollView)
+        hiddenSubmitButtonScrollView = scrollView
+        contentSizeObservation = scrollView.observe(\.contentSize, options: [.new]) { [weak self] observedScrollView, _ in
+            guard observedScrollView.contentSize.height > 0 else { return }
+            self?.notifyHeightChanged()
+        }
+    }
+
+    private var usesHiddenSubmitButtonLayout: Bool {
+        cardComponentConfiguration?.showSubmitButton == false && !isStoredPaymentMethod
     }
 
     func attachActivityIndicator() {
@@ -125,6 +186,9 @@ class BaseCardComponent: BasePlatformViewComponent {
     }
 
     override func onDispose() {
+        contentSizeObservation?.invalidate()
+        contentSizeObservation = nil
+        hiddenSubmitButtonScrollView = nil
         componentWrapperView.arrangedSubviews.forEach { $0.removeFromSuperview() }
         cardComponent?.cancelIfNeeded()
         cardComponent = nil
@@ -145,7 +209,34 @@ class BaseCardComponent: BasePlatformViewComponent {
     }
 
     override func componentViewPreferredContentHeight() -> CGFloat? {
-        cardComponent?.viewController.preferredContentSize.height
+        guard let viewController = cardComponent?.viewController else { return nil }
+        let preferredHeight = viewController.preferredContentSize.height
+        if preferredHeight > 0 {
+            return preferredHeight
+        }
+        guard usesHiddenSubmitButtonLayout else { return preferredHeight }
+        if let contentHeight = hiddenSubmitButtonScrollView?.contentSize.height, contentHeight > 0 {
+            return contentHeight
+        }
+        // Before the first layout pass the content size is not known yet, so measure the form directly.
+        guard let formView = viewController.view else { return preferredHeight }
+        return measuredFormHeight(of: formView)
+    }
+
+    private func measuredFormHeight(of formView: UIView) -> CGFloat? {
+        let horizontalInset = 2 * HiddenSubmitButtonLayout.horizontalPadding
+        let verticalInset = HiddenSubmitButtonLayout.bottomPadding
+        let availableWidth = componentWrapperView.bounds.width > 0
+            ? componentWrapperView.bounds.width
+            : (formView.bounds.width > 0 ? formView.bounds.width : UIScreen.main.bounds.width)
+        let targetWidth = max(availableWidth - horizontalInset, 1)
+        let fittingSize = formView.systemLayoutSizeFitting(
+            CGSize(width: targetWidth, height: UIView.layoutFittingCompressedSize.height),
+            withHorizontalFittingPriority: .required,
+            verticalFittingPriority: .fittingSizeLevel
+        )
+        guard fittingSize.height > 0 else { return nil }
+        return fittingSize.height + verticalInset
     }
 
     override func additionalViewportSpace() -> CGFloat {

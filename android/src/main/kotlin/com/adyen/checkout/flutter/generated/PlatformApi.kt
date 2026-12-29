@@ -1505,7 +1505,8 @@ data class CardComponentConfigurationDTO (
   val shopperLocale: String? = null,
   val cardConfiguration: CardConfigurationDTO,
   val threeDS2ConfigurationDTO: ThreeDS2ConfigurationDTO? = null,
-  val analyticsOptionsDTO: AnalyticsOptionsDTO
+  val analyticsOptionsDTO: AnalyticsOptionsDTO,
+  val showSubmitButton: Boolean
 
 ) {
   companion object {
@@ -1519,7 +1520,8 @@ data class CardComponentConfigurationDTO (
       val cardConfiguration = __pigeon_list[5] as CardConfigurationDTO
       val threeDS2ConfigurationDTO = __pigeon_list[6] as ThreeDS2ConfigurationDTO?
       val analyticsOptionsDTO = __pigeon_list[7] as AnalyticsOptionsDTO
-      return CardComponentConfigurationDTO(environment, clientKey, countryCode, amount, shopperLocale, cardConfiguration, threeDS2ConfigurationDTO, analyticsOptionsDTO)
+      val showSubmitButton = __pigeon_list[8] as Boolean
+      return CardComponentConfigurationDTO(environment, clientKey, countryCode, amount, shopperLocale, cardConfiguration, threeDS2ConfigurationDTO, analyticsOptionsDTO, showSubmitButton)
     }
   }
   fun toList(): List<Any?> {
@@ -1532,6 +1534,7 @@ data class CardComponentConfigurationDTO (
       cardConfiguration,
       threeDS2ConfigurationDTO,
       analyticsOptionsDTO,
+      showSubmitButton,
     )
   }
 }
