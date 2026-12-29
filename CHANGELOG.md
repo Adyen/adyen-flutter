@@ -5,6 +5,11 @@
 - Added `AdyenCardComponent.onPaymentStarted`, a callback that is called once the card form is
   valid and the payment is being submitted. It can be used to show a loading state in both flows.
 
+### Fixed
+
+- For Components on Android with the Advanced flow: When the action that you return is not valid,
+  `onPaymentResult` now receives a `PaymentError`. Previously, your app did not get a result.
+
 ### Improved
 
 - For the Card and BLIK Components on Android: You can now use Hybrid Composition++ (HCPP) for
