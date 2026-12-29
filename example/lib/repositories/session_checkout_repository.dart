@@ -60,6 +60,11 @@ class SessionCheckoutRepository {
       'lineItems': Config.lineItemsFor(settings.amount),
       'reference': 'flutter-session-${DateTime.now().millisecondsSinceEpoch}',
       'channel': channel,
+      // Uncomment to force 3DS through the web redirect instead of native 3DS2.
+      // 'authenticationData': {
+      //   'attemptAuthentication': 'always',
+      //   'threeDSRequestData': {'nativeThreeDS': 'disabled'},
+      // },
     });
     return SessionResponse.fromJson(response);
   }
