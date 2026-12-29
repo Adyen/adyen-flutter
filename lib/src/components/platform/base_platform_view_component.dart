@@ -81,6 +81,7 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
   late StreamSubscription<ComponentCommunicationModel>
       _componentCommunicationStream;
   int? viewportHeight;
+  int? _viewId;
 
   @override
   void initState() {
@@ -106,7 +107,7 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
 
   @override
   void dispose() {
-    _componentPlatformApi.onDispose(widget.componentId);
+    _componentPlatformApi.onDispose(widget.componentId, _viewId);
     _componentCommunicationStream.cancel();
     _componentFlutterApi.dispose();
     super.dispose();
@@ -121,7 +122,7 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
           codec: _codec,
           creationParams: widget.creationParams,
           gestureRecognizers: widget.gestureRecognizers,
-          onPlatformViewCreated: _componentPlatformApi.updateViewHeight,
+          onPlatformViewCreated: _onPlatformViewCreated,
         );
       case TargetPlatform.iOS:
         return IosPlatformView(
@@ -130,12 +131,17 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
           codec: _codec,
           creationParams: widget.creationParams,
           gestureRecognizers: widget.gestureRecognizers,
-          onPlatformViewCreated: _componentPlatformApi.updateViewHeight,
+          onPlatformViewCreated: _onPlatformViewCreated,
           componentWidgetKey: _widgetKey,
         );
       default:
         throw UnsupportedError('Unsupported platform');
     }
+  }
+
+  void _onPlatformViewCreated(int viewId) {
+    _viewId = viewId;
+    _componentPlatformApi.updateViewHeight(viewId);
   }
 
   void _onComponentCommunication(ComponentCommunicationModel event) {
