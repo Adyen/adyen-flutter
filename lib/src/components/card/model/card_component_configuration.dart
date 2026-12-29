@@ -5,6 +5,7 @@ import 'package:adyen_checkout/src/common/model/payment_method_configurations/th
 final class CardComponentConfiguration extends BaseConfiguration {
   final CardConfiguration cardConfiguration;
   final ThreeDS2Configuration? threeDS2Configuration;
+  final bool showSubmitButton;
 
   CardComponentConfiguration({
     required super.environment,
@@ -15,10 +16,11 @@ final class CardComponentConfiguration extends BaseConfiguration {
     super.analyticsOptions,
     CardConfiguration? cardConfiguration,
     this.threeDS2Configuration,
+    this.showSubmitButton = true,
   }) : cardConfiguration = cardConfiguration ?? const CardConfiguration();
 
   @override
   String toString() {
-    return 'CardComponentConfiguration(cardConfiguration: $cardConfiguration, threeDS2Configuration: $threeDS2Configuration)';
+    return 'CardComponentConfiguration(cardConfiguration: $cardConfiguration, threeDS2Configuration: $threeDS2Configuration, showSubmitButton: $showSubmitButton)';
   }
 }
