@@ -90,6 +90,7 @@ enum ComponentCommunicationType {
   binLookup,
   binValue,
   availability,
+  paymentStarted,
 }
 
 enum PaymentEventType {

@@ -4,10 +4,16 @@ import Foundation
 class AdvancedFlowDelegate: PaymentComponentDelegate {
     private let componentFlutterApi: ComponentFlutterInterface
     private let componentId: String
+    private let onSubmitStarted: (() -> Void)?
 
-    init(componentFlutterApi: ComponentFlutterInterface, componentId: String) {
+    init(
+        componentFlutterApi: ComponentFlutterInterface,
+        componentId: String,
+        onSubmitStarted: (() -> Void)? = nil
+    ) {
         self.componentFlutterApi = componentFlutterApi
         self.componentId = componentId
+        self.onSubmitStarted = onSubmitStarted
     }
 
     func didSubmit(_ data: Adyen.PaymentComponentData, from _: Adyen.PaymentComponent) {
@@ -31,6 +37,7 @@ class AdvancedFlowDelegate: PaymentComponentDelegate {
             )
             let paymentComponentJson = try JSONEncoder().encode(paymentComponentData)
             let paymentComponentString = String(data: paymentComponentJson, encoding: .utf8)
+            onSubmitStarted?()
             let componentCommunicationModel = ComponentCommunicationModel(
                 type: ComponentCommunicationType.onSubmit,
                 componentId: componentId,

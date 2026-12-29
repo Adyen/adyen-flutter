@@ -16,6 +16,13 @@ class AdyenCardComponent extends StatelessWidget {
   final Checkout checkout;
   final Future<void> Function(PaymentResult) onPaymentResult;
   final Set<Factory<OneSequenceGestureRecognizer>>? gestureRecognizers;
+
+  /// Called once the card form is valid and the payment is being submitted.
+  ///
+  /// Notification only. In the Advanced flow the payment itself is still made
+  /// in [AdvancedCheckout.onSubmit], which is called right after this callback.
+  /// In the Sessions flow the SDK makes the payment request internally.
+  final VoidCallback? onPaymentStarted;
   final _isStoredPaymentMethodIndicator =
       Constants.isStoredPaymentMethodIndicator;
   final SdkVersionNumberProvider _sdkVersionNumberProvider =
@@ -28,6 +35,7 @@ class AdyenCardComponent extends StatelessWidget {
     required this.checkout,
     required this.onPaymentResult,
     this.gestureRecognizers,
+    this.onPaymentStarted,
   });
 
   @override
@@ -71,6 +79,7 @@ class AdyenCardComponent extends StatelessWidget {
       isStoredPaymentMethod: isStoredPaymentMethod,
       onBinLookup: configuration.cardConfiguration.onBinLookup,
       onBinValue: configuration.cardConfiguration.onBinValue,
+      onPaymentStarted: onPaymentStarted,
     );
   }
 
@@ -94,6 +103,7 @@ class AdyenCardComponent extends StatelessWidget {
       gestureRecognizers: gestureRecognizers,
       onBinLookup: configuration.cardConfiguration.onBinLookup,
       onBinValue: configuration.cardConfiguration.onBinValue,
+      onPaymentStarted: onPaymentStarted,
     );
   }
 

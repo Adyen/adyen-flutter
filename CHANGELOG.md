@@ -1,4 +1,9 @@
-## Unreleased
+## 1.17.0 (in development)
+
+### Added
+
+- Added `AdyenCardComponent.onPaymentStarted`, a callback that is called once the card form is
+  valid and the payment is being submitted. It can be used to show a loading state in both flows.
 
 ### Improved
 

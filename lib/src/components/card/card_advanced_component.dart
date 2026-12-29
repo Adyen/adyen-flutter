@@ -29,6 +29,7 @@ class CardAdvancedComponent extends BaseCardComponent
     super.adyenLogger,
     super.onBinLookup,
     super.onBinValue,
+    super.onPaymentStarted,
     PaymentEventHandler? paymentEventHandler,
   }) : paymentEventHandler = paymentEventHandler ?? PaymentEventHandler();
 

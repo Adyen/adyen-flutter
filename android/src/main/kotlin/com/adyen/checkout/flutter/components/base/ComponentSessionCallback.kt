@@ -19,11 +19,13 @@ open class ComponentSessionCallback<T : PaymentComponentState<*>>(
     private val componentId: String,
     private val onActionCallback: (Action) -> Unit,
     private val assignCurrentComponent: () -> Unit = {},
+    private val onSubmissionStarted: () -> Unit = {},
 ) : SessionComponentCallback<T> {
     override fun onAction(action: Action) = onActionCallback(action)
 
     override fun onSubmit(state: T): Boolean {
         assignCurrentComponent.invoke()
+        onSubmissionStarted()
         return super.onSubmit(state)
     }
 

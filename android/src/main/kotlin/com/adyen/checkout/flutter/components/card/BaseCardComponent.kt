@@ -45,6 +45,12 @@ abstract class BaseCardComponent(
         dynamicComponentView.addComponent(cardComponent, activity)
     }
 
+    internal fun onSubmissionStarted() {
+        componentFlutterApi.onComponentCommunication(
+            ComponentCommunicationModel(ComponentCommunicationType.PAYMENT_STARTED, componentId)
+        ) {}
+    }
+
     fun setCurrentCardComponent() = setCurrentCardComponent(this)
 
     private fun setOnBinLookupListener(cardComponent: CardComponent) {

@@ -51,6 +51,7 @@ internal class CardSessionComponent(
                             componentId,
                             ::onAction,
                             ::setCurrentCardComponent,
+                            ::onSubmissionStarted,
                         ),
                     key = UUID.randomUUID().toString()
                 )
@@ -69,6 +70,7 @@ internal class CardSessionComponent(
                             componentId,
                             ::onAction,
                             ::setCurrentCardComponent,
+                            ::onSubmissionStarted,
                         ),
                     key = UUID.randomUUID().toString()
                 )
