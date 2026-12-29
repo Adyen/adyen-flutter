@@ -16,7 +16,7 @@ class BaseCardComponent: BasePlatformViewComponent {
     let paymentMethod: String?
     var cardComponent: CardComponent?
     var contentOffset: CGPoint?
-    /// `true` from a successful validation until the submission finishes or fails, so repeated taps are ignored.
+    /// `true` while a payment from Flutter or the SDK pay button is in flight, so repeated submissions are ignored.
     private(set) var isSubmitting = false
 
     init(
@@ -151,7 +151,9 @@ class BaseCardComponent: BasePlatformViewComponent {
 }
 
 extension BaseCardComponent: CardComponentDelegate {
-    func didSubmit(lastFour: String, finalBIN: String, component: CardComponent) {}
+    func didSubmit(lastFour: String, finalBIN: String, component: CardComponent) {
+        isSubmitting = true
+    }
     
     func didChangeBIN(_ value: String, component: CardComponent) {
         let componentCommunicationModel = ComponentCommunicationModel(
