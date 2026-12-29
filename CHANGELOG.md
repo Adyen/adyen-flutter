@@ -9,6 +9,8 @@
 
 - For the Card Component on iOS with the Sessions flow: Errors that occur before the payment starts
   are now reported to `onPaymentResult`.
+- For the Card Component on iOS with the Advanced flow: The shopper can now edit and submit the card
+  again after an error that occurs before the payment starts. Previously, the form stayed disabled.
 
 ### Improved
 
