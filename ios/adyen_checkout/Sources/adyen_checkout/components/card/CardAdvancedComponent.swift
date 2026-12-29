@@ -57,7 +57,7 @@ class CardAdvancedComponent: BaseCardComponent, AdvancedComponentProtocol {
             componentFlutterApi: componentFlutterApi,
             componentId: componentId,
             onSubmitStarted: { [weak self] in self?.notifyPaymentStarted() },
-            onError: { [weak self] in self?.resetSubmittingState() }
+            onError: { [weak self] in self?.stopLoadingOnError() }
         )
         return try buildCardComponent(
             paymentMethodString: paymentMethod,

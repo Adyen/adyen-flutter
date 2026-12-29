@@ -54,7 +54,7 @@ class ComponentSessionFlowHandler: AdyenSessionDelegate {
     }
     
     func didComplete(with result: AdyenSessionResult, component: Component, session: AdyenSession) {
-        guard let registration = currentFlowRegistration ?? registration(for: component) else { return }
+        guard let registration = registration(for: component) ?? currentFlowRegistration else { return }
         let resultCode = result.resultCode
         let success = resultCode == .authorised || resultCode == .received || resultCode == .pending
         registration.finalizeCallback(success) { [weak self] in
@@ -84,7 +84,7 @@ class ComponentSessionFlowHandler: AdyenSessionDelegate {
     }
 
     func handleFailure(with error: Error, from component: Component) {
-        guard let registration = currentFlowRegistration ?? registration(for: component) else { return }
+        guard let registration = registration(for: component) ?? currentFlowRegistration else { return }
         registration.finalizeCallback(false) { [weak self] in
             guard let self else { return }
             let componentCommunicationModel = ComponentCommunicationModel(
