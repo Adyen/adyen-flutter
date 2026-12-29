@@ -15,6 +15,7 @@ import com.adyen.checkout.flutter.generated.ComponentHostApi
 import com.adyen.checkout.flutter.generated.EventsStreamHandler
 import com.adyen.checkout.flutter.session.CheckoutHolder
 import com.adyen.checkout.flutter.utils.Constants.WRONG_FLUTTER_ACTIVITY_USAGE_ERROR_MESSAGE
+import com.adyen.checkout.flutter.utils.RedirectRouter
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
@@ -82,6 +83,7 @@ class AdyenCheckoutPlugin :
             binding.activity as? FragmentActivity
                 ?: throw Exception(WRONG_FLUTTER_ACTIVITY_USAGE_ERROR_MESSAGE)
         activityPluginBinding = binding
+        RedirectRouter.hostActivity = activity.javaClass
         val pluginBinding = flutterPluginBinding ?: return
         val eventHandler = eventHandler ?: return
         // Drop-in launchers must be registered while the activity is being created, before it
@@ -133,5 +135,6 @@ class AdyenCheckoutPlugin :
             CheckoutHostApi.setUp(messenger, null)
         }
         activityPluginBinding = null
+        RedirectRouter.hostActivity = null
     }
 }

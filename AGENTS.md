@@ -272,8 +272,10 @@ generically.
   component is released together with the widget.
 - iOS `CheckoutPaymentView` embeds the native component view controller as a child of the nearest
   parent view controller.
-- Redirect returns: Android routes the intent to the active component, otherwise to all
-  registered components (needed for Sessions without a controller). On iOS merchants call
+- Redirect returns: on Android, `CheckoutRedirectActivity` receives the return URL and uses
+  `RedirectRouter` to pass it on to Drop-in while Drop-in is open, otherwise to the host activity. The
+  plugin then routes the intent to the active component, otherwise to all registered components (needed
+  for Sessions without a controller). On iOS merchants call
   `Checkout.handleReturn(url:)`.
 
 ## Common Tasks

@@ -10,18 +10,18 @@ flow. The example app forwards iOS URLs from both `AppDelegate` and `SceneDelega
 Checkout.handleReturn(url: url)
 ```
 
-On Android, the plugin forwards new intents to the active native checkout controller. The host
-activity must inherit from `FlutterFragmentActivity` and declare the URL intent filter required by
-the selected return URL.
+Drop-in and components can share one return URL on iOS.
 
-## Drop-in on Android
+## Android
 
-Drop-in receives redirect returns in its own activity, which is not reachable until you declare it.
-Add it to your `AndroidManifest.xml` with an intent filter for a second return URL:
+The host activity must inherit from `FlutterFragmentActivity`.
+
+Declare `CheckoutRedirectActivity` in your `AndroidManifest.xml` with an intent filter for your return
+URL:
 
 ```xml
 <activity
-    android:name="com.adyen.checkout.dropin.DropInRedirectHandlingActivity"
+    android:name="com.adyen.checkout.flutter.CheckoutRedirectActivity"
     android:exported="true">
     <intent-filter>
         <action android:name="android.intent.action.VIEW" />
@@ -31,20 +31,32 @@ Add it to your `AndroidManifest.xml` with an intent filter for a second return U
 
         <data
             android:host="${applicationId}"
-            android:path="/dropin"
+            android:path="/adyenPayment"
             android:scheme="adyencheckout" />
     </intent-filter>
 </activity>
 ```
 
-Send this URL, for example `adyencheckout://com.example.app/dropin`, as the `returnUrl` of sessions
-you open with `checkout.startDropIn()`. Keep your existing return URL for `CheckoutPaymentComponent`
-and action-only flows. If both activities match the same URL, Android shows the shopper a chooser.
+Send this URL, for example `adyencheckout://com.example.app/adyenPayment`, as the `returnUrl`. It works
+for `CheckoutPaymentComponent`, action-only flows, and Drop-in, also when one checkout uses both
+components and Drop-in. The activity passes the return on to Drop-in while Drop-in is open, and otherwise
+to your host activity. It also closes the browser tab.
 
-If your app sets `android:taskAffinity`, set it to `${applicationId}` on the root activity of the
-task that starts Drop-in. Otherwise the return cannot reach Drop-in.
+Do not add an intent filter for the same URL to another activity. Android otherwise shows the shopper a
+chooser.
 
-iOS needs no extra setup. Drop-in and components can share one return URL.
+If your app sets `android:taskAffinity`, set it to `${applicationId}` on the root activity of the task
+that shows the checkout. Otherwise the return cannot reach it.
+
+With verbose logging, Drop-in reports that `DropInRedirectHandlingActivity` is not exported. You can
+ignore this message when you use `CheckoutRedirectActivity`.
+
+### Separate return URLs
+
+Apps that already use an intent filter on the host activity for components, and one on
+`com.adyen.checkout.dropin.DropInRedirectHandlingActivity` for Drop-in, keep working. Each of them needs
+its own return URL. A checkout has only one return URL, so this setup does not support redirects from
+both components and Drop-in in the same checkout.
 
 There can be only one active checkout flow. Returns received after explicit checkout disposal are
 ignored.

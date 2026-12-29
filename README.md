@@ -83,9 +83,10 @@ func application(
 }
 ```
 
-Android hosts forward new intents to the active checkout controller through the plugin. The Flutter
-package intentionally does not provide a return-URL generator; merchants configure the URL with their
-backend and app URL scheme.
+On Android, declare `CheckoutRedirectActivity` in your manifest with an intent filter for your return
+URL, see [doc/RETURN_URL.md](doc/RETURN_URL.md#android). It passes returns on to components and Drop-in,
+so both can share one return URL. The Flutter package intentionally does not provide a return-URL
+generator; merchants configure the URL with their backend and app URL scheme.
 
 ## Optional: smoother native components on Android
 
@@ -168,8 +169,9 @@ await checkout.startDropIn();
 Drop-in reports results through the callbacks passed to `Checkout.setup`. `onComplete` receives the
 result, and `onFailure` receives the error. When the shopper dismisses Drop-in, `onFailure` receives
 an error whose `code` is `CheckoutError.cancelledCode`. On Android, `CheckoutResult.sessionResult` is
-null for Drop-in completions. Redirect payment methods in Drop-in need extra setup on Android, see
-[doc/RETURN_URL.md](doc/RETURN_URL.md#drop-in-on-android). Configure Drop-in with `DropInConfiguration`, described below.
+null for Drop-in completions. Redirect payment methods need extra setup on Android, see
+[doc/RETURN_URL.md](doc/RETURN_URL.md#android). You can combine Drop-in with `CheckoutPaymentComponent` on
+one page by using the same `checkout` for both. Configure Drop-in with `DropInConfiguration`, described below.
 
 ## Configuration
 

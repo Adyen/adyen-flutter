@@ -1,4 +1,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.adyen.checkout.flutter">
 
+    <application>
+        <!-- Not exported and without an intent filter, so it is only reachable once the merchant
+             declares it with android:exported="true" and a filter for their return URL. -->
+        <activity
+            android:name="com.adyen.checkout.flutter.CheckoutRedirectActivity"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity="${applicationId}"
+            android:theme="@android:style/Theme.NoDisplay" />
+    </application>
 </manifest>

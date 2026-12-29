@@ -55,6 +55,7 @@ import com.adyen.checkout.flutter.generated.StoredPaymentMethodDTO
 import com.adyen.checkout.flutter.session.CheckoutHolder
 import com.adyen.checkout.flutter.utils.ConfigurationMapper.toCheckoutConfiguration
 import com.adyen.checkout.flutter.utils.ErrorCodes
+import com.adyen.checkout.flutter.utils.RedirectRouter
 import com.adyen.checkout.flutter.utils.findPaymentMethod
 import com.adyen.checkout.flutter.utils.toNativeTheme
 import com.adyen.checkout.ui.theme.CheckoutTheme
@@ -78,6 +79,10 @@ internal class CheckoutPlatformApi(
     private var actionController: CheckoutController? = null
     private var actionView: ComposeView? = null
     private var dropInCheckoutId: String? = null
+        set(value) {
+            field = value
+            RedirectRouter.isDropInActive = value != null
+        }
 
     override fun setupSession(
         sessionResponse: SessionResponseDTO,

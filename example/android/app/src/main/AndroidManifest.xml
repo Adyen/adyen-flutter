@@ -28,25 +28,11 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-
-            <!-- Add this intent filter to your activity that implements the FlutterFragmentActivity -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-
-                <data
-                    android:host="${applicationId}"
-                    android:path="/adyenPayment"
-                    android:scheme="adyencheckout" />
-            </intent-filter>
         </activity>
 
-        <!-- Receives redirect returns for Drop-in. The path must differ from the one used by
-             MainActivity, otherwise Android shows the shopper a chooser. -->
+        <!-- Receives redirect returns for components and Drop-in. -->
         <activity
-            android:name="com.adyen.checkout.dropin.DropInRedirectHandlingActivity"
+            android:name="com.adyen.checkout.flutter.CheckoutRedirectActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -56,7 +42,7 @@
 
                 <data
                     android:host="${applicationId}"
-                    android:path="/dropin"
+                    android:path="/adyenPayment"
                     android:scheme="adyencheckout" />
             </intent-filter>
         </activity>

@@ -16,12 +16,9 @@ class SessionCheckoutRepository {
   String get channel =>
       defaultTargetPlatform == TargetPlatform.iOS ? 'iOS' : 'Android';
 
-  String determineReturnUrl({
-    TargetPlatform? platform,
-    bool isDropIn = false,
-  }) {
+  String determineReturnUrl({TargetPlatform? platform}) {
     if ((platform ?? defaultTargetPlatform) == TargetPlatform.android) {
-      return isDropIn ? Config.androidDropInReturnUrl : Config.androidReturnUrl;
+      return Config.androidReturnUrl;
     }
     return Config.iosReturnUrl;
   }
@@ -52,14 +49,14 @@ class SessionCheckoutRepository {
     );
   }
 
-  Future<SessionResponse> createSessionResponse({bool isDropIn = false}) async {
+  Future<SessionResponse> createSessionResponse() async {
     final settings = settingsNotifier.value;
     final response = await service.createSession({
       'merchantAccount': Config.merchantAccount,
       'amount': settings.amount.toJson(),
       'countryCode': settings.countryCode,
       'shopperLocale': settings.shopperLocale,
-      'returnUrl': determineReturnUrl(isDropIn: isDropIn),
+      'returnUrl': determineReturnUrl(),
       'lineItems': Config.lineItemsFor(settings.amount),
       'reference': 'flutter-session-${DateTime.now().millisecondsSinceEpoch}',
       'channel': channel,
@@ -69,9 +66,8 @@ class SessionCheckoutRepository {
 
   Future<Checkout> setupCheckout({
     required CheckoutCallbacks callbacks,
-    bool isDropIn = false,
   }) async {
-    final sessionResponse = await createSessionResponse(isDropIn: isDropIn);
+    final sessionResponse = await createSessionResponse();
     return Checkout.setup(
       sessionResponse: sessionResponse,
       configuration: buildConfiguration(),

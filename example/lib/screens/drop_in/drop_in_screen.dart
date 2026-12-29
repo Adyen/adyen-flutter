@@ -33,7 +33,6 @@ class _DropInScreenState extends State<DropInScreen> {
 
     try {
       final checkout = await widget.repository.setupCheckout(
-        isDropIn: true,
         callbacks: CheckoutCallbacks(
           onComplete: _onComplete,
           onFailure: _onFailure,

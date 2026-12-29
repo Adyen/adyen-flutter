@@ -6,6 +6,9 @@
   Results arrive through `CheckoutCallbacks`: `onComplete` on completion and `onFailure` on failure.
   When the shopper dismisses Drop-in, `onFailure` receives `CheckoutError.cancelledCode`. On Android,
   `CheckoutResult.sessionResult` is null for Drop-in completions.
+- Added `CheckoutRedirectActivity` on Android. Declare it with an intent filter for your return URL, and
+  it passes redirect returns on to payment components or to Drop-in. Both can now share one return URL
+  and one checkout. Existing intent filters keep working. See `doc/RETURN_URL.md`.
 - Added `CheckoutConfiguration.theme` (`CheckoutTheme` with `CheckoutColors`). `colors` applies in
   light mode and `darkColors` in dark mode. A null color keeps the native default. When `darkColors`
   is null, the colors you set in `colors` also apply in dark mode.

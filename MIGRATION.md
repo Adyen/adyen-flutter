@@ -177,8 +177,9 @@ component mounted while the payment is active so native Checkout can present and
   `CheckoutCallbacks(applePay: ..., card: ...)`, mirroring the native v6 SDKs.
 - `CardNumberValidator`, `CardExpiryDateValidator`, and `CardSecurityCodeValidator` return `bool`.
   Expiry validation requires two-digit `MM` and `YY` strings.
-- `getReturnUrl()` is removed. Configure the return URL in the backend and forward incoming native
-  URL or intent events to the native Checkout API in the host application.
+- `getReturnUrl()` is removed. Configure the return URL in the backend. On iOS, forward incoming URLs to
+  the native Checkout API in the host application. On Android, declare `CheckoutRedirectActivity` with an
+  intent filter for the URL. See [doc/RETURN_URL.md](doc/RETURN_URL.md).
 
 ## From 1.x: removed APIs
 

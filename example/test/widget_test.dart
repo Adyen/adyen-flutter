@@ -28,7 +28,6 @@ class CapturingSessionCheckoutRepository extends SessionCheckoutRepository {
   @override
   Future<Checkout> setupCheckout({
     required CheckoutCallbacks callbacks,
-    bool isDropIn = false,
   }) {
     this.callbacks = callbacks;
     return _setupCompleter.future;
@@ -149,29 +148,6 @@ void main() {
       apiOnlyRepository.determineReturnUrl(platform: TargetPlatform.iOS),
       'com.mydomain.adyencheckout://adyenPayment',
     );
-  });
-
-  test('Drop-in sessions use their own return URL on Android only', () async {
-    final service = RecordingService();
-    final sessionRepository = SessionCheckoutRepository(
-        service: service, settingsNotifier: SettingsNotifier());
-
-    expect(
-      sessionRepository.determineReturnUrl(
-        platform: TargetPlatform.iOS,
-        isDropIn: true,
-      ),
-      Config.iosReturnUrl,
-    );
-
-    await sessionRepository.createSessionResponse(isDropIn: true);
-    expect(
-      service.sessionRequest?['returnUrl'],
-      'adyencheckout://com.adyen.adyen_checkout_example/dropin',
-    );
-
-    await sessionRepository.createSessionResponse();
-    expect(service.sessionRequest?['returnUrl'], Config.androidReturnUrl);
   });
 
   test('session requests include the shared line items', () async {
