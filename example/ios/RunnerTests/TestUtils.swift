@@ -192,3 +192,28 @@ func makeBaseCardComponentArguments(
         "componentId": componentId
     ] as NSDictionary
 }
+
+func makeBaseCardComponent(
+    viewId: Int64 = 1
+) -> BaseCardComponent {
+    BaseCardComponent(
+        frame: .zero,
+        viewIdentifier: viewId,
+        arguments: makeBaseCardComponentArguments(),
+        binaryMessenger: FlutterBinaryMessengerStub(),
+        componentFlutterApi: makeComponentFlutterInterface(),
+        componentPlatformApi: makeComponentPlatformApi()
+    )
+}
+
+@MainActor
+func showCardComponent(of baseCardComponent: BaseCardComponent) throws {
+    let cardComponent = try baseCardComponent.buildCardComponent(
+        paymentMethodString: testCardPaymentMethodJSON,
+        isStoredPaymentMethod: false,
+        cardComponentConfiguration: baseCardComponent.cardComponentConfiguration,
+        componentDelegate: nil,
+        cardDelegate: nil
+    )
+    baseCardComponent.showCardComponent(cardComponent: cardComponent)
+}
