@@ -37,6 +37,21 @@ class ComponentPlatformApiTest {
         assertInvalidActionIsReported { onPaymentsDetailsResult(CARD_COMPONENT_ID, invalidAction) }
     }
 
+    @Test
+    fun `when onPaymentsResult receives an update, then the card is unlocked`() {
+        mockConstruction(CardComponentManager::class.java).use { cardComponentManagers ->
+            val componentPlatformApi =
+                ComponentPlatformApi(activity, SessionHolder(), componentFlutterInterface, flutterPluginBinding = null)
+
+            componentPlatformApi.onPaymentsResult(
+                CARD_COMPONENT_ID,
+                PaymentEventDTO(paymentEventType = PaymentEventType.UPDATE)
+            )
+
+            verify(cardComponentManagers.constructed().single()).resetSubmittingState(CARD_COMPONENT_ID)
+        }
+    }
+
     private fun assertInvalidActionIsReported(sendAction: ComponentPlatformApi.() -> Unit) {
         mockConstruction(CardComponentManager::class.java).use { cardComponentManagers ->
             val componentPlatformApi =
