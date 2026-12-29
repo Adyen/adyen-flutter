@@ -247,5 +247,5 @@ class ComponentPlatformApi(
     private fun onUpdate(
         data: Map<String?, Any?>?,
         componentId: String
-    ) = Unit
+    ) = cardComponentManager.resetSubmittingState(componentId)
 }
