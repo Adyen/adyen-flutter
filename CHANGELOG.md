@@ -15,8 +15,6 @@
 - For the Card and BLIK Components on Android: You can now use Hybrid Composition++ (HCPP) for
   smoother interactions. This is optional and requires Flutter 3.44 or later. See
   the [README](https://github.com/Adyen/adyen-flutter/blob/main/README.md#android).
-- For the Card Component on Android: The pay button is now ignored until the current payment
-  finishes, fails or is cancelled. Previously, it was only blocked for one second.
 - For the Card Component on iOS with the Sessions flow: The shopper can now submit the card again
   after an error or a cancelled payment. After a refused payment, you still need a new session.
 

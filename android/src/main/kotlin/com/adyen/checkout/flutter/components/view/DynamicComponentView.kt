@@ -83,11 +83,17 @@ class DynamicComponentView
             addView(adyenComponentView)
         }
 
-        // Submits the component programmatically (e.g. from a Flutter-side pay button).
-        // Shares the same logic as the native pay button click.
+        // Submits the component programmatically (e.g. from a Flutter-side pay button), unless a payment is in flight.
         fun submit() {
+            if (!isSubmitting) {
+                submitComponent()
+            }
+        }
+
+        // Shared with the native pay button, which is only blocked for INTERACTION_RESET_DELAY_MS.
+        private fun submitComponent() {
             val component = buttonComponent ?: return
-            if (isSubmitting || interactionBlocked) {
+            if (interactionBlocked) {
                 return
             }
             isHintAnimationEnabledOnTextInputFields(this, false)
@@ -104,7 +110,7 @@ class DynamicComponentView
             postDelayed(hintAnimationRunnable, HINT_ANIMATION_RESET_DELAY_MS)
         }
 
-        // Tracks an in-flight payment submission, so repeated submits (multi-tap, Flutter pay button) are ignored.
+        // Tracks an in-flight payment submission, so repeated submits from Flutter are ignored.
         fun setSubmitting(submitting: Boolean) {
             isSubmitting = submitting
         }
@@ -147,7 +153,7 @@ class DynamicComponentView
                 disableRippleAnimationOnStorePaymentMethodSwitch()
             }
 
-            payButton?.setOnClickListener { submit() }
+            payButton?.setOnClickListener { submitComponent() }
         }
 
         // This is necessary because the RippleAnimation leads to an crash on older Android devices: https://github.com/Adyen/adyen-flutter/issues/335
