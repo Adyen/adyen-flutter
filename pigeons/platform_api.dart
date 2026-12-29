@@ -980,6 +980,8 @@ abstract class CheckoutFlutterInterface {
 abstract class ComponentPlatformInterface {
   void updateViewHeight(int viewId);
 
+  void submitComponent(int viewId);
+
   void onPaymentsResult(
     String componentId,
     PaymentEventDTO paymentsResult,

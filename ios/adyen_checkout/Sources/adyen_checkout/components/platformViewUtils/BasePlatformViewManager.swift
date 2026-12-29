@@ -23,6 +23,11 @@ class BasePlatformViewManager<BaseComponent: BasePlatformViewComponent> {
         componentsByViewId[viewId]?.value?.notifyHeightChanged()
     }
 
+    func submitComponent(viewId: Int64) {
+        pruneReleasedComponents()
+        componentsByViewId[viewId]?.value?.submit()
+    }
+
     func onDispose(viewId: Int64) {
         let component = componentsByViewId[viewId]?.value
         unregister(viewId: viewId)

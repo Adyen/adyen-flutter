@@ -20,6 +20,7 @@ open class ComponentSessionCallback<T : PaymentComponentState<*>>(
     private val onActionCallback: (Action) -> Unit,
     private val assignCurrentComponent: () -> Unit = {},
     private val onSubmissionStarted: () -> Unit = {},
+    private val onSubmissionFinished: () -> Unit = {},
 ) : SessionComponentCallback<T> {
     override fun onAction(action: Action) = onActionCallback(action)
 
@@ -30,6 +31,7 @@ open class ComponentSessionCallback<T : PaymentComponentState<*>>(
     }
 
     override fun onFinished(result: SessionPaymentResult) {
+        onSubmissionFinished()
         val paymentResult =
             PaymentResultModelDTO(
                 result.sessionId,
@@ -52,6 +54,7 @@ open class ComponentSessionCallback<T : PaymentComponentState<*>>(
     }
 
     override fun onError(componentError: ComponentError) {
+        onSubmissionFinished()
         val type: PaymentResultEnum =
             if (componentError.errorMessage.contains(Constants.SDK_PAYMENT_CANCELED_IDENTIFIER) ||
                 (componentError.exception is com.adyen.checkout.core.exception.CancellationException) ||

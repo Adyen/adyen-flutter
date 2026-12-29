@@ -13,6 +13,8 @@ internal class CardComponentFactory(
     private val viewTypeId: String,
     private val onDispose: (String) -> Unit,
     private val setCurrentCardComponent: (BaseCardComponent) -> Unit,
+    private val registerCardComponent: (BaseCardComponent) -> Unit,
+    private val onUnregisterView: (Long) -> Unit,
     private val sessionHolder: SessionHolder? = null,
 ) : PlatformViewFactory(ComponentFlutterInterface.codec) {
     companion object {
@@ -32,6 +34,8 @@ internal class CardComponentFactory(
                     creationParams,
                     activity,
                     componentFlutterApi,
+                    viewId,
+                    onUnregisterView,
                     onDispose,
                     setCurrentCardComponent,
                     sessionHolder
@@ -41,11 +45,13 @@ internal class CardComponentFactory(
                     creationParams,
                     activity,
                     componentFlutterApi,
+                    viewId,
+                    onUnregisterView,
                     onDispose,
                     setCurrentCardComponent
                 )
             }
-        setCurrentCardComponent(cardComponent)
+        registerCardComponent(cardComponent)
         return cardComponent
     }
 }

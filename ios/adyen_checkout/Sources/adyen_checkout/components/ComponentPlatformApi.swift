@@ -27,6 +27,10 @@ class ComponentPlatformApi: ComponentPlatformInterface {
         blikComponentManager.updateViewHeight(viewId: viewId)
     }
 
+    func submitComponent(viewId: Int64) {
+        cardComponentManager.submitComponent(viewId: viewId)
+    }
+
     func onPaymentsResult(componentId: String, paymentsResult: PaymentEventDTO) {
         handlePaymentEvent(componentId: componentId, paymentEventDTO: paymentsResult)
     }
