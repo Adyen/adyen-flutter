@@ -195,6 +195,21 @@ final class CardComponentManagerTests: XCTestCase {
         XCTAssertEqual(publicKeyProvider.fetchCount, fetchCountBeforeSubmit + 2)
     }
 
+    func test_submit_afterNativePayButtonSubmission_shouldNotSubmitAgain() throws {
+        let sut = makeBaseCardComponent()
+        let publicKeyProvider = StubPublicKeyProvider()
+        let cardComponent = try makeFilledCardComponent(publicKeyProvider: publicKeyProvider)
+        cardComponent.cardComponentDelegate = sut
+        sut.showCardComponent(cardComponent: cardComponent)
+
+        cardComponent.submit()
+        let fetchCountAfterNativeSubmit = publicKeyProvider.fetchCount
+        sut.submit()
+
+        XCTAssertTrue(sut.isSubmitting)
+        XCTAssertEqual(publicKeyProvider.fetchCount, fetchCountAfterNativeSubmit)
+    }
+
     func test_advancedFlowDelegate_didFail_shouldInvokeOnError() throws {
         let sut = makeBaseCardComponent()
         try showCardComponent(of: sut)
@@ -389,6 +404,26 @@ private final class PendingPublicKeyProvider: AnyPublicKeyProvider {
 
     func fetch(completion _: @escaping CompletionHandler) {
         fetchCount += 1
+    }
+}
+
+/// Counts public key requests and answers them with a throwaway key, so card encryption succeeds.
+private final class StubPublicKeyProvider: AnyPublicKeyProvider {
+    private static let publicKey = "10001|" +
+        "CCA64630285F682D985214057ACC4195AB7D88A6C8DA263B32A5C2A90634A60A" +
+        "174ECCB4BA0249FA147F234F7D34FC0233216B7B1B40A6B14A8CB1B4514AB0FC" +
+        "EFC5319E8DEE9FAC0659A47BB4BC26995C7EAA6A4A9B6659E99376011B87B431" +
+        "FB2CF7BEB814AD8037BCD8C9EF4A73E7E49C6CBF84A6D4BFC0853518A662D19C" +
+        "D7500D004B3981C153201A8AF78CC0F6CAE7DA72E90724B77038F5212230AA6E" +
+        "2EDCB9ADD98A3F3AC6C6C671D7BDF184D32F65BE5C4CD571F401F820DF196A8E" +
+        "359EB7043AA441B2B034D91511485DC4587834F2F8FF5AE3D2C3C62EC9BD85E9" +
+        "9CE6C436BBE15090FE7FA32681E50972B831587F86D65592B869553F7D2B3C97"
+
+    private(set) var fetchCount = 0
+
+    func fetch(completion: @escaping CompletionHandler) {
+        fetchCount += 1
+        completion(.success(Self.publicKey))
     }
 }
 
