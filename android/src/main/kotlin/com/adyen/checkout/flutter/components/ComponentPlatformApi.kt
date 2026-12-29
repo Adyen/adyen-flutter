@@ -6,7 +6,6 @@ import androidx.fragment.app.FragmentActivity
 import com.adyen.checkout.action.core.internal.ActionHandlingComponent
 import com.adyen.checkout.components.core.PaymentMethod
 import com.adyen.checkout.components.core.action.Action
-import com.adyen.checkout.core.exception.CheckoutException
 import com.adyen.checkout.flutter.components.action.ActionComponentManager
 import com.adyen.checkout.flutter.components.blik.BlikComponentManager
 import com.adyen.checkout.flutter.components.card.CardComponentManager
@@ -157,7 +156,7 @@ class ComponentPlatformApi(
     ) {
         when (paymentEventDTO.paymentEventType) {
             PaymentEventType.FINISHED -> onFinished(paymentEventDTO.result, componentId)
-            PaymentEventType.ACTION -> onAction(paymentEventDTO.data, componentId)
+            PaymentEventType.ACTION -> onAction(paymentEventDTO.data)
             PaymentEventType.ERROR -> onError(paymentEventDTO.error, componentId)
             PaymentEventType.UPDATE -> onUpdate(paymentEventDTO.data, componentId)
         }
@@ -182,20 +181,12 @@ class ComponentPlatformApi(
         hideLoadingBottomSheet()
     }
 
-    private fun onAction(
-        actionResponse: Map<String?, Any?>?,
-        componentId: String
-    ) {
+    private fun onAction(actionResponse: Map<String?, Any?>?) {
         actionResponse?.let {
-            try {
-                val action = Action.SERIALIZER.deserialize(JSONObject(it))
-                when (currentComponent) {
-                    null -> onError(ErrorDTO(errorMessage = "No component found to handle the action."), componentId)
-                    is GooglePayComponent -> googlePayComponentManager.handleAction(action)
-                    else -> handleComponentAction(action)
-                }
-            } catch (exception: CheckoutException) {
-                onError(ErrorDTO(errorMessage = exception.message), componentId)
+            val action = Action.SERIALIZER.deserialize(JSONObject(it))
+            when (currentComponent) {
+                is GooglePayComponent -> googlePayComponentManager.handleAction(action)
+                else -> handleComponentAction(action)
             }
         }
     }

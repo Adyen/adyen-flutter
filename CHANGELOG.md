@@ -7,8 +7,6 @@
 
 ### Fixed
 
-- For Components on Android with the Advanced flow: When the action that you return is not valid,
-  `onPaymentResult` now receives a `PaymentError`. Previously, your app did not get a result.
 - For the Card Component on iOS with the Sessions flow: Errors that occur before the payment starts
   are now reported to `onPaymentResult`.
 
