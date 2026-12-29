@@ -140,7 +140,8 @@ func createCardComponentConfigurationDTO(
     amount: AmountDTO? = AmountDTO(currency: "EUR", value: 1000),
     shopperLocale: String? = nil,
     cardConfiguration: CardConfigurationDTO = createCardConfigurationDTO(),
-    analyticsOptionsDTO: AnalyticsOptionsDTO = AnalyticsOptionsDTO(enabled: true, version: "1.0.0")
+    analyticsOptionsDTO: AnalyticsOptionsDTO = AnalyticsOptionsDTO(enabled: true, version: "1.0.0"),
+    showSubmitButton: Bool = true
 ) -> CardComponentConfigurationDTO {
     CardComponentConfigurationDTO(
         environment: environment,
@@ -150,7 +151,8 @@ func createCardComponentConfigurationDTO(
         shopperLocale: shopperLocale,
         cardConfiguration: cardConfiguration,
         threeDS2ConfigurationDTO: nil,
-        analyticsOptionsDTO: analyticsOptionsDTO
+        analyticsOptionsDTO: analyticsOptionsDTO,
+        showSubmitButton: showSubmitButton
     )
 }
 
@@ -184,10 +186,12 @@ func makeComponentPlatformApi() -> ComponentPlatformApi {
 }
 
 func makeBaseCardComponentArguments(
-    componentId: String = "CARD_ADVANCED_COMPONENT"
+    componentId: String = "CARD_ADVANCED_COMPONENT",
+    showSubmitButton: Bool = true
 ) -> NSDictionary {
-    [
-        "cardComponentConfiguration": createCardComponentConfigurationDTO(),
+    let configuration = createCardComponentConfigurationDTO(showSubmitButton: showSubmitButton)
+    return [
+        "cardComponentConfiguration": configuration,
         "paymentMethod": testCardPaymentMethodJSON,
         "componentId": componentId
     ] as NSDictionary
@@ -195,12 +199,13 @@ func makeBaseCardComponentArguments(
 
 @MainActor
 func makeBaseCardComponent(
-    viewId: Int64 = 1
+    viewId: Int64 = 1,
+    showSubmitButton: Bool = true
 ) -> BaseCardComponent {
     BaseCardComponent(
         frame: .zero,
         viewIdentifier: viewId,
-        arguments: makeBaseCardComponentArguments(),
+        arguments: makeBaseCardComponentArguments(showSubmitButton: showSubmitButton),
         binaryMessenger: FlutterBinaryMessengerStub(),
         componentFlutterApi: makeComponentFlutterInterface(),
         componentPlatformApi: makeComponentPlatformApi()
