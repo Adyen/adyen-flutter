@@ -7,6 +7,7 @@ import 'package:adyen_checkout_example/screens/component/component_navigation_sc
 import 'package:adyen_checkout_example/screens/component/instant/instant_component_navigation_screen.dart';
 import 'package:adyen_checkout_example/screens/component/multi_component/multi_component_navigation_screen.dart';
 import 'package:adyen_checkout_example/screens/component/multi_component/multi_component_session_screen.dart';
+import 'package:adyen_checkout_example/screens/components_drop_in/components_drop_in_screen.dart';
 import 'package:adyen_checkout_example/screens/drop_in/drop_in_screen.dart';
 import 'package:adyen_checkout_example/settings/settings_notifier.dart';
 import 'package:adyen_checkout_example/settings/settings_screen.dart';
@@ -117,6 +118,8 @@ class CheckoutExample extends StatelessWidget {
               const MultiComponentNavigationScreen(),
           '/multiComponentSessionScreen': (context) =>
               MultiComponentSessionScreen(repository: sessionRepository),
+          '/componentsDropInScreen': (context) =>
+              ComponentsDropInScreen(repository: sessionRepository),
           '/customCard': (context) => Provider(
                 notifier: CardStateNotifier(
                   repository: apiOnlyRepository,
@@ -191,6 +194,12 @@ class MyApp extends StatelessWidget {
                 onPressed: () => Navigator.pushNamed(
                     context, '/multiComponentNavigationScreen'),
                 child: const Text('Multi component'),
+              ),
+              TextButton(
+                key: const Key('Components and Drop-in'),
+                onPressed: () =>
+                    Navigator.pushNamed(context, '/componentsDropInScreen'),
+                child: const Text('Components and Drop-in'),
               ),
               TextButton(
                 key: const Key('Custom card (CSE)'),
