@@ -299,6 +299,29 @@ final class CardComponentManagerTests: XCTestCase {
         XCTAssertFalse(sut.isSubmitting)
     }
 
+    func test_cardAdvancedComponent_submitWithFailingPublicKeyRequest_shouldUnlockAndReenableForm() throws {
+        let messenger = ComponentCommunicationRecordingMessenger()
+        let sut = CardAdvancedComponent(
+            frame: .zero,
+            viewIdentifier: 1,
+            arguments: makeBaseCardComponentArguments(),
+            binaryMessenger: messenger,
+            componentFlutterApi: ComponentFlutterInterface(binaryMessenger: messenger),
+            componentPlatformApi: makeComponentPlatformApi()
+        )
+        let cardComponent = try makeFilledCardComponent(publicKeyProvider: FailingPublicKeyProvider())
+        cardComponent.delegate = try XCTUnwrap(sut.cardComponent?.delegate)
+        sut.showCardComponent(cardComponent: cardComponent)
+
+        sut.submit()
+
+        let results = messenger.recordedCommunications.filter { $0.type == .result }
+        XCTAssertEqual(results.map(\.paymentResult?.type), [.error])
+        XCTAssertFalse(sut.isSubmitting)
+        XCTAssertTrue(cardComponent.cardViewController.view.isUserInteractionEnabled)
+        XCTAssertFalse(cardComponent.cardViewController.items.button.showsActivityIndicator)
+    }
+
     func test_handlePaymentEvent_withUndecodableAction_shouldStopLoadingBeforeSendingError() {
         let messenger = ComponentCommunicationRecordingMessenger()
         let sut = SpyCardAdvancedComponent(
@@ -344,6 +367,37 @@ final class CardComponentManagerTests: XCTestCase {
         XCTAssertEqual(messenger.recordedCommunications.count, 1)
         XCTAssertEqual(messenger.recordedCommunications.first?.type, .result)
         XCTAssertEqual(messenger.recordedCommunications.first?.paymentResult?.type, .error)
+    }
+
+    func test_sessionFlowHandler_handleFailureAfterOtherPaymentFlow_shouldFinalizeOnlyFailedComponent() throws {
+        let messenger = ComponentCommunicationRecordingMessenger()
+        let handler = ComponentSessionFlowHandler(
+            componentFlutterApi: ComponentFlutterInterface(binaryMessenger: messenger)
+        )
+        let cardComponentId = CardComponentManager.Constants.cardSessionComponentId
+        let applePayComponentId = ApplePayComponentManager.Constants.applePaySessionComponentId
+        var finalizedComponentIds: [String] = []
+        for componentId in [cardComponentId, applePayComponentId] {
+            handler.register(
+                componentId: componentId,
+                finalizeCallback: { _, completion in
+                    finalizedComponentIds.append(componentId)
+                    completion()
+                }
+            )
+        }
+        handler.setCurrentFlow(componentId: applePayComponentId)
+        let sut = makeBaseCardComponent()
+        try showCardComponent(of: sut)
+        let paymentComponent = try XCTUnwrap(sut.cardComponent)
+
+        handler.handleFailure(
+            with: PlatformError(errorDescription: "Public key fetch failed"),
+            from: paymentComponent
+        )
+
+        XCTAssertEqual(finalizedComponentIds, [cardComponentId])
+        XCTAssertEqual(messenger.recordedCommunications.map(\.componentId), [cardComponentId])
     }
 
     private func makeFilledCardComponent(publicKeyProvider: AnyPublicKeyProvider) throws -> CardComponent {
@@ -404,6 +458,13 @@ private final class PendingPublicKeyProvider: AnyPublicKeyProvider {
 
     func fetch(completion _: @escaping CompletionHandler) {
         fetchCount += 1
+    }
+}
+
+/// Answers public key requests with an error, so a submitted payment fails before it starts.
+private final class FailingPublicKeyProvider: AnyPublicKeyProvider {
+    func fetch(completion: @escaping CompletionHandler) {
+        completion(.failure(PlatformError(errorDescription: "Public key fetch failed")))
     }
 }
 
