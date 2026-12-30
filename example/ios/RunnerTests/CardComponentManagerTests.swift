@@ -342,6 +342,102 @@ final class CardComponentManagerTests: XCTestCase {
         XCTAssertEqual(results.map(\.paymentResult?.type), [.error])
     }
 
+    func test_handlePaymentEvent_withUpdate_shouldUnlockCard() throws {
+        let api = makeComponentPlatformApi()
+        let sut = try makeSubmittedCardAdvancedComponent(viewId: 1, api: api)
+        XCTAssertTrue(sut.isSubmitting)
+
+        sendPaymentEvent(.update, to: api)
+
+        XCTAssertFalse(sut.isSubmitting)
+        XCTAssertEqual(sut.stopLoadingOnErrorCount, 1)
+    }
+
+    // MARK: - Multiple Cards
+
+    func test_handlePaymentEvent_withCardRegisteredDuringPayment_shouldReachOnlySubmittedCard() throws {
+        let api = makeComponentPlatformApi()
+        let submittedCard = try makeSubmittedCardAdvancedComponent(viewId: 1, api: api)
+        let newerCard = makeSpyCardAdvancedComponent(viewId: 2, api: api)
+
+        sendPaymentEvent(.error, to: api)
+
+        XCTAssertFalse(submittedCard.isSubmitting)
+        XCTAssertEqual(submittedCard.stopLoadingOnErrorCount, 1)
+        XCTAssertEqual(newerCard.stopLoadingOnErrorCount, 0)
+    }
+
+    func test_handlePaymentEvent_afterNewerCardWasDisposed_shouldReachSubmittedCard() throws {
+        let api = makeComponentPlatformApi()
+        let olderCard = makeSpyCardAdvancedComponent(viewId: 1, api: api)
+        let newerCard = makeSpyCardAdvancedComponent(viewId: 2, api: api)
+        api.onDispose(componentId: newerCard.componentId, viewId: 2)
+        try submitFilledCard(on: olderCard)
+
+        sendPaymentEvent(.error, to: api)
+
+        XCTAssertFalse(olderCard.isSubmitting)
+        XCTAssertEqual(olderCard.stopLoadingOnErrorCount, 1)
+        XCTAssertEqual(newerCard.stopLoadingOnErrorCount, 0)
+    }
+
+    func test_handlePaymentEvent_afterSubmittedCardWasDisposed_shouldReachCurrentCard() throws {
+        let api = makeComponentPlatformApi()
+        let submittedCard = try makeSubmittedCardAdvancedComponent(viewId: 1, api: api)
+        let newerCard = makeSpyCardAdvancedComponent(viewId: 2, api: api)
+        api.onDispose(componentId: submittedCard.componentId, viewId: 1)
+
+        sendPaymentEvent(.error, to: api)
+
+        XCTAssertEqual(submittedCard.stopLoadingOnErrorCount, 0)
+        XCTAssertEqual(newerCard.stopLoadingOnErrorCount, 1)
+    }
+
+    func test_sessionFlowHandler_withMultipleCards_shouldFinalizeOnlyCardThatFailed() throws {
+        let handler = ComponentSessionFlowHandler(componentFlutterApi: makeComponentFlutterInterface())
+        let cards = try (1...2).map { _ in try makeFilledCardComponent(publicKeyProvider: PendingPublicKeyProvider()) }
+        var finalizedCards: [Int] = []
+        for (index, card) in cards.enumerated() {
+            handler.register(
+                componentId: CardComponentManager.Constants.cardSessionComponentId,
+                component: card,
+                finalizeCallback: { _, completion in
+                    finalizedCards.append(index)
+                    completion()
+                }
+            )
+        }
+
+        handler.handleFailure(with: PlatformError(errorDescription: "Failure"), from: cards[0])
+        handler.handleFailure(with: PlatformError(errorDescription: "Failure"), from: cards[1])
+
+        XCTAssertEqual(finalizedCards, [0, 1])
+    }
+
+    // MARK: - Dismissal
+
+    func test_finalizeAndDismiss_withModallyPresentedFlutterScreen_shouldKeepScreen() throws {
+        let flutterViewController = FlutterViewController(project: nil, nibName: nil, bundle: nil)
+        let screen = UINavigationController(rootViewController: flutterViewController)
+        try present(screen)
+
+        try finalizeFailedPayment()
+
+        XCTAssertNotNil(screen.presentingViewController)
+        XCTAssertFalse(screen.isBeingDismissed)
+    }
+
+    func test_finalizeAndDismiss_withViewControllerOnTopOfFlutter_shouldDismissIt() throws {
+        let actionViewController = UIViewController()
+        try present(actionViewController)
+
+        try finalizeFailedPayment()
+
+        XCTAssertNil(actionViewController.presentingViewController)
+    }
+
+    // MARK: - Sessions
+
     func test_sessionFlowHandler_handleFailureBeforePaymentStart_shouldFallbackToRegisteredComponent() throws {
         let messenger = ComponentCommunicationRecordingMessenger()
         let flutterApi = ComponentFlutterInterface(binaryMessenger: messenger)
@@ -413,6 +509,65 @@ final class CardComponentManagerTests: XCTestCase {
         items.expiryDateItem.value = "12/40"
         items.securityCodeItem.value = "737"
         return cardComponent
+    }
+
+    private func present(_ viewController: UIViewController) throws {
+        let rootViewController = try XCTUnwrap(makeBaseCardComponent().getViewController())
+        let presented = expectation(description: "View controller is presented")
+        rootViewController.present(viewController, animated: false) { presented.fulfill() }
+        wait(for: [presented], timeout: 5.0)
+        addTeardownBlock { @MainActor in
+            guard viewController.presentingViewController != nil else { return }
+            await withCheckedContinuation { continuation in
+                rootViewController.dismiss(animated: false) { continuation.resume() }
+            }
+        }
+    }
+
+    private func finalizeFailedPayment() throws {
+        let sut = makeBaseCardComponent()
+        try showCardComponent(of: sut)
+        let completed = expectation(description: "finalizeAndDismiss completes")
+        sut.finalizeAndDismiss(success: false) { completed.fulfill() }
+        wait(for: [completed], timeout: 5.0)
+    }
+
+    private func sendPaymentEvent(_ type: PaymentEventType, to api: ComponentPlatformApi) {
+        api.onPaymentsResult(
+            componentId: CardComponentManager.Constants.cardAdvancedComponentId,
+            paymentsResult: PaymentEventDTO(paymentEventType: type)
+        )
+    }
+
+    private func makeSubmittedCardAdvancedComponent(
+        viewId: Int64,
+        api: ComponentPlatformApi
+    ) throws -> SpyCardAdvancedComponent {
+        let component = makeSpyCardAdvancedComponent(viewId: viewId, api: api)
+        try submitFilledCard(on: component)
+        return component
+    }
+
+    private func submitFilledCard(on component: SpyCardAdvancedComponent) throws {
+        let cardComponent = try makeFilledCardComponent(publicKeyProvider: StubPublicKeyProvider())
+        cardComponent.delegate = try XCTUnwrap(component.cardComponent?.delegate)
+        cardComponent.cardComponentDelegate = component
+        component.showCardComponent(cardComponent: cardComponent)
+        let paymentStarted = expectation(description: "Payment is started")
+        component.onPaymentStarted = { paymentStarted.fulfill() }
+        component.submit()
+        wait(for: [paymentStarted], timeout: 5.0)
+    }
+
+    private func makeSpyCardAdvancedComponent(viewId: Int64, api: ComponentPlatformApi) -> SpyCardAdvancedComponent {
+        SpyCardAdvancedComponent(
+            frame: .zero,
+            viewIdentifier: viewId,
+            arguments: makeBaseCardComponentArguments(),
+            binaryMessenger: FlutterBinaryMessengerStub(),
+            componentFlutterApi: makeComponentFlutterInterface(),
+            componentPlatformApi: api
+        )
     }
 
     private func makeSpyCardComponent(viewId: Int64) -> SpyCardComponent {
@@ -516,6 +671,12 @@ private final class SpyCardComponent: BaseCardComponent {
 
 private final class SpyCardAdvancedComponent: CardAdvancedComponent {
     private(set) var stopLoadingOnErrorCount = 0
+    var onPaymentStarted: (() -> Void)?
+
+    override func notifyPaymentStarted() {
+        super.notifyPaymentStarted()
+        onPaymentStarted?()
+    }
 
     override func stopLoadingOnError() {
         stopLoadingOnErrorCount += 1

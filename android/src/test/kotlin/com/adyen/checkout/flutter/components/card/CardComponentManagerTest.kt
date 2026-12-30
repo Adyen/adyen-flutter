@@ -1,8 +1,11 @@
 package com.adyen.checkout.flutter.components.card
 
 import androidx.fragment.app.FragmentActivity
+import com.adyen.checkout.action.core.internal.ActionHandlingComponent
+import com.adyen.checkout.card.CardComponent
 import com.adyen.checkout.flutter.generated.ComponentFlutterInterface
 import com.adyen.checkout.flutter.session.SessionHolder
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.never
@@ -10,6 +13,7 @@ import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 
 class CardComponentManagerTest {
+    private val assignedComponents = mutableListOf<ActionHandlingComponent?>()
     private val cardComponentManager =
         CardComponentManager(
             activity = mock(FragmentActivity::class.java),
@@ -17,7 +21,7 @@ class CardComponentManagerTest {
             flutterPluginBinding = null,
             sessionHolder = SessionHolder(),
             onDispose = {},
-            assignCurrentComponent = {},
+            assignCurrentComponent = { assignedComponents.add(it) },
         )
 
     @Test
@@ -66,6 +70,34 @@ class CardComponentManagerTest {
     }
 
     @Test
+    fun `when a card is registered during the payment of another card, then the paying card stays current`() {
+        val payingCard = registerCard(viewId = 1)
+        `when`(payingCard.isSubmitting).thenReturn(true)
+        val newerCard = registerCard(viewId = 2)
+
+        cardComponentManager.resetSubmittingState(CARD_COMPONENT_ID)
+
+        verify(payingCard).setSubmitting(false)
+        verify(newerCard, never()).setSubmitting(false)
+        assertEquals(listOf<ActionHandlingComponent?>(payingCard.cardComponent), assignedComponents)
+    }
+
+    @Test
+    fun `when a card is registered after the payment of another card, then the newer card becomes current`() {
+        val olderCard = registerCard(viewId = 1)
+        val newerCard = registerCard(viewId = 2)
+
+        cardComponentManager.resetSubmittingState(CARD_COMPONENT_ID)
+
+        verify(newerCard).setSubmitting(false)
+        verify(olderCard, never()).setSubmitting(false)
+        assertEquals(
+            listOf<ActionHandlingComponent?>(olderCard.cardComponent, newerCard.cardComponent),
+            assignedComponents
+        )
+    }
+
+    @Test
     fun `when the submitting state is reset for another component, then the card stays locked`() {
         val card = registerCard(viewId = 1)
 
@@ -78,6 +110,8 @@ class CardComponentManagerTest {
         val card = mock(BaseCardComponent::class.java)
         `when`(card.viewId).thenReturn(viewId)
         `when`(card.componentId).thenReturn(CARD_COMPONENT_ID)
+        val cardComponent = mock(CardComponent::class.java)
+        `when`(card.cardComponent).thenReturn(cardComponent)
         cardComponentManager.registerCardComponent(card)
         return card
     }
