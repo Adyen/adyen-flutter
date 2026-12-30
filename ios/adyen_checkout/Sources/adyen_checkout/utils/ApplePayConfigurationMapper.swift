@@ -66,7 +66,7 @@ extension ApplePayConfigurationDTO {
         
         if #available(iOS 15.0, *) {
             allowShippingContactEditing.map {
-                // We have to use enabled until we forcing the newest Xcode version. Otherwise the build fails.
+                // We have to use enabled until we force the newest Xcode version. Otherwise the build fails.
                 paymentRequest.shippingContactEditingMode = $0 ? PKShippingContactEditingMode.enabled : PKShippingContactEditingMode.storePickup
             }
             supportsCouponCode.map { paymentRequest.supportsCouponCode = $0 }

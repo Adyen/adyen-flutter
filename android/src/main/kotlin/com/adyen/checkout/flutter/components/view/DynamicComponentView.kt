@@ -120,7 +120,7 @@ class DynamicComponentView
             }
         }
 
-        // This is necessary because the RippleAnimation leads to an crash on older Android devices: https://github.com/Adyen/adyen-flutter/issues/335
+        // This is necessary because the RippleAnimation leads to a crash on older Android devices: https://github.com/Adyen/adyen-flutter/issues/335
         private fun disableRippleAnimationOnPayButton() {
             findViewById<MaterialButton>(com.adyen.checkout.ui.core.R.id.payButton)?.let { payButton ->
                 payButton.backgroundTintList = null
@@ -140,7 +140,7 @@ class DynamicComponentView
             }
         }
 
-        // This is necessary because the RippleAnimation leads to an crash on older Android devices: https://github.com/Adyen/adyen-flutter/issues/335
+        // This is necessary because the RippleAnimation leads to a crash on older Android devices: https://github.com/Adyen/adyen-flutter/issues/335
         private fun disableRippleAnimationOnStorePaymentMethodSwitch() {
             findViewById<SwitchCompat>(com.adyen.checkout.card.R.id.switch_storePaymentMethod)?.let { switch ->
                 switch.backgroundTintList = null
@@ -175,7 +175,7 @@ class DynamicComponentView
             }
         }
 
-        // TODO - We can use cardComponent.setInteractionBlocked() when the fix for releasing the blocked interaction is available in then native SDK
+        // TODO - We can use cardComponent.setInteractionBlocked() when the fix for releasing the blocked interaction is available in the native SDK
         private fun resetInteractionBlocked() {
             postDelayed(1000) {
                 interactionBlocked = false

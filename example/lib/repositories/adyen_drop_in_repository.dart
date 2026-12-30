@@ -8,7 +8,7 @@ class AdyenDropInRepository extends AdyenBaseRepository {
     required super.settingsNotifier,
   });
 
-  //A session should not being created from the mobile application.
+  //A session should not be created from the mobile application.
   //Please provide a CheckoutSession object from your own backend.
   Future<Map<String, dynamic>> fetchSession() async {
     String returnUrl = await determineBaseReturnUrl();
