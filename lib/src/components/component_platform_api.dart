@@ -16,6 +16,10 @@ class ComponentPlatformApi implements ComponentPlatformInterface {
       _componentPlatformInterface.updateViewHeight(viewId);
 
   @override
+  Future<void> submitComponent(int viewId) async =>
+      _componentPlatformInterface.submitComponent(viewId);
+
+  @override
   Future<void> onPaymentsResult(
     String componentId,
     PaymentEventDTO paymentEventDTO,

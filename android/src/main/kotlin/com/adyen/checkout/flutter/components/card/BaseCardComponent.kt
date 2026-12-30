@@ -17,6 +17,8 @@ abstract class BaseCardComponent(
     private val creationParams: Map<*, *>,
     private val activity: ComponentActivity,
     private val componentFlutterApi: ComponentFlutterInterface,
+    internal val viewId: Int,
+    private val onUnregisterView: (Long) -> Unit,
     private val onDispose: (String) -> Unit,
     private val setCurrentCardComponent: (BaseCardComponent) -> Unit,
 ) : PlatformView {
@@ -29,11 +31,13 @@ abstract class BaseCardComponent(
     internal val componentId =
         creationParams[Constants.COMPONENT_ID_KEY] as String
     internal val isStoredPaymentMethod = creationParams[IS_STORED_PAYMENT_METHOD_KEY] as Boolean? ?: false
+    internal val isSubmitting get() = dynamicComponentView.isSubmitting
     private val dynamicComponentView = DynamicComponentView(activity, componentFlutterApi, componentId)
 
     override fun getView(): View = dynamicComponentView
 
     override fun dispose() {
+        onUnregisterView(viewId.toLong())
         dynamicComponentView.onDispose()
         cardComponent = null
         onDispose(componentId)
@@ -45,7 +49,12 @@ abstract class BaseCardComponent(
         dynamicComponentView.addComponent(cardComponent, activity)
     }
 
+    fun submit() = dynamicComponentView.submit()
+
+    fun setSubmitting(submitting: Boolean) = dynamicComponentView.setSubmitting(submitting)
+
     internal fun onSubmissionStarted() {
+        setSubmitting(true)
         componentFlutterApi.onComponentCommunication(
             ComponentCommunicationModel(ComponentCommunicationType.PAYMENT_STARTED, componentId)
         ) {}

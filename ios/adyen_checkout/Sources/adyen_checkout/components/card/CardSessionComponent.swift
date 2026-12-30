@@ -1,11 +1,11 @@
 @_spi(AdyenInternal) import Adyen
+import Flutter
 #if canImport(AdyenCard)
     import AdyenCard
 #endif
 #if canImport(AdyenNetworking)
     import AdyenNetworking
 #endif
-import Flutter
 
 class CardSessionComponent: BaseCardComponent {
     let sessionHolder: SessionHolder
@@ -58,6 +58,7 @@ class CardSessionComponent: BaseCardComponent {
         if let componentSessionFlowDelegate = (sessionHolder.sessionDelegate as? ComponentSessionFlowHandler) {
             componentSessionFlowDelegate.register(
                 componentId: componentId,
+                component: cardComponent,
                 finalizeCallback: { [weak self] success, completion in
                     self?.finalizeAndDismissSessionComponent(success: success, completion: completion)
                 }
@@ -71,10 +72,18 @@ class CardSessionComponent: BaseCardComponent {
     }
 
     func finalizeAndDismissSessionComponent(success: Bool, completion: @escaping (() -> Void)) {
+        // Before the payment starts, no SDK screen is open, so `dismiss` could only close the screen of the app.
+        guard isPaymentStarted || isStoredPaymentMethod else {
+            resetSubmittingState()
+            completion()
+            return
+        }
         finalizeAndDismiss(success: success, completion: { [weak self] in
             guard let self else { return }
             completion()
-            self.cardComponent = nil
+            if success {
+                self.cardComponent = nil
+            }
         })
     }
 

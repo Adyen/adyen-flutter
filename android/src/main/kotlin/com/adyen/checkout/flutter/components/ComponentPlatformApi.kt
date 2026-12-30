@@ -80,6 +80,8 @@ class ComponentPlatformApi(
     // The initial viewport height is being calculated by the OnGlobalLayoutListener from the component view. Therefore the method body is empty.
     override fun updateViewHeight(viewId: Long) = Unit
 
+    override fun submitComponent(viewId: Long) = cardComponentManager.submit(viewId)
+
     override fun onPaymentsResult(
         componentId: String,
         paymentsResult: PaymentEventDTO
@@ -164,6 +166,7 @@ class ComponentPlatformApi(
         resultCode: String?,
         componentId: String
     ) {
+        cardComponentManager.resetSubmittingState(componentId)
         val model =
             ComponentCommunicationModel(
                 ComponentCommunicationType.RESULT,
@@ -194,6 +197,7 @@ class ComponentPlatformApi(
         error: ErrorDTO?,
         componentId: String
     ) {
+        cardComponentManager.resetSubmittingState(componentId)
         val model =
             ComponentCommunicationModel(
                 ComponentCommunicationType.RESULT,
@@ -234,5 +238,5 @@ class ComponentPlatformApi(
     private fun onUpdate(
         data: Map<String?, Any?>?,
         componentId: String
-    ) = Unit
+    ) = cardComponentManager.resetSubmittingState(componentId)
 }

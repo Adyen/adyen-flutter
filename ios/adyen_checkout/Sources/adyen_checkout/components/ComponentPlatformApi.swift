@@ -27,6 +27,10 @@ class ComponentPlatformApi: ComponentPlatformInterface {
         blikComponentManager.updateViewHeight(viewId: viewId)
     }
 
+    func submitComponent(viewId: Int64) {
+        cardComponentManager.submitComponent(viewId: viewId)
+    }
+
     func onPaymentsResult(componentId: String, paymentsResult: PaymentEventDTO) {
         handlePaymentEvent(componentId: componentId, paymentEventDTO: paymentsResult)
     }
@@ -114,6 +118,10 @@ class ComponentPlatformApi: ComponentPlatformInterface {
 
     func register(cardBaseComponent: BaseCardComponent) {
         cardComponentManager.register(baseComponent: cardBaseComponent)
+    }
+
+    func onPaymentSubmitted(by cardBaseComponent: BaseCardComponent) {
+        cardComponentManager.onPaymentSubmitted(by: cardBaseComponent)
     }
 
     func register(blikBaseComponent: BaseBlikComponent) {

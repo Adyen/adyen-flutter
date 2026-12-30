@@ -11,7 +11,7 @@ import Adyen
 
 class ComponentSessionFlowHandler: AdyenSessionDelegate {
     private let componentFlutterApi: ComponentFlutterInterface
-    private var componentRegistrations: [String: ComponentRegistration] = [:]
+    private var componentRegistrations: [ComponentRegistration] = []
     private var currentFlowRegistration: ComponentRegistration?
 
     init(
@@ -20,18 +20,26 @@ class ComponentSessionFlowHandler: AdyenSessionDelegate {
         self.componentFlutterApi = componentFlutterApi
     }
 
+    /// Registers a component for session results.
+    ///
+    /// All cards share one `componentId`. Pass the `component` so that each result reaches the card that it belongs to.
     func register(
         componentId: String,
+        component: PaymentComponent? = nil,
         finalizeCallback: @escaping (Bool, @escaping (() -> Void)) -> Void
     ) {
-        componentRegistrations[componentId] = ComponentRegistration(
-            componentId: componentId,
-            finalizeCallback: finalizeCallback
+        componentRegistrations.removeAll { $0.componentId == componentId && $0.component == nil }
+        componentRegistrations.append(
+            ComponentRegistration(
+                componentId: componentId,
+                component: component,
+                finalizeCallback: finalizeCallback
+            )
         )
     }
     
     func setCurrentFlow(componentId: String) {
-        currentFlowRegistration = componentRegistrations[componentId]
+        currentFlowRegistration = latestRegistration(for: componentId)
     }
 
     func reset() {
@@ -49,12 +57,12 @@ class ComponentSessionFlowHandler: AdyenSessionDelegate {
             currentFlowRegistration = nil
             return
         }
-        setCurrentFlow(componentId: componentId)
+        currentFlowRegistration = registration(for: component)
         notifyPaymentStartedIfNeeded(componentId: componentId)
     }
     
     func didComplete(with result: AdyenSessionResult, component: Component, session: AdyenSession) {
-        guard let registration = currentFlowRegistration else { return }
+        guard let registration = registration(for: component) ?? currentFlowRegistration else { return }
         let resultCode = result.resultCode
         let success = resultCode == .authorised || resultCode == .received || resultCode == .pending
         registration.finalizeCallback(success) { [weak self] in
@@ -80,7 +88,11 @@ class ComponentSessionFlowHandler: AdyenSessionDelegate {
     }
     
     func didFail(with error: Error, from component: Component, session: AdyenSession) {
-        guard let registration = currentFlowRegistration else { return }
+        handleFailure(with: error, from: component)
+    }
+
+    func handleFailure(with error: Error, from component: Component) {
+        guard let registration = registration(for: component) ?? currentFlowRegistration else { return }
         registration.finalizeCallback(false) { [weak self] in
             guard let self else { return }
             let componentCommunicationModel = ComponentCommunicationModel(
@@ -110,6 +122,18 @@ class ComponentSessionFlowHandler: AdyenSessionDelegate {
         )
     }
 
+    private func registration(for component: Component) -> ComponentRegistration? {
+        guard let paymentComponent = component as? PaymentComponent,
+              let componentId = sessionComponentId(for: paymentComponent) else {
+            return nil
+        }
+        return componentRegistrations.last { $0.component === paymentComponent } ?? latestRegistration(for: componentId)
+    }
+
+    private func latestRegistration(for componentId: String) -> ComponentRegistration? {
+        componentRegistrations.last { $0.componentId == componentId }
+    }
+
     private func sessionComponentId(for component: PaymentComponent) -> String? {
         let paymentMethod = component.paymentMethod
         switch paymentMethod {
@@ -129,5 +153,6 @@ class ComponentSessionFlowHandler: AdyenSessionDelegate {
 
 struct ComponentRegistration {
     let componentId: String
+    weak var component: PaymentComponent?
     let finalizeCallback: (Bool, @escaping (() -> Void)) -> Void
 }

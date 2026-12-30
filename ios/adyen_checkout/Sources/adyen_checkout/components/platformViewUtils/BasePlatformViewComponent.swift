@@ -61,6 +61,8 @@ class BasePlatformViewComponent: NSObject, FlutterPlatformView, UIScrollViewDele
         sendHeightUpdate()
     }
 
+    func submit() {}
+
     func componentViewPreferredContentHeight() -> CGFloat? {
         nil
     }

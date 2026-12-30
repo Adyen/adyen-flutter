@@ -1,11 +1,11 @@
 @_spi(AdyenInternal) import Adyen
+import Flutter
 #if canImport(AdyenCard)
     import AdyenCard
 #endif
 #if canImport(AdyenNetworking)
     import AdyenNetworking
 #endif
-import Flutter
 
 class BaseCardComponent: BasePlatformViewComponent {
     let cardComponentConfigurationKey = "cardComponentConfiguration"
@@ -16,6 +16,10 @@ class BaseCardComponent: BasePlatformViewComponent {
     let paymentMethod: String?
     var cardComponent: CardComponent?
     var contentOffset: CGPoint?
+    /// `true` while a payment from Flutter or the SDK pay button is in flight, so repeated submissions are ignored.
+    private(set) var isSubmitting = false
+    /// `true` from the moment that the card data is submitted until the payment ends. Not set for stored cards.
+    private(set) var isPaymentStarted = false
 
     init(
         frame _: CGRect,
@@ -88,6 +92,10 @@ class BaseCardComponent: BasePlatformViewComponent {
         componentWrapperView.addArrangedSubview(activityIndicatorView)
     }
 
+    func resetSubmittingState() {
+        isSubmitting = false
+    }
+
     func notifyPaymentStarted() {
         let componentCommunicationModel = ComponentCommunicationModel(
             type: ComponentCommunicationType.paymentStarted,
@@ -104,15 +112,36 @@ class BaseCardComponent: BasePlatformViewComponent {
         completion: @escaping (() -> Void)
     ) {
         cardComponent?.finalizeIfNeeded(with: success) { [weak self] in
-            self?.getViewController()?.dismiss(animated: true, completion: {
+            self?.isSubmitting = false
+            self?.isPaymentStarted = false
+            if let viewController = self?.getViewController() {
+                viewController.dismiss(animated: true, completion: {
+                    completion()
+                })
+            } else {
                 completion()
-            })
+            }
         }
     }
 
     override func onDispose() {
+        componentWrapperView.arrangedSubviews.forEach { $0.removeFromSuperview() }
         cardComponent?.cancelIfNeeded()
         cardComponent = nil
+        isSubmitting = false
+        super.onDispose()
+    }
+
+    override func submit() {
+        guard !isSubmitting, let cardComponent else { return }
+        guard cardComponent.validate() else {
+            componentWrapperView.setNeedsLayout()
+            componentWrapperView.layoutIfNeeded()
+            notifyHeightChanged()
+            return
+        }
+        isSubmitting = true
+        cardComponent.submit()
     }
 
     override func componentViewPreferredContentHeight() -> CGFloat? {
@@ -125,7 +154,10 @@ class BaseCardComponent: BasePlatformViewComponent {
 }
 
 extension BaseCardComponent: CardComponentDelegate {
-    func didSubmit(lastFour: String, finalBIN: String, component: CardComponent) {}
+    func didSubmit(lastFour: String, finalBIN: String, component: CardComponent) {
+        isSubmitting = true
+        isPaymentStarted = true
+    }
     
     func didChangeBIN(_ value: String, component: CardComponent) {
         let componentCommunicationModel = ComponentCommunicationModel(
