@@ -11,6 +11,12 @@
   smoother interactions. This is optional and requires Flutter 3.44 or later. See
   the [README](https://github.com/Adyen/adyen-flutter/blob/main/README.md#android).
 
+### Fixed
+
+- For the Apple Pay Component on iOS with the Advanced flow: The Apple Pay sheet now shows a failure
+  when the payment is not accepted, for example when the result code is `Refused`. Previously, it
+  always showed that the payment was successful.
+
 ## 1.16.0
 
 ### Breaking changes
