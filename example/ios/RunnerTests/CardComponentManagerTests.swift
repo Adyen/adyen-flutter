@@ -243,18 +243,8 @@ final class CardComponentManagerTests: XCTestCase {
     }
 
     func test_cardSessionComponent_finalize_shouldKeepCardComponentOnlyAfterFailure() throws {
-        let sut = CardSessionComponent(
-            frame: .zero,
-            viewIdentifier: 1,
-            arguments: makeBaseCardComponentArguments(
-                componentId: CardComponentManager.Constants.cardSessionComponentId
-            ),
-            binaryMessenger: FlutterBinaryMessengerStub(),
-            componentFlutterApi: makeComponentFlutterInterface(),
-            componentPlatformApi: makeComponentPlatformApi(),
-            sessionHolder: SessionHolder()
-        )
-        try showCardComponent(of: sut)
+        let sut = makeCardSessionComponent()
+        try startPayment(of: sut)
         let failed = expectation(description: "Failed payment is finalized")
         let succeeded = expectation(description: "Successful payment is finalized")
 
@@ -262,6 +252,7 @@ final class CardComponentManagerTests: XCTestCase {
         wait(for: [failed], timeout: 2.0)
         XCTAssertNotNil(sut.cardComponent)
 
+        try startPayment(of: sut)
         sut.finalizeAndDismissSessionComponent(success: true) { succeeded.fulfill() }
         wait(for: [succeeded], timeout: 2.0)
         XCTAssertNil(sut.cardComponent)
@@ -416,23 +407,31 @@ final class CardComponentManagerTests: XCTestCase {
 
     // MARK: - Dismissal
 
-    func test_finalizeAndDismiss_withModallyPresentedFlutterScreen_shouldKeepScreen() throws {
+    func test_cardSessionComponent_failureBeforePaymentStart_shouldKeepModallyPresentedFlutterScreen() throws {
         let flutterViewController = FlutterViewController(project: nil, nibName: nil, bundle: nil)
         let screen = UINavigationController(rootViewController: flutterViewController)
         try present(screen)
+        let sut = makeCardSessionComponent()
+        try sut.showCardComponent(cardComponent: makeFilledCardComponent(publicKeyProvider: PendingPublicKeyProvider()))
+        sut.submit()
+        XCTAssertTrue(sut.isSubmitting)
 
-        try finalizeFailedPayment()
+        finalizeFailedPayment(of: sut)
 
+        XCTAssertFalse(sut.isSubmitting)
         XCTAssertNotNil(screen.presentingViewController)
         XCTAssertFalse(screen.isBeingDismissed)
     }
 
-    func test_finalizeAndDismiss_withViewControllerOnTopOfFlutter_shouldDismissIt() throws {
+    func test_cardSessionComponent_failureAfterPaymentStart_shouldDismissPresentedViewController() throws {
         let actionViewController = UIViewController()
         try present(actionViewController)
+        let sut = makeCardSessionComponent()
+        try startPayment(of: sut)
 
-        try finalizeFailedPayment()
+        finalizeFailedPayment(of: sut)
 
+        XCTAssertFalse(sut.isPaymentStarted)
         XCTAssertNil(actionViewController.presentingViewController)
     }
 
@@ -524,12 +523,30 @@ final class CardComponentManagerTests: XCTestCase {
         }
     }
 
-    private func finalizeFailedPayment() throws {
-        let sut = makeBaseCardComponent()
-        try showCardComponent(of: sut)
-        let completed = expectation(description: "finalizeAndDismiss completes")
-        sut.finalizeAndDismiss(success: false) { completed.fulfill() }
+    private func startPayment(of component: BaseCardComponent) throws {
+        try showCardComponent(of: component)
+        let cardComponent = try XCTUnwrap(component.cardComponent)
+        component.didSubmit(lastFour: "1111", finalBIN: "411111", component: cardComponent)
+    }
+
+    private func finalizeFailedPayment(of component: CardSessionComponent) {
+        let completed = expectation(description: "Failed payment is finalized")
+        component.finalizeAndDismissSessionComponent(success: false) { completed.fulfill() }
         wait(for: [completed], timeout: 5.0)
+    }
+
+    private func makeCardSessionComponent() -> CardSessionComponent {
+        CardSessionComponent(
+            frame: .zero,
+            viewIdentifier: 1,
+            arguments: makeBaseCardComponentArguments(
+                componentId: CardComponentManager.Constants.cardSessionComponentId
+            ),
+            binaryMessenger: FlutterBinaryMessengerStub(),
+            componentFlutterApi: makeComponentFlutterInterface(),
+            componentPlatformApi: makeComponentPlatformApi(),
+            sessionHolder: SessionHolder()
+        )
     }
 
     private func sendPaymentEvent(_ type: PaymentEventType, to api: ComponentPlatformApi) {
