@@ -58,6 +58,7 @@ class CardSessionComponent: BaseCardComponent {
         if let componentSessionFlowDelegate = (sessionHolder.sessionDelegate as? ComponentSessionFlowHandler) {
             componentSessionFlowDelegate.register(
                 componentId: componentId,
+                component: cardComponent,
                 finalizeCallback: { [weak self] success, completion in
                     self?.finalizeAndDismissSessionComponent(success: success, completion: completion)
                 }

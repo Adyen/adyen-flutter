@@ -31,6 +31,7 @@ abstract class BaseCardComponent(
     internal val componentId =
         creationParams[Constants.COMPONENT_ID_KEY] as String
     internal val isStoredPaymentMethod = creationParams[IS_STORED_PAYMENT_METHOD_KEY] as Boolean? ?: false
+    internal val isSubmitting get() = dynamicComponentView.isSubmitting
     private val dynamicComponentView = DynamicComponentView(activity, componentFlutterApi, componentId)
 
     override fun getView(): View = dynamicComponentView

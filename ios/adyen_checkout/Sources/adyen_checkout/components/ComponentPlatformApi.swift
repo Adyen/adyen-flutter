@@ -120,6 +120,10 @@ class ComponentPlatformApi: ComponentPlatformInterface {
         cardComponentManager.register(baseComponent: cardBaseComponent)
     }
 
+    func onPaymentSubmitted(by cardBaseComponent: BaseCardComponent) {
+        cardComponentManager.onPaymentSubmitted(by: cardBaseComponent)
+    }
+
     func register(blikBaseComponent: BaseBlikComponent) {
         blikComponentManager.register(baseComponent: blikBaseComponent)
     }

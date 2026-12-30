@@ -71,7 +71,10 @@ internal class CardComponentManager(
 
     internal fun registerCardComponent(cardComponent: BaseCardComponent) {
         cardComponentsByViewId[cardComponent.viewId.toLong()] = cardComponent
-        setCurrentCardComponent(cardComponent)
+        // A card with a payment in flight stays current, so that it still receives the result and any action.
+        if (currentCardComponent?.isSubmitting != true) {
+            setCurrentCardComponent(cardComponent)
+        }
     }
 
     private fun setCurrentCardComponent(currentCardComponent: BaseCardComponent) {

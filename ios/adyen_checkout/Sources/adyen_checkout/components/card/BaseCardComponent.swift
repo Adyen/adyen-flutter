@@ -111,7 +111,8 @@ class BaseCardComponent: BasePlatformViewComponent {
     ) {
         cardComponent?.finalizeIfNeeded(with: success) { [weak self] in
             self?.isSubmitting = false
-            if let viewController = self?.getViewController() {
+            // Without a view controller on top of Flutter, `dismiss` would close a modally presented Flutter screen.
+            if let viewController = self?.getViewController(), !viewController.containsFlutterViewController {
                 viewController.dismiss(animated: true, completion: {
                     completion()
                 })
@@ -147,6 +148,12 @@ class BaseCardComponent: BasePlatformViewComponent {
 
     override func additionalViewportSpace() -> CGFloat {
         isStoredPaymentMethod ? storedCardComponentAdditionalHeight : 0
+    }
+}
+
+private extension UIViewController {
+    var containsFlutterViewController: Bool {
+        self is FlutterViewController || children.contains(where: \.containsFlutterViewController)
     }
 }
 

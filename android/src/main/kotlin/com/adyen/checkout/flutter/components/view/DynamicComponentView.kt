@@ -31,7 +31,8 @@ class DynamicComponentView
         private var componentFlutterApi: ComponentFlutterInterface? = null
         private var componentId: String = ""
         private var interactionBlocked = false
-        private var isSubmitting = false
+        internal var isSubmitting = false
+            private set
         private var buttonComponent: ButtonComponent? = null
         private var pendingHintAnimationRunnable: Runnable? = null
         private var pendingInteractionResetRunnable: Runnable? = null
