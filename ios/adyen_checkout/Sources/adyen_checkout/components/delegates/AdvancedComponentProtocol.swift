@@ -1,5 +1,5 @@
-import Foundation
 @_spi(AdyenInternal) import Adyen
+import Foundation
 #if canImport(AdyenActions)
     import AdyenActions
 #endif
@@ -22,7 +22,7 @@ extension AdvancedComponentProtocol {
         case .error:
             onError(errorDTO: paymentEventDTO.error)
         case .update:
-            return
+            stopLoadingOnError()
         }
     }
 
