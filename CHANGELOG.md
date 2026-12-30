@@ -7,25 +7,17 @@
 
 ### Fixed
 
-- For the Card Component on iOS with the Sessions flow: Errors that occur before the payment starts
-  are now reported to `onPaymentResult`.
-- For the Card Component on iOS with the Advanced flow: The shopper can now edit and submit the card
-  again after an error that occurs before the payment starts. Previously, the form stayed disabled.
-- For the Card and BLIK Components on iOS with the Advanced flow: The form no longer stays disabled
-  when you return an `Update`.
-- For the Card Component on iOS: The card that started the payment now receives the result when you
-  open or close another card. Previously, the result could be lost.
-- For the Card Component on Android with the Advanced flow: The card that started the payment now
-  handles the action when you open another card during the payment.
+- For the Card Component on iOS: The card form can now be submitted again after an error. In the
+  Sessions flow, this also works after a cancelled payment, and errors that occur before the payment
+  starts are now reported to `onPaymentResult`.
+- For the Card Component: When several cards are open, the card that started the payment now receives
+  the result.
 
 ### Improved
 
 - For the Card and BLIK Components on Android: You can now use Hybrid Composition++ (HCPP) for
   smoother interactions. This is optional and requires Flutter 3.44 or later. See
   the [README](https://github.com/Adyen/adyen-flutter/blob/main/README.md#android).
-- For the Card Component on iOS with the Sessions flow: The shopper can now submit the card again
-  after an error or a cancelled payment. This does not apply to stored cards. After a refused
-  payment, you still need a new session.
 
 ## 1.16.0
 
