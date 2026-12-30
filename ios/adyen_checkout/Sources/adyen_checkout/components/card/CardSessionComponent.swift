@@ -72,6 +72,12 @@ class CardSessionComponent: BaseCardComponent {
     }
 
     func finalizeAndDismissSessionComponent(success: Bool, completion: @escaping (() -> Void)) {
+        // Before the payment starts, no SDK screen is open, so `dismiss` could only close the screen of the app.
+        guard isPaymentStarted || isStoredPaymentMethod else {
+            resetSubmittingState()
+            completion()
+            return
+        }
         finalizeAndDismiss(success: success, completion: { [weak self] in
             guard let self else { return }
             completion()

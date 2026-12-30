@@ -17,8 +17,6 @@
   open or close another card. Previously, the result could be lost.
 - For the Card Component on Android with the Advanced flow: The card that started the payment now
   handles the action when you open another card during the payment.
-- For the Card Component on iOS: The SDK no longer closes your Flutter screen after a payment or an
-  error when your app presents the screen modally.
 
 ### Improved
 
