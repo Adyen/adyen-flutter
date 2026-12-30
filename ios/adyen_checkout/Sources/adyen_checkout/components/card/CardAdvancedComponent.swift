@@ -56,7 +56,11 @@ class CardAdvancedComponent: BaseCardComponent, AdvancedComponentProtocol {
         componentDelegate = AdvancedFlowDelegate(
             componentFlutterApi: componentFlutterApi,
             componentId: componentId,
-            onSubmitStarted: { [weak self] in self?.notifyPaymentStarted() },
+            onSubmitStarted: { [weak self] in
+                guard let self else { return }
+                self.componentPlatformApi.onPaymentSubmitted(by: self)
+                self.notifyPaymentStarted()
+            },
             onError: { [weak self] in self?.stopLoadingOnError() }
         )
         return try buildCardComponent(
