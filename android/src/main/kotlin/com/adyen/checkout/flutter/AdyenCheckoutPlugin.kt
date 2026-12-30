@@ -95,8 +95,9 @@ class AdyenCheckoutPlugin :
         setupPlatformCommunication(activity, pluginBinding.binaryMessenger, eventHandler)
         val listener =
             Consumer<android.content.Intent> { intent: android.content.Intent ->
-                checkoutPlatformApi?.handleReturn(intent)
-                componentPlatformApi?.handleReturn(intent)
+                val returnIntent = RedirectRouter.resolveReturnIntent(intent)
+                checkoutPlatformApi?.handleReturn(returnIntent)
+                componentPlatformApi?.handleReturn(returnIntent)
             }
         newIntentListener = listener
         activity.addOnNewIntentListener(listener)

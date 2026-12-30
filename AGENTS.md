@@ -275,7 +275,8 @@ generically.
 - Redirect returns: on Android, `CheckoutRedirectActivity` receives the return URL and uses
   `RedirectRouter` to pass it on to Drop-in while Drop-in is open, otherwise to the host activity. The
   plugin then routes the intent to the active component, otherwise to all registered components (needed
-  for Sessions without a controller). On iOS merchants call
+  for Sessions without a controller). The host activity gets the URL as an intent extra, not as data,
+  because Flutter opens intent data as a deep link. On iOS merchants call
   `Checkout.handleReturn(url:)`.
 
 ## Common Tasks

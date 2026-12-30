@@ -40,7 +40,8 @@ URL:
 Send this URL, for example `adyencheckout://com.example.app/adyenPayment`, as the `returnUrl`. It works
 for `CheckoutPaymentComponent`, action-only flows, and Drop-in, also when one checkout uses both
 components and Drop-in. The activity passes the return on to Drop-in while Drop-in is open, and otherwise
-to your host activity. It also closes the browser tab.
+to your host activity. It also closes the browser tab. Flutter deep linking does not see the return URL,
+so it does not open the URL as a route in your app.
 
 Do not add an intent filter for the same URL to another activity. Android otherwise shows the shopper a
 chooser.
@@ -56,7 +57,8 @@ ignore this message when you use `CheckoutRedirectActivity`.
 Apps that already use an intent filter on the host activity for components, and one on
 `com.adyen.checkout.dropin.DropInRedirectHandlingActivity` for Drop-in, keep working. Each of them needs
 its own return URL. A checkout has only one return URL, so this setup does not support redirects from
-both components and Drop-in in the same checkout.
+both components and Drop-in in the same checkout. Flutter deep linking also sees the return URL of the
+host activity, and can open it as a route.
 
 There can be only one active checkout flow. Returns received after explicit checkout disposal are
 ignored.

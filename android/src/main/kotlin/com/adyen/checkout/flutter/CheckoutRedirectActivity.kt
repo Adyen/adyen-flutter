@@ -27,13 +27,11 @@ class CheckoutRedirectActivity : Activity() {
             if (target != null) {
                 // Brings back the existing activity and closes the browser tab above it.
                 Intent(this, target)
-                    .setAction(Intent.ACTION_VIEW)
-                    .setData(returnUrl)
                     .addFlags(
                         Intent.FLAG_ACTIVITY_NEW_TASK or
                             Intent.FLAG_ACTIVITY_CLEAR_TOP or
                             Intent.FLAG_ACTIVITY_SINGLE_TOP,
-                    )
+                    ).also { RedirectRouter.addReturnUrl(it, returnUrl) }
             } else {
                 // The checkout is gone, for example because the system stopped the app. Only reopen the app.
                 packageManager.getLaunchIntentForPackage(packageName)
