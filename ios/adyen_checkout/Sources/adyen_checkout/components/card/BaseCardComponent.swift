@@ -18,6 +18,8 @@ class BaseCardComponent: BasePlatformViewComponent {
     var contentOffset: CGPoint?
     /// `true` while a payment from Flutter or the SDK pay button is in flight, so repeated submissions are ignored.
     private(set) var isSubmitting = false
+    /// `true` from the moment that the card data is submitted until the payment ends. Not set for stored cards.
+    private(set) var isPaymentStarted = false
 
     init(
         frame _: CGRect,
@@ -111,8 +113,8 @@ class BaseCardComponent: BasePlatformViewComponent {
     ) {
         cardComponent?.finalizeIfNeeded(with: success) { [weak self] in
             self?.isSubmitting = false
-            // Without a view controller on top of Flutter, `dismiss` would close a modally presented Flutter screen.
-            if let viewController = self?.getViewController(), !viewController.containsFlutterViewController {
+            self?.isPaymentStarted = false
+            if let viewController = self?.getViewController() {
                 viewController.dismiss(animated: true, completion: {
                     completion()
                 })
@@ -151,15 +153,10 @@ class BaseCardComponent: BasePlatformViewComponent {
     }
 }
 
-private extension UIViewController {
-    var containsFlutterViewController: Bool {
-        self is FlutterViewController || children.contains(where: \.containsFlutterViewController)
-    }
-}
-
 extension BaseCardComponent: CardComponentDelegate {
     func didSubmit(lastFour: String, finalBIN: String, component: CardComponent) {
         isSubmitting = true
+        isPaymentStarted = true
     }
     
     func didChangeBIN(_ value: String, component: CardComponent) {
