@@ -165,6 +165,79 @@ final class CardComponentManagerTests: XCTestCase {
         XCTAssertEqual(component.disposeCount, 0)
     }
 
+    // MARK: - Submit Button Hidden Layout
+
+    func test_componentWrapperLayout_withSmallFrameAndSubmitButtonHidden_shouldNotCompressCardView() throws {
+        let sut = makeRecordingBaseCardComponent(messenger: ComponentCommunicationRecordingMessenger(), showSubmitButton: false)
+        try showCardComponent(of: sut)
+        sut.componentWrapperView.frame = CGRect(x: 0, y: 0, width: 390, height: 100)
+
+        sut.componentWrapperView.layoutIfNeeded()
+
+        let cardView = try XCTUnwrap(sut.cardComponent?.viewController.view)
+        let preferredHeight = try XCTUnwrap(sut.componentViewPreferredContentHeight())
+        XCTAssertGreaterThan(cardView.frame.height, 100)
+        XCTAssertEqual(cardView.frame.width, 374)
+        XCTAssertEqual(preferredHeight, cardView.frame.height + 16, accuracy: 1)
+        XCTAssertEqual(sut.componentWrapperView.backgroundColor, cardView.backgroundColor)
+        XCTAssertTrue(sut.componentWrapperView.clipsToBounds)
+    }
+
+    func test_notifyHeightChanged_withUnchangedHeight_shouldSendResizeOnlyOnce() throws {
+        let messenger = ComponentCommunicationRecordingMessenger()
+        let sut = makeRecordingBaseCardComponent(messenger: messenger, showSubmitButton: false)
+        sut.componentWrapperView.frame = CGRect(x: 0, y: 0, width: 390, height: 100)
+        try showCardComponent(of: sut)
+        XCTAssertEqual(messenger.componentCommunicationCount, 1)
+
+        sut.notifyHeightChanged()
+        sut.notifyHeightChanged()
+        XCTAssertEqual(messenger.componentCommunicationCount, 1)
+
+        sut.notifyHeightChanged(force: true)
+        XCTAssertEqual(messenger.componentCommunicationCount, 2)
+    }
+
+    func test_layout_withoutWidthAndSubmitButtonHidden_shouldSendResizeAfterFirstLayout() throws {
+        let messenger = ComponentCommunicationRecordingMessenger()
+        let sut = makeRecordingBaseCardComponent(messenger: messenger, showSubmitButton: false)
+        try showCardComponent(of: sut)
+        XCTAssertNil(sut.componentViewPreferredContentHeight())
+        XCTAssertEqual(messenger.componentCommunicationCount, 0)
+
+        sut.componentWrapperView.frame = CGRect(x: 0, y: 0, width: 390, height: 100)
+        sut.componentWrapperView.layoutIfNeeded()
+
+        XCTAssertEqual(messenger.recordedCommunications.map(\.type), [.resize])
+    }
+
+    func test_layout_withValidationErrorsShownAndCleared_shouldSendResizeWithoutExplicitNotify() throws {
+        let messenger = ComponentCommunicationRecordingMessenger()
+        let sut = makeRecordingBaseCardComponent(messenger: messenger, showSubmitButton: false)
+        try showCardComponent(of: sut)
+        sut.componentWrapperView.frame = CGRect(x: 0, y: 0, width: 390, height: 100)
+        let window = hostInWindow(sut.componentWrapperView)
+        window.layoutIfNeeded()
+        let initialHeight = try XCTUnwrap(messenger.lastReportedHeight)
+        sut.componentWrapperView.frame.size.height = CGFloat(initialHeight)
+
+        // Calls the card component directly so no explicit height notification is involved.
+        sut.cardComponent?.submit()
+        let didGrow = spinMainRunLoop(timeout: 15.0) {
+            window.layoutIfNeeded()
+            return (messenger.lastReportedHeight ?? 0) > initialHeight
+        }
+        XCTAssertTrue(didGrow, "Reported heights: \(messenger.recordedCommunications.map { String(describing: $0.data) })")
+        sut.componentWrapperView.frame.size.height = try CGFloat(XCTUnwrap(messenger.lastReportedHeight))
+
+        sut.cardComponent?.cardViewController.resetForm()
+        let didShrink = spinMainRunLoop(timeout: 15.0) {
+            window.layoutIfNeeded()
+            return messenger.lastReportedHeight == initialHeight
+        }
+        XCTAssertTrue(didShrink, "Reported heights: \(messenger.recordedCommunications.map { String(describing: $0.data) })")
+    }
+
     // MARK: - Submit Guard
 
     func test_submit_withEmptyCardInput_shouldLeaveSubmittingStateUnlocked() throws {
@@ -177,7 +250,7 @@ final class CardComponentManagerTests: XCTestCase {
     }
 
     func test_submit_whilePaymentIsInFlight_shouldSubmitOnlyOnce() throws {
-        let sut = makeBaseCardComponent()
+        let sut = makeBaseCardComponent(showSubmitButton: false)
         let publicKeyProvider = PendingPublicKeyProvider()
         let cardComponent = try makeFilledCardComponent(publicKeyProvider: publicKeyProvider)
         sut.showCardComponent(cardComponent: cardComponent)
@@ -243,7 +316,7 @@ final class CardComponentManagerTests: XCTestCase {
     }
 
     func test_cardSessionComponent_finalize_shouldKeepCardComponentOnlyAfterFailure() throws {
-        let sut = makeCardSessionComponent()
+        let sut = makeCardSessionComponent(showSubmitButton: false)
         try startPayment(of: sut)
         let failed = expectation(description: "Failed payment is finalized")
         let succeeded = expectation(description: "Successful payment is finalized")
@@ -259,7 +332,7 @@ final class CardComponentManagerTests: XCTestCase {
     }
 
     func test_onDispose_withPaymentInFlight_shouldReleaseCardAndResetState() throws {
-        let sut = makeBaseCardComponent()
+        let sut = makeBaseCardComponent(showSubmitButton: false)
         try sut.showCardComponent(cardComponent: makeFilledCardComponent(publicKeyProvider: PendingPublicKeyProvider()))
         sut.submit()
         XCTAssertTrue(sut.isSubmitting)
@@ -267,7 +340,7 @@ final class CardComponentManagerTests: XCTestCase {
         sut.onDispose()
 
         XCTAssertNil(sut.cardComponent)
-        XCTAssertTrue(sut.componentWrapperView.arrangedSubviews.isEmpty)
+        XCTAssertTrue(sut.componentWrapperView.subviews.isEmpty)
         XCTAssertFalse(sut.isSubmitting)
     }
 
@@ -275,7 +348,7 @@ final class CardComponentManagerTests: XCTestCase {
         let sut = CardAdvancedComponent(
             frame: .zero,
             viewIdentifier: 1,
-            arguments: makeBaseCardComponentArguments(),
+            arguments: makeBaseCardComponentArguments(showSubmitButton: false),
             binaryMessenger: FlutterBinaryMessengerStub(),
             componentFlutterApi: makeComponentFlutterInterface(),
             componentPlatformApi: makeComponentPlatformApi()
@@ -318,11 +391,12 @@ final class CardComponentManagerTests: XCTestCase {
         let sut = SpyCardAdvancedComponent(
             frame: .zero,
             viewIdentifier: 1,
-            arguments: makeBaseCardComponentArguments(),
+            arguments: makeBaseCardComponentArguments(showSubmitButton: false),
             binaryMessenger: messenger,
             componentFlutterApi: ComponentFlutterInterface(binaryMessenger: messenger),
             componentPlatformApi: makeComponentPlatformApi()
         )
+        messenger.reset()
 
         sut.handlePaymentEvent(
             paymentEventDTO: PaymentEventDTO(paymentEventType: .action, data: ["type": "unsupported"])
@@ -535,12 +609,13 @@ final class CardComponentManagerTests: XCTestCase {
         wait(for: [completed], timeout: 5.0)
     }
 
-    private func makeCardSessionComponent() -> CardSessionComponent {
+    private func makeCardSessionComponent(showSubmitButton: Bool = true) -> CardSessionComponent {
         CardSessionComponent(
             frame: .zero,
             viewIdentifier: 1,
             arguments: makeBaseCardComponentArguments(
-                componentId: CardComponentManager.Constants.cardSessionComponentId
+                componentId: CardComponentManager.Constants.cardSessionComponentId,
+                showSubmitButton: showSubmitButton
             ),
             binaryMessenger: FlutterBinaryMessengerStub(),
             componentFlutterApi: makeComponentFlutterInterface(),
@@ -587,6 +662,20 @@ final class CardComponentManagerTests: XCTestCase {
         )
     }
 
+    private func makeRecordingBaseCardComponent(
+        messenger: ComponentCommunicationRecordingMessenger,
+        showSubmitButton: Bool
+    ) -> BaseCardComponent {
+        BaseCardComponent(
+            frame: .zero,
+            viewIdentifier: 1,
+            arguments: makeBaseCardComponentArguments(showSubmitButton: showSubmitButton),
+            binaryMessenger: messenger,
+            componentFlutterApi: ComponentFlutterInterface(binaryMessenger: messenger),
+            componentPlatformApi: makeComponentPlatformApi()
+        )
+    }
+
     private func makeSpyCardComponent(viewId: Int64) -> SpyCardComponent {
         SpyCardComponent(
             frame: .zero,
@@ -601,16 +690,28 @@ final class CardComponentManagerTests: XCTestCase {
 
 /// Binary messenger that records `onComponentCommunication` messages, used to assert event delivery.
 private final class ComponentCommunicationRecordingMessenger: NSObject, FlutterBinaryMessenger {
+    private(set) var componentCommunicationCount = 0
     private(set) var recordedCommunications: [ComponentCommunicationModel] = []
+
+    var lastReportedHeight: Int64? {
+        recordedCommunications.last { $0.type == .resize }?.data as? Int64
+    }
+
+    func reset() {
+        componentCommunicationCount = 0
+        recordedCommunications.removeAll()
+    }
 
     func send(onChannel _: String, message _: Data?) {}
 
     func send(onChannel channel: String, message: Data?, binaryReply _: FlutterBinaryReply?) {
-        if channel.contains("ComponentFlutterInterface.onComponentCommunication"),
-           let message,
-           let args = PlatformApiPigeonCodec.shared.decode(message) as? [Any?],
-           let model = args.first as? ComponentCommunicationModel {
-            recordedCommunications.append(model)
+        if channel.contains("ComponentFlutterInterface.onComponentCommunication") {
+            componentCommunicationCount += 1
+            if let message,
+               let args = PlatformApiPigeonCodec.shared.decode(message) as? [Any?],
+               let model = args.first as? ComponentCommunicationModel {
+                recordedCommunications.append(model)
+            }
         }
     }
 
