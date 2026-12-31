@@ -188,14 +188,14 @@ final class CardComponentManagerTests: XCTestCase {
         let sut = makeRecordingBaseCardComponent(messenger: messenger, showSubmitButton: false)
         sut.componentWrapperView.frame = CGRect(x: 0, y: 0, width: 390, height: 100)
         try showCardComponent(of: sut)
-        XCTAssertEqual(messenger.componentCommunicationCount, 1)
+        XCTAssertEqual(messenger.recordedCommunications.count, 1)
 
         sut.notifyHeightChanged()
         sut.notifyHeightChanged()
-        XCTAssertEqual(messenger.componentCommunicationCount, 1)
+        XCTAssertEqual(messenger.recordedCommunications.count, 1)
 
         sut.notifyHeightChanged(force: true)
-        XCTAssertEqual(messenger.componentCommunicationCount, 2)
+        XCTAssertEqual(messenger.recordedCommunications.count, 2)
     }
 
     /// Flutter does not lay out the view until it receives a height, so the first height must not depend on a layout pass.
@@ -394,7 +394,6 @@ final class CardComponentManagerTests: XCTestCase {
             componentFlutterApi: ComponentFlutterInterface(binaryMessenger: messenger),
             componentPlatformApi: makeComponentPlatformApi()
         )
-        messenger.reset()
 
         sut.handlePaymentEvent(
             paymentEventDTO: PaymentEventDTO(paymentEventType: .action, data: ["type": "unsupported"])
@@ -687,28 +686,20 @@ final class CardComponentManagerTests: XCTestCase {
 
 /// Binary messenger that records `onComponentCommunication` messages, used to assert event delivery.
 private final class ComponentCommunicationRecordingMessenger: NSObject, FlutterBinaryMessenger {
-    private(set) var componentCommunicationCount = 0
     private(set) var recordedCommunications: [ComponentCommunicationModel] = []
 
     var lastReportedHeight: Int64? {
         recordedCommunications.last { $0.type == .resize }?.data as? Int64
     }
 
-    func reset() {
-        componentCommunicationCount = 0
-        recordedCommunications.removeAll()
-    }
-
     func send(onChannel _: String, message _: Data?) {}
 
     func send(onChannel channel: String, message: Data?, binaryReply _: FlutterBinaryReply?) {
-        if channel.contains("ComponentFlutterInterface.onComponentCommunication") {
-            componentCommunicationCount += 1
-            if let message,
-               let args = PlatformApiPigeonCodec.shared.decode(message) as? [Any?],
-               let model = args.first as? ComponentCommunicationModel {
-                recordedCommunications.append(model)
-            }
+        if channel.contains("ComponentFlutterInterface.onComponentCommunication"),
+           let message,
+           let args = PlatformApiPigeonCodec.shared.decode(message) as? [Any?],
+           let model = args.first as? ComponentCommunicationModel {
+            recordedCommunications.append(model)
         }
     }
 
