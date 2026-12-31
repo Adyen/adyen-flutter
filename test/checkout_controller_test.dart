@@ -84,6 +84,19 @@ void main() {
       );
     });
 
+    test('allows showSubmitButton false without controller for a stored card',
+        () {
+      expect(
+        () => AdyenCardComponent(
+          configuration: _cardConfig(showSubmitButton: false),
+          paymentMethod: _storedCardPaymentMethod,
+          checkout: _advancedCheckout(),
+          onPaymentResult: (_) async {},
+        ),
+        returnsNormally,
+      );
+    });
+
     test('allows showSubmitButton true without controller', () {
       expect(
         () => AdyenCardComponent(
