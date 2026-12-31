@@ -58,7 +58,7 @@ class BaseCardComponent: BasePlatformViewComponent {
         let adyenContext = try cardComponentConfiguration.createAdyenContext()
         let cardConfiguration = cardComponentConfiguration.cardConfiguration.mapToCardComponentConfiguration(
             shopperLocale: cardComponentConfiguration.shopperLocale,
-            showsSubmitButton: isStoredPaymentMethod ? true : cardComponentConfiguration.showSubmitButton
+            showsSubmitButton: cardComponentConfiguration.showSubmitButton
         )
         let paymentMethod: AnyCardPaymentMethod = isStoredPaymentMethod
             ? try JSONDecoder().decode(StoredCardPaymentMethod.self, from: Data(paymentMethodString.utf8))
@@ -122,7 +122,7 @@ class BaseCardComponent: BasePlatformViewComponent {
     }
 
     private var usesHiddenSubmitButtonLayout: Bool {
-        cardComponentConfiguration?.showSubmitButton == false && !isStoredPaymentMethod
+        cardComponentConfiguration?.showSubmitButton == false
     }
 
     func attachActivityIndicator() {

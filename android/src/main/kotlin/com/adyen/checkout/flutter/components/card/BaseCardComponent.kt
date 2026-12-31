@@ -23,14 +23,14 @@ abstract class BaseCardComponent(
     private val setCurrentCardComponent: (BaseCardComponent) -> Unit,
 ) : PlatformView {
     internal var cardComponent: CardComponent? = null
-    internal val isStoredPaymentMethod = creationParams[IS_STORED_PAYMENT_METHOD_KEY] as Boolean? ?: false
     internal val checkoutConfiguration =
         (creationParams[Constants.CARD_COMPONENT_CONFIGURATION_KEY] as CardComponentConfigurationDTO)
-            .run { toCheckoutConfiguration(isSubmitButtonVisible = isStoredPaymentMethod || showSubmitButton) }
+            .toCheckoutConfiguration()
     internal val paymentMethodString =
         creationParams[Constants.PAYMENT_METHOD_KEY] as String
     internal val componentId =
         creationParams[Constants.COMPONENT_ID_KEY] as String
+    internal val isStoredPaymentMethod = creationParams[IS_STORED_PAYMENT_METHOD_KEY] as Boolean? ?: false
     internal val isSubmitting get() = dynamicComponentView.isSubmitting
     private val dynamicComponentView = DynamicComponentView(activity, componentFlutterApi, componentId)
 
