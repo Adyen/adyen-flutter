@@ -107,7 +107,8 @@ class BasePlatformViewComponent: NSObject, FlutterPlatformView, UIScrollViewDele
 
     private func sendHeightUpdate(force: Bool) {
         guard let viewHeight = componentViewPreferredContentHeight(), viewHeight > 0 else { return }
-        let roundedViewHeight = Int((viewHeight + additionalViewportSpace()).rounded(.up))
+        let totalHeight = viewHeight + additionalViewportSpace()
+        let roundedViewHeight = Int(totalHeight.rounded(.up))
         guard force || roundedViewHeight != lastReportedHeight else { return }
         lastReportedHeight = roundedViewHeight
         let componentCommunicationModel = ComponentCommunicationModel(
