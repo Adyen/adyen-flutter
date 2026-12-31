@@ -198,17 +198,15 @@ final class CardComponentManagerTests: XCTestCase {
         XCTAssertEqual(messenger.componentCommunicationCount, 2)
     }
 
-    func test_layout_withoutWidthAndSubmitButtonHidden_shouldSendResizeAfterFirstLayout() throws {
+    /// Flutter does not lay out the view until it receives a height, so the first height must not depend on a layout pass.
+    func test_attachCardView_beforeFirstLayoutAndSubmitButtonHidden_shouldSendResize() throws {
         let messenger = ComponentCommunicationRecordingMessenger()
         let sut = makeRecordingBaseCardComponent(messenger: messenger, showSubmitButton: false)
+        XCTAssertEqual(sut.componentWrapperView.bounds, .zero)
+
         try showCardComponent(of: sut)
-        XCTAssertNil(sut.componentViewPreferredContentHeight())
-        XCTAssertEqual(messenger.componentCommunicationCount, 0)
 
-        sut.componentWrapperView.frame = CGRect(x: 0, y: 0, width: 390, height: 100)
-        sut.componentWrapperView.layoutIfNeeded()
-
-        XCTAssertEqual(messenger.recordedCommunications.map(\.type), [.resize])
+        XCTAssertGreaterThan(try XCTUnwrap(messenger.lastReportedHeight), 100)
     }
 
     func test_layout_withValidationErrorsShownAndCleared_shouldSendResizeWithoutExplicitNotify() throws {
