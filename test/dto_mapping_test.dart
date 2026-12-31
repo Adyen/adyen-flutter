@@ -988,4 +988,48 @@ void main() {
     const color = Color(0x80112233);
     expect(color.toHexString(), '#80112233');
   });
+
+  test(
+      'when card component configuration omits showSubmitButton, then DTO defaults to true',
+      () {
+    final configuration = CardComponentConfiguration(
+      environment: Environment.test,
+      clientKey: 'test_client_key',
+      countryCode: 'NL',
+    );
+
+    final dto = configuration.toDTO('1.0.0');
+
+    expect(dto.showSubmitButton, true);
+  });
+
+  test(
+      'when card component configuration sets showSubmitButton to false, then DTO mirrors the value',
+      () {
+    final configuration = CardComponentConfiguration(
+      environment: Environment.test,
+      clientKey: 'test_client_key',
+      countryCode: 'NL',
+      showSubmitButton: false,
+    );
+
+    final dto = configuration.toDTO('1.0.0');
+
+    expect(dto.showSubmitButton, false);
+  });
+
+  test(
+      'when toDTO overrides showSubmitButton, then DTO uses the override value',
+      () {
+    final configuration = CardComponentConfiguration(
+      environment: Environment.test,
+      clientKey: 'test_client_key',
+      countryCode: 'NL',
+      showSubmitButton: false,
+    );
+
+    final dto = configuration.toDTO('1.0.0', showSubmitButton: true);
+
+    expect(dto.showSubmitButton, true);
+  });
 }
