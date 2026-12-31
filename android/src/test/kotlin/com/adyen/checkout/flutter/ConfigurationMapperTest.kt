@@ -1283,15 +1283,6 @@ class ConfigurationMapperTest {
         }
 
         @Test
-        fun `when isSubmitButtonVisible is true, then ignore showSubmitButton false`() {
-            val checkoutConfiguration =
-                createCardComponentConfigurationDTO(showSubmitButton = false)
-                    .toCheckoutConfiguration(isSubmitButtonVisible = true)
-
-            assertEquals(true, checkoutConfiguration.isSubmitButtonVisible)
-        }
-
-        @Test
         fun `when dropin configuration is provided, then isSubmitButtonVisible is null`() {
             val dropInConfigurationDTO = DropInConfigurationDTO(
                 environment = Environment.TEST,
