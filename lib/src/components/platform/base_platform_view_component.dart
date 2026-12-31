@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:adyen_checkout/src/checkout_controller.dart';
 import 'package:adyen_checkout/src/common/model/payment_result.dart';
 import 'package:adyen_checkout/src/components/component_flutter_api.dart';
 import 'package:adyen_checkout/src/components/component_platform_api.dart';
@@ -17,6 +18,7 @@ abstract class BasePlatformViewComponent extends StatefulWidget {
   final String paymentMethod;
   final Future<void> Function(PaymentResult) onPaymentResult;
   final double initialViewHeight;
+  final CheckoutController? controller;
   final AdyenLogger adyenLogger;
   abstract final String componentId;
   abstract final Map<String, dynamic> creationParams;
@@ -27,6 +29,7 @@ abstract class BasePlatformViewComponent extends StatefulWidget {
     required this.paymentMethod,
     required this.onPaymentResult,
     required this.initialViewHeight,
+    this.controller,
     AdyenLogger? adyenLogger,
   }) : adyenLogger = adyenLogger ?? AdyenLogger.instance;
 
@@ -87,12 +90,37 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
   void initState() {
     super.initState();
 
+    attachCheckoutController(widget.controller, this, _submitComponent);
     _platformWidget = _buildPlatformWidget();
     _componentCommunicationStream = _componentFlutterApi
         .componentCommunicationStream.stream
         .where((communicationModel) =>
             communicationModel.componentId == widget.componentId)
         .listen(_onComponentCommunication);
+  }
+
+  @override
+  void didUpdateWidget(covariant BasePlatformViewComponent oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.controller != widget.controller) {
+      detachCheckoutController(oldWidget.controller, this);
+      attachCheckoutController(widget.controller, this, _submitComponent);
+    }
+  }
+
+  // Called before dispose, and also when the component moves in the widget tree.
+  @override
+  void deactivate() {
+    detachCheckoutController(widget.controller, this);
+    super.deactivate();
+  }
+
+  // Called after deactivate when the component was moved, not disposed.
+  @override
+  void activate() {
+    super.activate();
+    attachCheckoutController(widget.controller, this, _submitComponent);
   }
 
   @override
@@ -142,6 +170,14 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
   void _onPlatformViewCreated(int viewId) {
     _viewId = viewId;
     _componentPlatformApi.updateViewHeight(viewId);
+  }
+
+  Future<void> _submitComponent() async {
+    final viewId = _viewId;
+    if (viewId == null) {
+      throw StateError('Cannot submit before the platform view is created.');
+    }
+    await _componentPlatformApi.submitComponent(viewId);
   }
 
   void _onComponentCommunication(ComponentCommunicationModel event) {

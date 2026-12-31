@@ -11,11 +11,21 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
 class AdyenCardComponent extends StatelessWidget {
+  static const double _androidSubmitButtonHeight = 72;
+  static const double _iosSubmitButtonHeight = 74;
+
   final CardComponentConfiguration configuration;
   final Map<String, dynamic> paymentMethod;
   final Checkout checkout;
   final Future<void> Function(PaymentResult) onPaymentResult;
   final Set<Factory<OneSequenceGestureRecognizer>>? gestureRecognizers;
+
+  /// Submits the payment from your own pay button.
+  ///
+  /// Required when [CardComponentConfiguration.showSubmitButton] is `false`.
+  /// Use one controller for each component. Stored cards ignore the controller,
+  /// because they always show the pay button of the SDK.
+  final CheckoutController? controller;
 
   /// Called once the card form is valid and the payment is being submitted.
   ///
@@ -35,8 +45,24 @@ class AdyenCardComponent extends StatelessWidget {
     required this.checkout,
     required this.onPaymentResult,
     this.gestureRecognizers,
+    this.controller,
     this.onPaymentStarted,
-  });
+  }) {
+    if (!_showSubmitButton && controller == null) {
+      throw ArgumentError(
+        'A CheckoutController must be provided when showSubmitButton is false.',
+      );
+    }
+  }
+
+  bool get _isStoredPaymentMethod =>
+      paymentMethod.containsKey(_isStoredPaymentMethodIndicator);
+
+  bool get _showSubmitButton =>
+      _isStoredPaymentMethod || configuration.showSubmitButton;
+
+  CheckoutController? get _submitController =>
+      _isStoredPaymentMethod ? null : controller;
 
   @override
   Widget build(BuildContext context) {
@@ -67,16 +93,19 @@ class AdyenCardComponent extends StatelessWidget {
     final String encodedPaymentMethod = json.encode(paymentMethod);
     final double initialHeight =
         _determineInitialHeight(configuration.cardConfiguration);
-    final bool isStoredPaymentMethod =
-        paymentMethod.containsKey(_isStoredPaymentMethodIndicator);
 
     return CardSessionComponent(
-      cardComponentConfiguration: configuration.toDTO(sdkVersionNumber),
+      cardComponentConfiguration: configuration.toDTO(
+        sdkVersionNumber,
+        showSubmitButton: _showSubmitButton,
+      ),
       paymentMethod: encodedPaymentMethod,
       session: sessionCheckout.toDTO(),
       onPaymentResult: onPaymentResult,
       initialViewHeight: initialHeight,
-      isStoredPaymentMethod: isStoredPaymentMethod,
+      isStoredPaymentMethod: _isStoredPaymentMethod,
+      controller: _submitController,
+      gestureRecognizers: gestureRecognizers,
       onBinLookup: configuration.cardConfiguration.onBinLookup,
       onBinValue: configuration.cardConfiguration.onBinValue,
       onPaymentStarted: onPaymentStarted,
@@ -90,16 +119,18 @@ class AdyenCardComponent extends StatelessWidget {
     final initialHeight =
         _determineInitialHeight(configuration.cardConfiguration);
     final String encodedPaymentMethod = json.encode(paymentMethod);
-    final bool isStoredPaymentMethod =
-        paymentMethod.containsKey(_isStoredPaymentMethodIndicator);
 
     return CardAdvancedComponent(
-      cardComponentConfiguration: configuration.toDTO(sdkVersionNumber),
+      cardComponentConfiguration: configuration.toDTO(
+        sdkVersionNumber,
+        showSubmitButton: _showSubmitButton,
+      ),
       paymentMethod: encodedPaymentMethod,
       advancedCheckout: advancedCheckout,
       onPaymentResult: onPaymentResult,
       initialViewHeight: initialHeight,
-      isStoredPaymentMethod: isStoredPaymentMethod,
+      isStoredPaymentMethod: _isStoredPaymentMethod,
+      controller: _submitController,
       gestureRecognizers: gestureRecognizers,
       onBinLookup: configuration.cardConfiguration.onBinLookup,
       onBinValue: configuration.cardConfiguration.onBinValue,
@@ -119,6 +150,10 @@ class AdyenCardComponent extends StatelessWidget {
   double _determineInitialAndroidViewHeight(
       CardConfiguration cardConfiguration) {
     double androidViewHeight = 294;
+
+    if (!_showSubmitButton) {
+      androidViewHeight -= _androidSubmitButtonHeight;
+    }
 
     if (cardConfiguration.holderNameRequired) {
       androidViewHeight += 61;
@@ -150,6 +185,10 @@ class AdyenCardComponent extends StatelessWidget {
 
   double _determineInitialIosViewHeight(CardConfiguration cardConfiguration) {
     double iosViewHeight = 272;
+
+    if (!_showSubmitButton) {
+      iosViewHeight -= _iosSubmitButtonHeight;
+    }
 
     if (cardConfiguration.holderNameRequired) {
       iosViewHeight += 63;

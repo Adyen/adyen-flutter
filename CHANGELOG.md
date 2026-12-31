@@ -2,8 +2,12 @@
 
 ### Added
 
+- Added `CheckoutController` and `CardComponentConfiguration.showSubmitButton` to support hiding the
+  SDK pay button and triggering payment submission from a custom Flutter button for
+  `AdyenCardComponent`.
 - Added `AdyenCardComponent.onPaymentStarted`, a callback that is called once the card form is
-  valid and the payment is being submitted. It can be used to show a loading state in both flows.
+  valid and the payment is being submitted. It can be used to show a loading state on a custom pay
+  button in both flows.
 
 ### Fixed
 
