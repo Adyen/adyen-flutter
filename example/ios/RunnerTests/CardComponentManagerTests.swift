@@ -168,7 +168,7 @@ final class CardComponentManagerTests: XCTestCase {
     // MARK: - Submit Button Hidden Layout
 
     func test_componentWrapperLayout_withSmallFrameAndSubmitButtonHidden_shouldNotCompressCardView() throws {
-        let sut = makeCardComponentWithoutSubmitButton(messenger: ComponentCommunicationRecordingMessenger())
+        let sut = makeBaseCardComponent(showSubmitButton: false)
         try showCardComponent(of: sut)
         sut.componentWrapperView.frame = CGRect(x: 0, y: 0, width: 390, height: 100)
 
@@ -185,7 +185,7 @@ final class CardComponentManagerTests: XCTestCase {
 
     func test_notifyHeightChanged_withUnchangedHeight_shouldSendResizeOnlyOnce() throws {
         let messenger = ComponentCommunicationRecordingMessenger()
-        let sut = makeCardComponentWithoutSubmitButton(messenger: messenger)
+        let sut = makeBaseCardComponent(showSubmitButton: false, messenger: messenger)
         sut.componentWrapperView.frame = CGRect(x: 0, y: 0, width: 390, height: 100)
         try showCardComponent(of: sut)
         XCTAssertEqual(messenger.recordedCommunications.count, 1)
@@ -201,7 +201,7 @@ final class CardComponentManagerTests: XCTestCase {
     /// Flutter does not lay out the view until it receives a height, so the first height must not depend on a layout pass.
     func test_attachCardView_beforeFirstLayoutAndSubmitButtonHidden_shouldSendResize() throws {
         let messenger = ComponentCommunicationRecordingMessenger()
-        let sut = makeCardComponentWithoutSubmitButton(messenger: messenger)
+        let sut = makeBaseCardComponent(showSubmitButton: false, messenger: messenger)
         XCTAssertEqual(sut.componentWrapperView.bounds, .zero)
 
         try showCardComponent(of: sut)
@@ -211,7 +211,7 @@ final class CardComponentManagerTests: XCTestCase {
 
     func test_layout_withValidationErrorsShownAndCleared_shouldSendResizeWithoutExplicitNotify() throws {
         let messenger = ComponentCommunicationRecordingMessenger()
-        let sut = makeCardComponentWithoutSubmitButton(messenger: messenger)
+        let sut = makeBaseCardComponent(showSubmitButton: false, messenger: messenger)
         try showCardComponent(of: sut)
         sut.componentWrapperView.frame = CGRect(x: 0, y: 0, width: 390, height: 100)
         let window = hostInWindow(sut.componentWrapperView)
@@ -665,19 +665,6 @@ final class CardComponentManagerTests: XCTestCase {
             binaryMessenger: FlutterBinaryMessengerStub(),
             componentFlutterApi: makeComponentFlutterInterface(),
             componentPlatformApi: api
-        )
-    }
-
-    private func makeCardComponentWithoutSubmitButton(
-        messenger: ComponentCommunicationRecordingMessenger
-    ) -> BaseCardComponent {
-        BaseCardComponent(
-            frame: .zero,
-            viewIdentifier: 1,
-            arguments: makeBaseCardComponentArguments(showSubmitButton: false),
-            binaryMessenger: messenger,
-            componentFlutterApi: ComponentFlutterInterface(binaryMessenger: messenger),
-            componentPlatformApi: makeComponentPlatformApi()
         )
     }
 

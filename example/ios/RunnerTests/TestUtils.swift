@@ -200,14 +200,15 @@ func makeBaseCardComponentArguments(
 @MainActor
 func makeBaseCardComponent(
     viewId: Int64 = 1,
-    showSubmitButton: Bool = true
+    showSubmitButton: Bool = true,
+    messenger: FlutterBinaryMessenger = FlutterBinaryMessengerStub()
 ) -> BaseCardComponent {
     BaseCardComponent(
         frame: .zero,
         viewIdentifier: viewId,
         arguments: makeBaseCardComponentArguments(showSubmitButton: showSubmitButton),
-        binaryMessenger: FlutterBinaryMessengerStub(),
-        componentFlutterApi: makeComponentFlutterInterface(),
+        binaryMessenger: messenger,
+        componentFlutterApi: ComponentFlutterInterface(binaryMessenger: messenger),
         componentPlatformApi: makeComponentPlatformApi()
     )
 }
