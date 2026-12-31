@@ -186,14 +186,11 @@ extension ConfigurationMapperTests {
     func test_componentViewPreferredContentHeight_withSubmitButtonHidden_shouldReturnPositiveHeight() throws {
         let sut = makeBaseCardComponent(showSubmitButton: false)
         try showCardComponent(of: sut)
+        sut.componentWrapperView.frame = CGRect(x: 0, y: 0, width: 390, height: 100)
 
         let height = try XCTUnwrap(sut.componentViewPreferredContentHeight())
-        let scrollView = try XCTUnwrap(sut.componentWrapperView.arrangedSubviews.first as? UIScrollView)
 
         XCTAssertGreaterThan(height, 0)
-        XCTAssertFalse(scrollView.isScrollEnabled)
-        XCTAssertFalse(scrollView.bounces)
-        XCTAssertFalse(sut.componentWrapperView.isLayoutMarginsRelativeArrangement)
     }
 
     @MainActor
@@ -204,7 +201,7 @@ extension ConfigurationMapperTests {
         let height = try XCTUnwrap(sut.componentViewPreferredContentHeight())
 
         XCTAssertGreaterThan(height, 0)
-        XCTAssertFalse(sut.componentWrapperView.isLayoutMarginsRelativeArrangement)
+        XCTAssertEqual(sut.componentWrapperView.arrangedSubviews, [sut.cardComponent?.viewController.view])
     }
 
     @MainActor

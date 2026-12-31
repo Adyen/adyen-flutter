@@ -174,16 +174,19 @@ final class CardComponentManagerTests: XCTestCase {
 
         sut.componentWrapperView.layoutIfNeeded()
 
-        let scrollView = try XCTUnwrap(sut.componentWrapperView.arrangedSubviews.first as? UIScrollView)
-        let cardView = try XCTUnwrap(scrollView.subviews.first)
-        XCTAssertGreaterThan(cardView.frame.height, 100)
+        let cardView = try XCTUnwrap(sut.cardComponent?.viewController.view)
         let preferredHeight = try XCTUnwrap(sut.componentViewPreferredContentHeight())
-        XCTAssertGreaterThan(preferredHeight, 100)
+        XCTAssertGreaterThan(cardView.frame.height, 100)
+        XCTAssertEqual(cardView.frame.width, 374)
+        XCTAssertEqual(preferredHeight, cardView.frame.height + 16, accuracy: 1)
+        XCTAssertEqual(sut.componentWrapperView.backgroundColor, cardView.backgroundColor)
+        XCTAssertTrue(sut.componentWrapperView.clipsToBounds)
     }
 
     func test_notifyHeightChanged_withUnchangedHeight_shouldSendResizeOnlyOnce() throws {
         let messenger = ComponentCommunicationRecordingMessenger()
         let sut = makeRecordingBaseCardComponent(messenger: messenger, showSubmitButton: false)
+        sut.componentWrapperView.frame = CGRect(x: 0, y: 0, width: 390, height: 100)
         try showCardComponent(of: sut)
         XCTAssertEqual(messenger.componentCommunicationCount, 1)
 
@@ -195,25 +198,44 @@ final class CardComponentManagerTests: XCTestCase {
         XCTAssertEqual(messenger.componentCommunicationCount, 2)
     }
 
-    func test_contentSizeObservation_withValidationErrorsAfterSubmit_shouldSendResizeWithoutExplicitNotify() throws {
+    func test_layout_withoutWidthAndSubmitButtonHidden_shouldSendResizeAfterFirstLayout() throws {
+        let messenger = ComponentCommunicationRecordingMessenger()
+        let sut = makeRecordingBaseCardComponent(messenger: messenger, showSubmitButton: false)
+        try showCardComponent(of: sut)
+        XCTAssertNil(sut.componentViewPreferredContentHeight())
+        XCTAssertEqual(messenger.componentCommunicationCount, 0)
+
+        sut.componentWrapperView.frame = CGRect(x: 0, y: 0, width: 390, height: 100)
+        sut.componentWrapperView.layoutIfNeeded()
+
+        XCTAssertEqual(messenger.recordedCommunications.map(\.type), [.resize])
+    }
+
+    func test_layout_withValidationErrorsShownAndCleared_shouldSendResizeWithoutExplicitNotify() throws {
         let messenger = ComponentCommunicationRecordingMessenger()
         let sut = makeRecordingBaseCardComponent(messenger: messenger, showSubmitButton: false)
         try showCardComponent(of: sut)
         sut.componentWrapperView.frame = CGRect(x: 0, y: 0, width: 390, height: 100)
         let window = hostInWindow(sut.componentWrapperView)
         window.layoutIfNeeded()
-        let countBeforeSubmit = messenger.componentCommunicationCount
+        let initialHeight = try XCTUnwrap(messenger.lastReportedHeight)
+        sut.componentWrapperView.frame.size.height = CGFloat(initialHeight)
 
         // Calls the card component directly so no explicit height notification is involved.
         sut.cardComponent?.submit()
-
-        let didSendResize = spinMainRunLoop(timeout: 15.0) {
+        let didGrow = spinMainRunLoop(timeout: 15.0) {
             window.layoutIfNeeded()
-            return messenger.componentCommunicationCount > countBeforeSubmit
+            return (messenger.lastReportedHeight ?? 0) > initialHeight
         }
-        let reportedHeights = messenger.recordedCommunications.map { String(describing: $0.data) }
-        let preferredHeight = String(describing: sut.componentViewPreferredContentHeight())
-        XCTAssertTrue(didSendResize, "Reported heights: \(reportedHeights), preferred height: \(preferredHeight)")
+        XCTAssertTrue(didGrow, "Reported heights: \(messenger.recordedCommunications.map { String(describing: $0.data) })")
+        sut.componentWrapperView.frame.size.height = try CGFloat(XCTUnwrap(messenger.lastReportedHeight))
+
+        sut.cardComponent?.cardViewController.resetForm()
+        let didShrink = spinMainRunLoop(timeout: 15.0) {
+            window.layoutIfNeeded()
+            return messenger.lastReportedHeight == initialHeight
+        }
+        XCTAssertTrue(didShrink, "Reported heights: \(messenger.recordedCommunications.map { String(describing: $0.data) })")
     }
 
     // MARK: - Submit Guard
@@ -318,7 +340,7 @@ final class CardComponentManagerTests: XCTestCase {
         sut.onDispose()
 
         XCTAssertNil(sut.cardComponent)
-        XCTAssertTrue(sut.componentWrapperView.arrangedSubviews.isEmpty)
+        XCTAssertTrue(sut.componentWrapperView.subviews.isEmpty)
         XCTAssertFalse(sut.isSubmitting)
     }
 
@@ -670,6 +692,10 @@ final class CardComponentManagerTests: XCTestCase {
 private final class ComponentCommunicationRecordingMessenger: NSObject, FlutterBinaryMessenger {
     private(set) var componentCommunicationCount = 0
     private(set) var recordedCommunications: [ComponentCommunicationModel] = []
+
+    var lastReportedHeight: Int64? {
+        recordedCommunications.last { $0.type == .resize }?.data as? Int64
+    }
 
     func reset() {
         componentCommunicationCount = 0
