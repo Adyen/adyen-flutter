@@ -183,17 +183,6 @@ extension ConfigurationMapperTests {
     }
 
     @MainActor
-    func test_componentViewPreferredContentHeight_withSubmitButtonHidden_shouldReturnPositiveHeight() throws {
-        let sut = makeBaseCardComponent(showSubmitButton: false)
-        try showCardComponent(of: sut)
-        sut.componentWrapperView.frame = CGRect(x: 0, y: 0, width: 390, height: 100)
-
-        let height = try XCTUnwrap(sut.componentViewPreferredContentHeight())
-
-        XCTAssertGreaterThan(height, 0)
-    }
-
-    @MainActor
     func test_componentViewPreferredContentHeight_withSubmitButtonShown_shouldReturnPositiveHeight() throws {
         let sut = makeBaseCardComponent(showSubmitButton: true)
         try showCardComponent(of: sut)

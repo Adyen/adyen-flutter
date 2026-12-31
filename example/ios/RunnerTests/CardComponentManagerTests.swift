@@ -45,6 +45,21 @@ final class CardComponentManagerTests: XCTestCase {
         XCTAssertEqual(secondComponent.heightNotificationCount, 0)
     }
 
+    func test_updateViewHeight_withUnchangedHeight_shouldSendResizeAgain() throws {
+        let manager = CardComponentManager()
+        let messenger = ComponentCommunicationRecordingMessenger()
+        let component = makeBaseCardComponent(messenger: messenger)
+        manager.register(baseComponent: component)
+        try showCardComponent(of: component)
+        let height = try XCTUnwrap(messenger.lastReportedHeight)
+        let countBeforeRequest = messenger.recordedCommunications.count
+
+        manager.updateViewHeight(viewId: component.viewId)
+
+        XCTAssertEqual(messenger.recordedCommunications.count, countBeforeRequest + 1)
+        XCTAssertEqual(messenger.lastReportedHeight, height)
+    }
+
     func test_unregister_withRegisteredComponent_shouldStopRoutingSubmitToComponent() {
         let manager = CardComponentManager()
         let firstComponent = makeSpyCardComponent(viewId: 1)
@@ -163,6 +178,22 @@ final class CardComponentManagerTests: XCTestCase {
         api.onDispose(componentId: CardComponentManager.Constants.cardAdvancedComponentId, viewId: nil)
 
         XCTAssertEqual(component.disposeCount, 0)
+    }
+
+    // MARK: - Height Reporting
+
+    func test_notifyHeightChanged_withFractionalHeight_shouldRoundUp() {
+        let messenger = ComponentCommunicationRecordingMessenger()
+        let sut = FixedHeightComponent(
+            viewId: 1,
+            componentId: "component",
+            componentFlutterApi: ComponentFlutterInterface(binaryMessenger: messenger),
+            componentPlatformApi: makeComponentPlatformApi()
+        )
+
+        sut.notifyHeightChanged()
+
+        XCTAssertEqual(messenger.lastReportedHeight, 101)
     }
 
     // MARK: - Submit Button Hidden Layout
@@ -751,6 +782,12 @@ private final class BinInfoProviderStub: AnyBinInfoProvider {
 
 private struct WeakSpyCardComponent {
     weak var component: SpyCardComponent?
+}
+
+private final class FixedHeightComponent: BasePlatformViewComponent {
+    override func componentViewPreferredContentHeight() -> CGFloat? {
+        100.2
+    }
 }
 
 private final class SpyCardComponent: BaseCardComponent {
