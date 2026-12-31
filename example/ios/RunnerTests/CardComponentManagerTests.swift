@@ -330,7 +330,7 @@ final class CardComponentManagerTests: XCTestCase {
     }
 
     func test_onDispose_withPaymentInFlight_shouldReleaseCardAndResetState() throws {
-        let sut = makeBaseCardComponent(showSubmitButton: false)
+        let sut = makeBaseCardComponent()
         try sut.showCardComponent(cardComponent: makeFilledCardComponent(publicKeyProvider: PendingPublicKeyProvider()))
         sut.submit()
         XCTAssertTrue(sut.isSubmitting)
@@ -338,7 +338,7 @@ final class CardComponentManagerTests: XCTestCase {
         sut.onDispose()
 
         XCTAssertNil(sut.cardComponent)
-        XCTAssertTrue(sut.componentWrapperView.subviews.isEmpty)
+        XCTAssertTrue(sut.componentWrapperView.arrangedSubviews.isEmpty)
         XCTAssertFalse(sut.isSubmitting)
     }
 
