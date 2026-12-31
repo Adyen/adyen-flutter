@@ -248,7 +248,7 @@ final class CardComponentManagerTests: XCTestCase {
     }
 
     func test_submit_whilePaymentIsInFlight_shouldSubmitOnlyOnce() throws {
-        let sut = makeBaseCardComponent(showSubmitButton: false)
+        let sut = makeBaseCardComponent()
         let publicKeyProvider = PendingPublicKeyProvider()
         let cardComponent = try makeFilledCardComponent(publicKeyProvider: publicKeyProvider)
         sut.showCardComponent(cardComponent: cardComponent)
@@ -314,7 +314,7 @@ final class CardComponentManagerTests: XCTestCase {
     }
 
     func test_cardSessionComponent_finalize_shouldKeepCardComponentOnlyAfterFailure() throws {
-        let sut = makeCardSessionComponent(showSubmitButton: false)
+        let sut = makeCardSessionComponent()
         try startPayment(of: sut)
         let failed = expectation(description: "Failed payment is finalized")
         let succeeded = expectation(description: "Successful payment is finalized")
@@ -346,7 +346,7 @@ final class CardComponentManagerTests: XCTestCase {
         let sut = CardAdvancedComponent(
             frame: .zero,
             viewIdentifier: 1,
-            arguments: makeBaseCardComponentArguments(showSubmitButton: false),
+            arguments: makeBaseCardComponentArguments(),
             binaryMessenger: FlutterBinaryMessengerStub(),
             componentFlutterApi: makeComponentFlutterInterface(),
             componentPlatformApi: makeComponentPlatformApi()
@@ -389,7 +389,7 @@ final class CardComponentManagerTests: XCTestCase {
         let sut = SpyCardAdvancedComponent(
             frame: .zero,
             viewIdentifier: 1,
-            arguments: makeBaseCardComponentArguments(showSubmitButton: false),
+            arguments: makeBaseCardComponentArguments(),
             binaryMessenger: messenger,
             componentFlutterApi: ComponentFlutterInterface(binaryMessenger: messenger),
             componentPlatformApi: makeComponentPlatformApi()
@@ -607,13 +607,12 @@ final class CardComponentManagerTests: XCTestCase {
         wait(for: [completed], timeout: 5.0)
     }
 
-    private func makeCardSessionComponent(showSubmitButton: Bool = true) -> CardSessionComponent {
+    private func makeCardSessionComponent() -> CardSessionComponent {
         CardSessionComponent(
             frame: .zero,
             viewIdentifier: 1,
             arguments: makeBaseCardComponentArguments(
-                componentId: CardComponentManager.Constants.cardSessionComponentId,
-                showSubmitButton: showSubmitButton
+                componentId: CardComponentManager.Constants.cardSessionComponentId
             ),
             binaryMessenger: FlutterBinaryMessengerStub(),
             componentFlutterApi: makeComponentFlutterInterface(),
