@@ -236,6 +236,16 @@ final class CardComponentManagerTests: XCTestCase {
         XCTAssertTrue(didShrink, "Reported heights: \(messenger.recordedCommunications.map { String(describing: $0.data) })")
     }
 
+    func test_onDispose_withSubmitButtonHidden_shouldRemoveCardView() throws {
+        let sut = makeBaseCardComponent(showSubmitButton: false)
+        try showCardComponent(of: sut)
+        XCTAssertFalse(sut.componentWrapperView.subviews.isEmpty)
+
+        sut.onDispose()
+
+        XCTAssertTrue(sut.componentWrapperView.subviews.isEmpty)
+    }
+
     // MARK: - Submit Guard
 
     func test_submit_withEmptyCardInput_shouldLeaveSubmittingStateUnlocked() throws {
