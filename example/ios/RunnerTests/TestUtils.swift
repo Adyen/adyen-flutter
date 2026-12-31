@@ -150,7 +150,8 @@ func createCardComponentConfigurationDTO(
         shopperLocale: shopperLocale,
         cardConfiguration: cardConfiguration,
         threeDS2ConfigurationDTO: nil,
-        analyticsOptionsDTO: analyticsOptionsDTO
+        analyticsOptionsDTO: analyticsOptionsDTO,
+        showSubmitButton: true
     )
 }
 

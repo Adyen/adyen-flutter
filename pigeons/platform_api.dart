@@ -769,6 +769,7 @@ class CardComponentConfigurationDTO {
   final CardConfigurationDTO cardConfiguration;
   final ThreeDS2ConfigurationDTO? threeDS2ConfigurationDTO;
   final AnalyticsOptionsDTO analyticsOptionsDTO;
+  final bool showSubmitButton;
 
   CardComponentConfigurationDTO(
     this.environment,
@@ -779,6 +780,7 @@ class CardComponentConfigurationDTO {
     this.cardConfiguration,
     this.threeDS2ConfigurationDTO,
     this.analyticsOptionsDTO,
+    this.showSubmitButton,
   );
 }
 

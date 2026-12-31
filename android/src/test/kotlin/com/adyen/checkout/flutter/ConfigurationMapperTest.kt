@@ -289,6 +289,7 @@ class ConfigurationMapperTest {
                 amount = AmountDTO("USD", 1824),
                 analyticsOptionsDTO = AnalyticsOptionsDTO(false, "0.0.1"),
                 cardConfiguration = cardConfigurationDTO,
+                showSubmitButton = true,
             )
 
             val checkoutConfiguration = cardComponentConfigurationDTO.toCheckoutConfiguration()
@@ -336,6 +337,7 @@ class ConfigurationMapperTest {
                 amount = AmountDTO("USD", 1824),
                 analyticsOptionsDTO = AnalyticsOptionsDTO(false, "0.0.1"),
                 cardConfiguration = cardConfigurationDTO,
+                showSubmitButton = true,
             )
 
             val checkoutConfiguration = cardComponentConfigurationDTO.toCheckoutConfiguration()
@@ -370,6 +372,7 @@ class ConfigurationMapperTest {
                 amount = AmountDTO("USD", 1824),
                 analyticsOptionsDTO = AnalyticsOptionsDTO(false, "0.0.1"),
                 cardConfiguration = cardConfigurationDTO,
+                showSubmitButton = true,
             )
 
             val checkoutConfiguration = cardComponentConfigurationDTO.toCheckoutConfiguration()
@@ -398,6 +401,7 @@ class ConfigurationMapperTest {
                 shopperLocale = "en-US",
                 analyticsOptionsDTO = AnalyticsOptionsDTO(false, "0.0.1"),
                 cardConfiguration = cardConfigurationDTO,
+                showSubmitButton = true,
             )
 
             val checkoutConfiguration = cardComponentConfigurationDTO.toCheckoutConfiguration()
@@ -426,6 +430,7 @@ class ConfigurationMapperTest {
                 amount = AmountDTO("USD", 1824),
                 analyticsOptionsDTO = AnalyticsOptionsDTO(false, "0.0.1"),
                 cardConfiguration = cardConfigurationDTO,
+                showSubmitButton = true,
             )
 
             val checkoutConfiguration = cardComponentConfigurationDTO.toCheckoutConfiguration()
@@ -454,6 +459,7 @@ class ConfigurationMapperTest {
                 amount = AmountDTO("USD", 1824),
                 analyticsOptionsDTO = AnalyticsOptionsDTO(false, "0.0.1"),
                 cardConfiguration = cardConfigurationDTO,
+                showSubmitButton = true,
             )
 
             val checkoutConfiguration = cardComponentConfigurationDTO.toCheckoutConfiguration()
@@ -481,6 +487,7 @@ class ConfigurationMapperTest {
                 amount = AmountDTO("USD", 1824),
                 analyticsOptionsDTO = AnalyticsOptionsDTO(false, "0.0.1"),
                 cardConfiguration = cardConfigurationDTO,
+                showSubmitButton = true,
             )
 
             val checkoutConfiguration = cardComponentConfigurationDTO.toCheckoutConfiguration()
@@ -508,6 +515,7 @@ class ConfigurationMapperTest {
                 amount = AmountDTO("USD", 1824),
                 analyticsOptionsDTO = AnalyticsOptionsDTO(false, "0.0.1"),
                 cardConfiguration = cardConfigurationDTO,
+                showSubmitButton = true,
             )
 
             val checkoutConfiguration = cardComponentConfigurationDTO.toCheckoutConfiguration()
@@ -535,6 +543,7 @@ class ConfigurationMapperTest {
                 amount = AmountDTO("USD", 1824),
                 analyticsOptionsDTO = AnalyticsOptionsDTO(false, "0.0.1"),
                 cardConfiguration = cardConfigurationDTO,
+                showSubmitButton = true,
             )
 
             val checkoutConfiguration = cardComponentConfigurationDTO.toCheckoutConfiguration()
@@ -562,6 +571,7 @@ class ConfigurationMapperTest {
                 amount = AmountDTO("USD", 1824),
                 analyticsOptionsDTO = AnalyticsOptionsDTO(false, "0.0.1"),
                 cardConfiguration = cardConfigurationDTO,
+                showSubmitButton = true,
             )
 
             val checkoutConfiguration = cardComponentConfigurationDTO.toCheckoutConfiguration()
@@ -593,6 +603,7 @@ class ConfigurationMapperTest {
                 amount = AmountDTO("USD", 1824),
                 analyticsOptionsDTO = AnalyticsOptionsDTO(false, "0.0.1"),
                 cardConfiguration = cardConfigurationDTO,
+                showSubmitButton = true,
             )
 
             val checkoutConfiguration = cardComponentConfigurationDTO.toCheckoutConfiguration()
@@ -675,6 +686,7 @@ class ConfigurationMapperTest {
                 countryCode = "US",
                 amount = AmountDTO("USD", 1824),
                 analyticsOptionsDTO = AnalyticsOptionsDTO(false, "0.0.1"),
+                showSubmitButton = true,
                 cardConfiguration = CardConfigurationDTO(
                     holderNameRequired = false,
                     addressMode = AddressMode.NONE,
@@ -704,6 +716,7 @@ class ConfigurationMapperTest {
                 countryCode = "US",
                 amount = AmountDTO("USD", 1824),
                 analyticsOptionsDTO = AnalyticsOptionsDTO(false, "0.0.1"),
+                showSubmitButton = true,
                 cardConfiguration = CardConfigurationDTO(
                     holderNameRequired = false,
                     addressMode = AddressMode.NONE,

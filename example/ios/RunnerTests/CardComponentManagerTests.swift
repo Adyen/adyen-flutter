@@ -677,7 +677,7 @@ private final class SpyCardComponent: BaseCardComponent {
         submitCount += 1
     }
 
-    override func notifyHeightChanged() {
+    override func notifyHeightChanged(force _: Bool = false) {
         heightNotificationCount += 1
     }
 

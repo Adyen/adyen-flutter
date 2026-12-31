@@ -1758,6 +1758,7 @@ class CardComponentConfigurationDTO {
     required this.cardConfiguration,
     this.threeDS2ConfigurationDTO,
     required this.analyticsOptionsDTO,
+    required this.showSubmitButton,
   });
 
   Environment environment;
@@ -1776,6 +1777,8 @@ class CardComponentConfigurationDTO {
 
   AnalyticsOptionsDTO analyticsOptionsDTO;
 
+  bool showSubmitButton;
+
   Object encode() {
     return <Object?>[
       environment,
@@ -1786,6 +1789,7 @@ class CardComponentConfigurationDTO {
       cardConfiguration,
       threeDS2ConfigurationDTO,
       analyticsOptionsDTO,
+      showSubmitButton,
     ];
   }
 
@@ -1800,6 +1804,7 @@ class CardComponentConfigurationDTO {
       cardConfiguration: result[5]! as CardConfigurationDTO,
       threeDS2ConfigurationDTO: result[6] as ThreeDS2ConfigurationDTO?,
       analyticsOptionsDTO: result[7]! as AnalyticsOptionsDTO,
+      showSubmitButton: result[8]! as bool,
     );
   }
 }

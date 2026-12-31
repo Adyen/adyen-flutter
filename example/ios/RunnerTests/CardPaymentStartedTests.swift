@@ -108,7 +108,8 @@ final class CardPaymentStartedTests: XCTestCase {
             clientKey: testClientKey,
             countryCode: "NL",
             cardConfiguration: createCardConfigurationDTO(),
-            analyticsOptionsDTO: AnalyticsOptionsDTO(enabled: true, version: "1.0.0")
+            analyticsOptionsDTO: AnalyticsOptionsDTO(enabled: true, version: "1.0.0"),
+            showSubmitButton: true
         )
         return CardAdvancedComponent(
             frame: .zero,

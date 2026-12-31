@@ -8,6 +8,8 @@ import Flutter
 #endif
 
 class BaseCardComponent: BasePlatformViewComponent {
+    private static let hiddenSubmitButtonPadding = UIEdgeInsets(top: 0, left: 8, bottom: 16, right: 8)
+
     let cardComponentConfigurationKey = "cardComponentConfiguration"
     let isStoredPaymentMethodKey = "isStoredPaymentMethod"
     let cardComponentConfiguration: CardComponentConfigurationDTO?
@@ -52,7 +54,8 @@ class BaseCardComponent: BasePlatformViewComponent {
         guard let cardComponentConfiguration else { throw PlatformError(errorDescription: "Card configuration not found") }
         let adyenContext = try cardComponentConfiguration.createAdyenContext()
         let cardConfiguration = cardComponentConfiguration.cardConfiguration.mapToCardComponentConfiguration(
-            shopperLocale: cardComponentConfiguration.shopperLocale
+            shopperLocale: cardComponentConfiguration.shopperLocale,
+            showsSubmitButton: cardComponentConfiguration.showSubmitButton
         )
         let paymentMethod: AnyCardPaymentMethod = isStoredPaymentMethod
             ? try JSONDecoder().decode(StoredCardPaymentMethod.self, from: Data(paymentMethodString.utf8))
@@ -80,9 +83,36 @@ class BaseCardComponent: BasePlatformViewComponent {
     }
 
     func attachCardView(cardView: UIView) {
-        componentWrapperView.addArrangedSubview(cardView)
+        if usesHiddenSubmitButtonLayout {
+            pinCardViewWithoutSubmitButton(cardView: cardView)
+        } else {
+            componentWrapperView.addArrangedSubview(cardView)
+        }
         disableNativeScrollingAndBouncing(componentView: cardView)
         notifyHeightChanged()
+    }
+
+    /// Without a submit button, the native form has no scroll view and no padding of its own.
+    /// The bottom constraint has a low priority, so the form is not compressed while the Flutter view is still too small.
+    private func pinCardViewWithoutSubmitButton(cardView: UIView) {
+        componentWrapperView.layoutMargins = Self.hiddenSubmitButtonPadding
+        componentWrapperView.backgroundColor = cardView.backgroundColor
+        componentWrapperView.clipsToBounds = true
+        componentWrapperView.addSubview(cardView)
+        cardView.translatesAutoresizingMaskIntoConstraints = false
+        let margins = componentWrapperView.layoutMarginsGuide
+        let bottomConstraint = cardView.bottomAnchor.constraint(equalTo: margins.bottomAnchor)
+        bottomConstraint.priority = .defaultLow
+        NSLayoutConstraint.activate([
+            cardView.topAnchor.constraint(equalTo: margins.topAnchor),
+            cardView.leadingAnchor.constraint(equalTo: margins.leadingAnchor),
+            cardView.trailingAnchor.constraint(equalTo: margins.trailingAnchor),
+            bottomConstraint
+        ])
+    }
+
+    private var usesHiddenSubmitButtonLayout: Bool {
+        cardComponentConfiguration?.showSubmitButton == false
     }
 
     func attachActivityIndicator() {
@@ -125,7 +155,7 @@ class BaseCardComponent: BasePlatformViewComponent {
     }
 
     override func onDispose() {
-        componentWrapperView.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        componentWrapperView.subviews.forEach { $0.removeFromSuperview() }
         cardComponent?.cancelIfNeeded()
         cardComponent = nil
         isSubmitting = false
@@ -145,7 +175,22 @@ class BaseCardComponent: BasePlatformViewComponent {
     }
 
     override func componentViewPreferredContentHeight() -> CGFloat? {
-        cardComponent?.viewController.preferredContentSize.height
+        guard let viewController = cardComponent?.viewController else { return nil }
+        return usesHiddenSubmitButtonLayout
+            ? heightWithoutSubmitButton()
+            : viewController.preferredContentSize.height
+    }
+
+    /// The native form reports no preferred height without a submit button, so it is measured for the current width.
+    /// Flutter lays out the view only after it receives a height, so the first height is measured for the screen width.
+    private func heightWithoutSubmitButton() -> CGFloat {
+        let currentWidth = componentWrapperView.bounds.width
+        let availableWidth = currentWidth > 0 ? currentWidth : UIScreen.main.bounds.width
+        return componentWrapperView.systemLayoutSizeFitting(
+            CGSize(width: availableWidth, height: UIView.layoutFittingCompressedSize.height),
+            withHorizontalFittingPriority: .required,
+            verticalFittingPriority: .fittingSizeLevel
+        ).height
     }
 
     override func additionalViewportSpace() -> CGFloat {
