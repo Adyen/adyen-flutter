@@ -221,7 +221,7 @@ final class CardComponentManagerTests: XCTestCase {
 
         // Calls the card component directly so no explicit height notification is involved.
         sut.cardComponent?.submit()
-        let didGrow = spinMainRunLoop(timeout: 15.0) {
+        let didGrow = spinMainRunLoop(timeout: 5.0) {
             window.layoutIfNeeded()
             return (messenger.lastReportedHeight ?? 0) > initialHeight
         }
@@ -229,7 +229,7 @@ final class CardComponentManagerTests: XCTestCase {
         sut.componentWrapperView.frame.size.height = try CGFloat(XCTUnwrap(messenger.lastReportedHeight))
 
         sut.cardComponent?.cardViewController.resetForm()
-        let didShrink = spinMainRunLoop(timeout: 15.0) {
+        let didShrink = spinMainRunLoop(timeout: 5.0) {
             window.layoutIfNeeded()
             return messenger.lastReportedHeight == initialHeight
         }
