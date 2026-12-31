@@ -140,8 +140,7 @@ func createCardComponentConfigurationDTO(
     amount: AmountDTO? = AmountDTO(currency: "EUR", value: 1000),
     shopperLocale: String? = nil,
     cardConfiguration: CardConfigurationDTO = createCardConfigurationDTO(),
-    analyticsOptionsDTO: AnalyticsOptionsDTO = AnalyticsOptionsDTO(enabled: true, version: "1.0.0"),
-    showSubmitButton: Bool = true
+    analyticsOptionsDTO: AnalyticsOptionsDTO = AnalyticsOptionsDTO(enabled: true, version: "1.0.0")
 ) -> CardComponentConfigurationDTO {
     CardComponentConfigurationDTO(
         environment: environment,
@@ -152,7 +151,7 @@ func createCardComponentConfigurationDTO(
         cardConfiguration: cardConfiguration,
         threeDS2ConfigurationDTO: nil,
         analyticsOptionsDTO: analyticsOptionsDTO,
-        showSubmitButton: showSubmitButton
+        showSubmitButton: true
     )
 }
 
@@ -186,12 +185,10 @@ func makeComponentPlatformApi() -> ComponentPlatformApi {
 }
 
 func makeBaseCardComponentArguments(
-    componentId: String = "CARD_ADVANCED_COMPONENT",
-    showSubmitButton: Bool = true
+    componentId: String = "CARD_ADVANCED_COMPONENT"
 ) -> NSDictionary {
-    let configuration = createCardComponentConfigurationDTO(showSubmitButton: showSubmitButton)
-    return [
-        "cardComponentConfiguration": configuration,
+    [
+        "cardComponentConfiguration": createCardComponentConfigurationDTO(),
         "paymentMethod": testCardPaymentMethodJSON,
         "componentId": componentId
     ] as NSDictionary
@@ -199,13 +196,12 @@ func makeBaseCardComponentArguments(
 
 @MainActor
 func makeBaseCardComponent(
-    viewId: Int64 = 1,
-    showSubmitButton: Bool = true
+    viewId: Int64 = 1
 ) -> BaseCardComponent {
     BaseCardComponent(
         frame: .zero,
         viewIdentifier: viewId,
-        arguments: makeBaseCardComponentArguments(showSubmitButton: showSubmitButton),
+        arguments: makeBaseCardComponentArguments(),
         binaryMessenger: FlutterBinaryMessengerStub(),
         componentFlutterApi: makeComponentFlutterInterface(),
         componentPlatformApi: makeComponentPlatformApi()
