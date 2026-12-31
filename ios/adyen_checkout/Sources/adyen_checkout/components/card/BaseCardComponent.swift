@@ -192,12 +192,15 @@ class BaseCardComponent: BasePlatformViewComponent {
     }
 
     /// The native form reports no preferred height without a submit button, so it is measured for the current width.
-    /// Returns `nil` before the first layout pass, which reports the height as soon as the width is known.
-    private func heightWithoutSubmitButton(of cardView: UIView) -> CGFloat? {
-        let width = componentWrapperView.bounds.width - 2 * HiddenSubmitButtonLayout.horizontalPadding
-        guard width > 0 else { return nil }
+    /// Flutter lays out the view only after it receives a height, so the first height is measured for the screen width.
+    private func heightWithoutSubmitButton(of cardView: UIView) -> CGFloat {
+        let currentWidth = componentWrapperView.bounds.width
+        let availableWidth = currentWidth > 0 ? currentWidth : UIScreen.main.bounds.width
         let fittingSize = cardView.systemLayoutSizeFitting(
-            CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
+            CGSize(
+                width: availableWidth - 2 * HiddenSubmitButtonLayout.horizontalPadding,
+                height: UIView.layoutFittingCompressedSize.height
+            ),
             withHorizontalFittingPriority: .required,
             verticalFittingPriority: .fittingSizeLevel
         )
