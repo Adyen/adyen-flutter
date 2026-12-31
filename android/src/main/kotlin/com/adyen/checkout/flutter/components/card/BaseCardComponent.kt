@@ -26,9 +26,7 @@ abstract class BaseCardComponent(
     internal val isStoredPaymentMethod = creationParams[IS_STORED_PAYMENT_METHOD_KEY] as Boolean? ?: false
     internal val checkoutConfiguration =
         (creationParams[Constants.CARD_COMPONENT_CONFIGURATION_KEY] as CardComponentConfigurationDTO)
-            .toCheckoutConfiguration(
-                isSubmitButtonVisibleOverride = if (isStoredPaymentMethod) true else null,
-            )
+            .run { toCheckoutConfiguration(isSubmitButtonVisible = isStoredPaymentMethod || showSubmitButton) }
     internal val paymentMethodString =
         creationParams[Constants.PAYMENT_METHOD_KEY] as String
     internal val componentId =

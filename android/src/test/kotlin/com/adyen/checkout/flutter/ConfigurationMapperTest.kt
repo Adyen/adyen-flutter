@@ -1283,10 +1283,10 @@ class ConfigurationMapperTest {
         }
 
         @Test
-        fun `when isSubmitButtonVisibleOverride is true, then override showSubmitButton false`() {
+        fun `when isSubmitButtonVisible is true, then ignore showSubmitButton false`() {
             val checkoutConfiguration =
                 createCardComponentConfigurationDTO(showSubmitButton = false)
-                    .toCheckoutConfiguration(isSubmitButtonVisibleOverride = true)
+                    .toCheckoutConfiguration(isSubmitButtonVisible = true)
 
             assertEquals(true, checkoutConfiguration.isSubmitButtonVisible)
         }
