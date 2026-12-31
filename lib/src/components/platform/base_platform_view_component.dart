@@ -90,11 +90,7 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
   void initState() {
     super.initState();
 
-    final controller = widget.controller;
-    if (controller != null) {
-      attachCheckoutController(controller, this, _submitComponent);
-    }
-
+    attachCheckoutController(widget.controller, this, _submitComponent);
     _platformWidget = _buildPlatformWidget();
     _componentCommunicationStream = _componentFlutterApi
         .componentCommunicationStream.stream
@@ -108,33 +104,23 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.controller != widget.controller) {
-      final oldController = oldWidget.controller;
-      if (oldController != null) {
-        detachCheckoutController(oldController, this);
-      }
-      final newController = widget.controller;
-      if (newController != null) {
-        attachCheckoutController(newController, this, _submitComponent);
-      }
+      detachCheckoutController(oldWidget.controller, this);
+      attachCheckoutController(widget.controller, this, _submitComponent);
     }
   }
 
+  // Called before dispose, and also when the component moves in the widget tree.
   @override
   void deactivate() {
-    final controller = widget.controller;
-    if (controller != null) {
-      detachCheckoutController(controller, this);
-    }
+    detachCheckoutController(widget.controller, this);
     super.deactivate();
   }
 
+  // Called after deactivate when the component was moved, not disposed.
   @override
   void activate() {
     super.activate();
-    final controller = widget.controller;
-    if (controller != null) {
-      attachCheckoutController(controller, this, _submitComponent);
-    }
+    attachCheckoutController(widget.controller, this, _submitComponent);
   }
 
   @override
@@ -149,12 +135,7 @@ class _BasePlatformViewComponentState extends State<BasePlatformViewComponent> {
 
   @override
   void dispose() {
-    final controller = widget.controller;
-    if (controller != null) {
-      detachCheckoutController(controller, this);
-    }
     _componentPlatformApi.onDispose(widget.componentId, _viewId);
-    _viewId = null;
     _componentCommunicationStream.cancel();
     _componentFlutterApi.dispose();
     super.dispose();

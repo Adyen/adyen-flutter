@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:adyen_checkout/adyen_checkout.dart';
 import 'package:adyen_checkout/src/components/card/card_advanced_component.dart';
 import 'package:adyen_checkout/src/components/card/card_session_component.dart';
-import 'package:adyen_checkout/src/logging/adyen_logger.dart';
 import 'package:adyen_checkout/src/util/constants.dart';
 import 'package:adyen_checkout/src/util/dto_mapper.dart';
 import 'package:adyen_checkout/src/util/sdk_version_number_provider.dart';
@@ -38,7 +37,6 @@ class AdyenCardComponent extends StatelessWidget {
       Constants.isStoredPaymentMethodIndicator;
   final SdkVersionNumberProvider _sdkVersionNumberProvider =
       SdkVersionNumberProvider.instance;
-  final AdyenLogger _adyenLogger = AdyenLogger.instance;
 
   AdyenCardComponent({
     super.key,
@@ -50,7 +48,7 @@ class AdyenCardComponent extends StatelessWidget {
     this.controller,
     this.onPaymentStarted,
   }) {
-    if (!_effectiveShowSubmitButton && controller == null) {
+    if (!_showSubmitButton && controller == null) {
       throw ArgumentError(
         'A CheckoutController must be provided when showSubmitButton is false.',
       );
@@ -60,33 +58,25 @@ class AdyenCardComponent extends StatelessWidget {
   bool get _isStoredPaymentMethod =>
       paymentMethod.containsKey(_isStoredPaymentMethodIndicator);
 
-  bool get _isCustomPayButtonSupported => !_isStoredPaymentMethod;
+  bool get _showSubmitButton =>
+      _isStoredPaymentMethod || configuration.showSubmitButton;
 
-  bool get _effectiveShowSubmitButton =>
-      _isCustomPayButtonSupported ? configuration.showSubmitButton : true;
-
-  CheckoutController? get _effectiveController =>
-      _isCustomPayButtonSupported ? controller : null;
-
-  void _logIfCustomPayButtonIgnored() {
-    if (controller == null && configuration.showSubmitButton) {
-      return;
-    }
-    if (_isStoredPaymentMethod) {
-      _adyenLogger.print(
-        'Custom pay button (CheckoutController and showSubmitButton: false) is not supported for stored card components. The SDK pay button will remain visible and the controller will not be attached.',
-      );
-    }
-  }
+  CheckoutController? get _submitController =>
+      _isStoredPaymentMethod ? null : controller;
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<String>(
+    return FutureBuilder(
       future: _sdkVersionNumberProvider.getSdkVersionNumber(),
       builder: (BuildContext context, AsyncSnapshot<String> snapshot) {
         if (snapshot.data != null) {
           final sdkVersionNumber = snapshot.data ?? "";
-          return _buildCardFlowWidget(sdkVersionNumber);
+          return switch (checkout) {
+            SessionCheckout it =>
+              _buildCardSessionFlowWidget(sdkVersionNumber, it),
+            AdvancedCheckout it =>
+              _buildCardAdvancedFlowWidget(sdkVersionNumber, it),
+          };
         } else {
           return Container(
             height: _determineInitialHeight(configuration.cardConfiguration),
@@ -96,18 +86,10 @@ class AdyenCardComponent extends StatelessWidget {
     );
   }
 
-  Widget _buildCardFlowWidget(String sdkVersionNumber) {
-    return switch (checkout) {
-      SessionCheckout it => _buildCardSessionFlowWidget(sdkVersionNumber, it),
-      AdvancedCheckout it => _buildCardAdvancedFlowWidget(sdkVersionNumber, it),
-    };
-  }
-
   CardSessionComponent _buildCardSessionFlowWidget(
     String sdkVersionNumber,
     SessionCheckout sessionCheckout,
   ) {
-    _logIfCustomPayButtonIgnored();
     final String encodedPaymentMethod = json.encode(paymentMethod);
     final double initialHeight =
         _determineInitialHeight(configuration.cardConfiguration);
@@ -115,14 +97,14 @@ class AdyenCardComponent extends StatelessWidget {
     return CardSessionComponent(
       cardComponentConfiguration: configuration.toDTO(
         sdkVersionNumber,
-        showSubmitButton: _effectiveShowSubmitButton,
+        showSubmitButton: _showSubmitButton,
       ),
       paymentMethod: encodedPaymentMethod,
       session: sessionCheckout.toDTO(),
       onPaymentResult: onPaymentResult,
       initialViewHeight: initialHeight,
       isStoredPaymentMethod: _isStoredPaymentMethod,
-      controller: _effectiveController,
+      controller: _submitController,
       gestureRecognizers: gestureRecognizers,
       onBinLookup: configuration.cardConfiguration.onBinLookup,
       onBinValue: configuration.cardConfiguration.onBinValue,
@@ -134,7 +116,6 @@ class AdyenCardComponent extends StatelessWidget {
     String sdkVersionNumber,
     AdvancedCheckout advancedCheckout,
   ) {
-    _logIfCustomPayButtonIgnored();
     final initialHeight =
         _determineInitialHeight(configuration.cardConfiguration);
     final String encodedPaymentMethod = json.encode(paymentMethod);
@@ -142,14 +123,14 @@ class AdyenCardComponent extends StatelessWidget {
     return CardAdvancedComponent(
       cardComponentConfiguration: configuration.toDTO(
         sdkVersionNumber,
-        showSubmitButton: _effectiveShowSubmitButton,
+        showSubmitButton: _showSubmitButton,
       ),
       paymentMethod: encodedPaymentMethod,
       advancedCheckout: advancedCheckout,
       onPaymentResult: onPaymentResult,
       initialViewHeight: initialHeight,
       isStoredPaymentMethod: _isStoredPaymentMethod,
-      controller: _effectiveController,
+      controller: _submitController,
       gestureRecognizers: gestureRecognizers,
       onBinLookup: configuration.cardConfiguration.onBinLookup,
       onBinValue: configuration.cardConfiguration.onBinValue,
@@ -170,7 +151,7 @@ class AdyenCardComponent extends StatelessWidget {
       CardConfiguration cardConfiguration) {
     double androidViewHeight = 294;
 
-    if (!_effectiveShowSubmitButton) {
+    if (!_showSubmitButton) {
       androidViewHeight -= _androidSubmitButtonHeight;
     }
 
@@ -205,7 +186,7 @@ class AdyenCardComponent extends StatelessWidget {
   double _determineInitialIosViewHeight(CardConfiguration cardConfiguration) {
     double iosViewHeight = 272;
 
-    if (!_effectiveShowSubmitButton) {
+    if (!_showSubmitButton) {
       iosViewHeight -= _iosSubmitButtonHeight;
     }
 
