@@ -1247,6 +1247,77 @@ class ConfigurationMapperTest {
     }
 
     @Nested
+    inner class SubmitButtonConfigurationTests {
+        private fun createCardComponentConfigurationDTO(showSubmitButton: Boolean) =
+            CardComponentConfigurationDTO(
+                environment = Environment.TEST,
+                clientKey = TEST_CLIENT_KEY,
+                countryCode = "US",
+                amount = AmountDTO("USD", 1824),
+                analyticsOptionsDTO = AnalyticsOptionsDTO(false, "0.0.1"),
+                cardConfiguration = CardConfigurationDTO(
+                    holderNameRequired = false,
+                    addressMode = AddressMode.NONE,
+                    showStorePaymentField = true,
+                    showCvcForStoredCard = true,
+                    showCvc = true,
+                    kcpFieldVisibility = FieldVisibility.HIDE,
+                    socialSecurityNumberFieldVisibility = FieldVisibility.HIDE,
+                    supportedCardTypes = emptyList(),
+                ),
+                showSubmitButton = showSubmitButton,
+            )
+
+        @Test
+        fun `when card component showSubmitButton is true, then map to isSubmitButtonVisible true`() {
+            val checkoutConfiguration = createCardComponentConfigurationDTO(showSubmitButton = true).toCheckoutConfiguration()
+
+            assertEquals(true, checkoutConfiguration.isSubmitButtonVisible)
+        }
+
+        @Test
+        fun `when card component showSubmitButton is false, then map to isSubmitButtonVisible false`() {
+            val checkoutConfiguration = createCardComponentConfigurationDTO(showSubmitButton = false).toCheckoutConfiguration()
+
+            assertEquals(false, checkoutConfiguration.isSubmitButtonVisible)
+        }
+
+        @Test
+        fun `when dropin configuration is provided, then isSubmitButtonVisible is null`() {
+            val dropInConfigurationDTO = DropInConfigurationDTO(
+                environment = Environment.TEST,
+                clientKey = TEST_CLIENT_KEY,
+                countryCode = "NL",
+                analyticsOptionsDTO = AnalyticsOptionsDTO(true, "0.0.1"),
+                showPreselectedStoredPaymentMethod = true,
+                skipListWhenSinglePaymentMethod = false,
+                isRemoveStoredPaymentMethodEnabled = false,
+                isPartialPaymentSupported = false,
+                showStoredPaymentMethods = true,
+            )
+
+            val checkoutConfiguration = dropInConfigurationDTO.toCheckoutConfiguration()
+
+            assertNull(checkoutConfiguration.isSubmitButtonVisible)
+        }
+
+        @Test
+        fun `when blik configuration is provided, then isSubmitButtonVisible is null`() {
+            val blikConfigurationDTO = BlikComponentConfigurationDTO(
+                environment = Environment.TEST,
+                clientKey = TEST_CLIENT_KEY,
+                countryCode = "PL",
+                amount = AmountDTO("PLN", 1000),
+                analyticsOptionsDTO = AnalyticsOptionsDTO(true, "1.0.0"),
+            )
+
+            val checkoutConfiguration = blikConfigurationDTO.toCheckoutConfiguration()
+
+            assertNull(checkoutConfiguration.isSubmitButtonVisible)
+        }
+    }
+
+    @Nested
     inner class AnalyticsConfigurationTests {
         @Test
         fun `when analytics is enabled, then analytics level is ALL`() {
