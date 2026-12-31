@@ -8,10 +8,7 @@ import Flutter
 #endif
 
 class BaseCardComponent: BasePlatformViewComponent {
-    private enum HiddenSubmitButtonLayout {
-        static let horizontalPadding: CGFloat = 8
-        static let bottomPadding: CGFloat = 16
-    }
+    private static let hiddenSubmitButtonPadding = UIEdgeInsets(top: 0, left: 8, bottom: 16, right: 8)
 
     let cardComponentConfigurationKey = "cardComponentConfiguration"
     let isStoredPaymentMethodKey = "isStoredPaymentMethod"
@@ -98,25 +95,18 @@ class BaseCardComponent: BasePlatformViewComponent {
     /// Without a submit button, the native form has no scroll view and no padding of its own.
     /// The bottom constraint has a low priority, so the form is not compressed while the Flutter view is still too small.
     private func pinCardViewWithoutSubmitButton(cardView: UIView) {
+        componentWrapperView.layoutMargins = Self.hiddenSubmitButtonPadding
         componentWrapperView.backgroundColor = cardView.backgroundColor
         componentWrapperView.clipsToBounds = true
-        cardView.translatesAutoresizingMaskIntoConstraints = false
         componentWrapperView.addSubview(cardView)
-        let bottomConstraint = cardView.bottomAnchor.constraint(
-            equalTo: componentWrapperView.bottomAnchor,
-            constant: -HiddenSubmitButtonLayout.bottomPadding
-        )
+        cardView.translatesAutoresizingMaskIntoConstraints = false
+        let margins = componentWrapperView.layoutMarginsGuide
+        let bottomConstraint = cardView.bottomAnchor.constraint(equalTo: margins.bottomAnchor)
         bottomConstraint.priority = .defaultLow
         NSLayoutConstraint.activate([
-            cardView.topAnchor.constraint(equalTo: componentWrapperView.topAnchor),
-            cardView.leadingAnchor.constraint(
-                equalTo: componentWrapperView.leadingAnchor,
-                constant: HiddenSubmitButtonLayout.horizontalPadding
-            ),
-            cardView.trailingAnchor.constraint(
-                equalTo: componentWrapperView.trailingAnchor,
-                constant: -HiddenSubmitButtonLayout.horizontalPadding
-            ),
+            cardView.topAnchor.constraint(equalTo: margins.topAnchor),
+            cardView.leadingAnchor.constraint(equalTo: margins.leadingAnchor),
+            cardView.trailingAnchor.constraint(equalTo: margins.trailingAnchor),
             bottomConstraint
         ])
     }
@@ -187,24 +177,20 @@ class BaseCardComponent: BasePlatformViewComponent {
     override func componentViewPreferredContentHeight() -> CGFloat? {
         guard let viewController = cardComponent?.viewController else { return nil }
         return usesHiddenSubmitButtonLayout
-            ? heightWithoutSubmitButton(of: viewController.view)
+            ? heightWithoutSubmitButton()
             : viewController.preferredContentSize.height
     }
 
     /// The native form reports no preferred height without a submit button, so it is measured for the current width.
     /// Flutter lays out the view only after it receives a height, so the first height is measured for the screen width.
-    private func heightWithoutSubmitButton(of cardView: UIView) -> CGFloat {
+    private func heightWithoutSubmitButton() -> CGFloat {
         let currentWidth = componentWrapperView.bounds.width
         let availableWidth = currentWidth > 0 ? currentWidth : UIScreen.main.bounds.width
-        let fittingSize = cardView.systemLayoutSizeFitting(
-            CGSize(
-                width: availableWidth - 2 * HiddenSubmitButtonLayout.horizontalPadding,
-                height: UIView.layoutFittingCompressedSize.height
-            ),
+        return componentWrapperView.systemLayoutSizeFitting(
+            CGSize(width: availableWidth, height: UIView.layoutFittingCompressedSize.height),
             withHorizontalFittingPriority: .required,
             verticalFittingPriority: .fittingSizeLevel
-        )
-        return fittingSize.height + HiddenSubmitButtonLayout.bottomPadding
+        ).height
     }
 
     override func additionalViewportSpace() -> CGFloat {
