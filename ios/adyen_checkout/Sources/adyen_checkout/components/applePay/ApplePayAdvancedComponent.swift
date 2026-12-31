@@ -63,9 +63,11 @@ class ApplePayAdvancedComponent: BaseApplePayComponent {
     }
     
     private func onFinished(paymentEventDTO: PaymentEventDTO) {
-        finalizeAndDismissComponent(success: true, completion: { [weak self] in
+        let resultCode = paymentEventDTO.result ?? ""
+        // Result codes that `ResultCode` does not know, for example PartiallyAuthorised, are not treated as a failure.
+        let isAccepted = ResultCode(rawValue: resultCode)?.isAccepted ?? true
+        finalizeAndDismissComponent(success: isAccepted, completion: { [weak self] in
             guard let self else { return }
-            let resultCode = paymentEventDTO.result ?? ""
             let componentCommunicationModel = ComponentCommunicationModel(
                 type: ComponentCommunicationType.result,
                 componentId: self.componentId,
