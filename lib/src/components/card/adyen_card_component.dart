@@ -20,6 +20,12 @@ class AdyenCardComponent extends StatelessWidget {
   final Checkout checkout;
   final Future<void> Function(PaymentResult) onPaymentResult;
   final Set<Factory<OneSequenceGestureRecognizer>>? gestureRecognizers;
+
+  /// Submits the payment from your own pay button.
+  ///
+  /// Required when [CardComponentConfiguration.showSubmitButton] is `false`.
+  /// Use one controller for each component. Stored cards ignore the controller,
+  /// because they always show the pay button of the SDK.
   final CheckoutController? controller;
 
   /// Called once the card form is valid and the payment is being submitted.
@@ -44,7 +50,7 @@ class AdyenCardComponent extends StatelessWidget {
     this.controller,
     this.onPaymentStarted,
   }) {
-    if (!configuration.showSubmitButton && controller == null) {
+    if (!_effectiveShowSubmitButton && controller == null) {
       throw ArgumentError(
         'A CheckoutController must be provided when showSubmitButton is false.',
       );

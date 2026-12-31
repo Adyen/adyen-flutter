@@ -5,6 +5,12 @@ import 'package:adyen_checkout/src/common/model/payment_method_configurations/th
 final class CardComponentConfiguration extends BaseConfiguration {
   final CardConfiguration cardConfiguration;
   final ThreeDS2Configuration? threeDS2Configuration;
+
+  /// Whether the card form shows the pay button of the SDK. Defaults to `true`.
+  ///
+  /// Set this to `false` to use your own pay button, and pass a
+  /// `CheckoutController` to `AdyenCardComponent` to submit the payment.
+  /// Stored cards ignore this value and always show the pay button of the SDK.
   final bool showSubmitButton;
 
   CardComponentConfiguration({
